@@ -1,0 +1,35 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# MAUI / Windows packaging
+AppPackages/
+*.appx
+*.msix
+*.msixbundle
+*.pfx
+*.cer
+Package.StoreAssociation.xml
+*_StoreKey.pfx
+
+# Test results
+TestResults/
+*.trx
+
+# NuGet
+*.nupkg
+packages/
+
+# Rider
+.idea/
+
+# Logs and temp
+*.log
+*.tmp

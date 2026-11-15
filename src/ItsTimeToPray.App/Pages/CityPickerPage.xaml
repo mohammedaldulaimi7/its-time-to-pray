@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
+             x:Class="ItsTimeToPray.App.Pages.CityPickerPage"
+             Title="{lang:Translate SelectCity}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
+          RowSpacing="8"
+          Padding="16,12">
+
+        <Button Grid.Row="0"
+                x:Name="GpsButton"
+                Text="{lang:Translate UseGps}"
+                Clicked="OnGpsClicked"
+                SemanticProperties.Description="{lang:Translate UseGps}" />
+
+        <Label Grid.Row="1"
+               x:Name="StatusLabel"
+               FontSize="13"
+               TextColor="{StaticResource TextPrimary}"
+               IsVisible="False" />
+
+        <SearchBar Grid.Row="2"
+                   x:Name="SearchBox"
+                   Placeholder="{lang:Translate SearchHint}"
+                   TextChanged="OnSearchChanged"
+                   SemanticProperties.Description="{lang:Translate SearchHint}" />
+
+        <CollectionView Grid.Row="3"
+                        x:Name="CitiesList"
+                        SelectionMode="None"
+                        Margin="0,4,0,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="{StaticResource CardBackground}"
+                            Stroke="{StaticResource Divider}"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="16,12"
+                            Margin="0,0,0,6"
+                            SemanticProperties.Description="{OnPlatform WinUI={Binding Display}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCityTapped" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{Binding Display}"
+                               FontSize="16"
+                               TextColor="{StaticResource TextPrimary}" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

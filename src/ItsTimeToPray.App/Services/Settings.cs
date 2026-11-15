@@ -1,0 +1,130 @@
+using Microsoft.Maui.Storage;
+using ItsTimeToPray.Core.Models;
+
+namespace ItsTimeToPray.App.Services;
+
+/// <summary>
+/// All user preferences, stored locally with MAUI Preferences.
+/// No account, no cloud — everything stays on the device.
+/// </summary>
+public static class Settings
+{
+    // --- Language -----------------------------------------------------------
+
+    /// <summary>"auto" (follow device), "ar" or "en".</summary>
+    public static string Language
+    {
+        get => Preferences.Default.Get("language", "auto");
+        set => Preferences.Default.Set("language", value);
+    }
+
+    // --- Location -----------------------------------------------------------
+
+    /// <summary>Id of the manually chosen city; empty when GPS mode is used.</summary>
+    public static string CityId
+    {
+        get => Preferences.Default.Get("city_id", string.Empty);
+        set => Preferences.Default.Set("city_id", value);
+    }
+
+    /// <summary>True = use the device location, false = use the chosen city.</summary>
+    public static bool UseGps
+    {
+        get => Preferences.Default.Get("use_gps", false);
+        set => Preferences.Default.Set("use_gps", value);
+    }
+
+    /// <summary>Last known device coordinates (NaN until a location fix succeeded).</summary>
+    public static double GpsLatitude
+    {
+        get => Preferences.Default.Get("gps_lat", double.NaN);
+        set => Preferences.Default.Set("gps_lat", value);
+    }
+
+    public static double GpsLongitude
+    {
+        get => Preferences.Default.Get("gps_lon", double.NaN);
+        set => Preferences.Default.Set("gps_lon", value);
+    }
+
+    public static bool HasGpsFix =>
+        !double.IsNaN(GpsLatitude) && !double.IsNaN(GpsLongitude);
+
+    // --- Calculation --------------------------------------------------------
+
+    /// <summary>Calculation method id (see <see cref="CalculationMethods"/>).</summary>
+    public static string MethodId
+    {
+        get => Preferences.Default.Get("method", "mwl");
+        set => Preferences.Default.Set("method", value);
+    }
+
+    /// <summary>True = Hanafi Asr (shadow factor 2), false = standard.</summary>
+    public static bool HanafiAsr
+    {
+        get => Preferences.Default.Get("asr_hanafi", false);
+        set => Preferences.Default.Set("asr_hanafi", value);
+    }
+
+    /// <summary>Manual Hijri correction in days (−2 … +2).</summary>
+    public static int HijriAdjustment
+    {
+        get => Preferences.Default.Get("hijri_adjust", 0);
+        set => Preferences.Default.Set("hijri_adjust", Math.Clamp(value, -2, 2));
+    }
+
+    public static int GetOffset(Prayer prayer) =>
+        Preferences.Default.Get($"offset_{prayer}", 0);
+
+    public static void SetOffset(Prayer prayer, int minutes) =>
+        Preferences.Default.Set($"offset_{prayer}", Math.Clamp(minutes, -60, 60));
+
+    /// <summary>Assembles the calculator parameters from the saved settings.</summary>
+    public static CalculationParameters BuildParameters() => new()
+    {
+        Method = CalculationMethods.FindById(MethodId) ?? CalculationMethods.Default,
+        Asr = HanafiAsr ? AsrMethod.Hanafi : AsrMethod.Standard,
+        HighLatitudeRule = HighLatitudeRule.AngleBased,
+        Offsets = new PrayerOffsets
+        {
+            Fajr = GetOffset(Prayer.Fajr),
+            Dhuhr = GetOffset(Prayer.Dhuhr),
+            Asr = GetOffset(Prayer.Asr),
+            Maghrib = GetOffset(Prayer.Maghrib),
+            Isha = GetOffset(Prayer.Isha)
+        }
+    };
+
+    // --- Notifications ------------------------------------------------------
+
+    public static bool NotificationsEnabled
+    {
+        get => Preferences.Default.Get("notif_enabled", true);
+        set => Preferences.Default.Set("notif_enabled", value);
+    }
+
+    public static bool GetNotify(Prayer prayer) =>
+        Preferences.Default.Get($"notif_{prayer}", true);
+
+    public static void SetNotify(Prayer prayer, bool enabled) =>
+        Preferences.Default.Set($"notif_{prayer}", enabled);
+
+    public static bool SoundEnabled
+    {
+        get => Preferences.Default.Get("notif_sound", true);
+        set => Preferences.Default.Set("notif_sound", value);
+    }
+
+    public static bool VibrationEnabled
+    {
+        get => Preferences.Default.Get("notif_vibrate", true);
+        set => Preferences.Default.Set("notif_vibrate", value);
+    }
+
+    /// <summary>Minutes before a prayer to remind (0 = at prayer time).</summary>
+    public static int ReminderLeadMinutes
+    {
+        get => Preferences.Default.Get("notif_lead", 0);
+        set => Preferences.Default.Set("notif_lead", Math.Clamp(value, 0, 120));
+    }
+}

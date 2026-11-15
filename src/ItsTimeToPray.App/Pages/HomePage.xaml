@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
+             xmlns:pages="clr-namespace:ItsTimeToPray.App.Pages"
+             x:Class="ItsTimeToPray.App.Pages.HomePage"
+             Title="{lang:Translate AppTitle}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ContentPage.Resources>
+        <pages:IsActiveToStyleConverter x:Key="IsActiveToStyle" />
+
+        <!-- Dates card -->
+        <DataTemplate x:Key="DatesTemplate">
+            <Border BackgroundColor="{StaticResource CardBackground}"
+                    Stroke="{StaticResource Divider}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="16,12"
+                    Margin="0,0,0,10"
+                    SemanticProperties.Description="{OnPlatform WinUI={Binding SemanticText}}">
+                <VerticalStackLayout Spacing="2">
+                    <Label FontSize="15"
+                           TextColor="{StaticResource TextPrimary}"
+                           Text="{Binding Gregorian}" />
+                    <Label FontSize="15"
+                           TextColor="{StaticResource TextSecondary}"
+                           Text="{Binding Hijri}" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <!-- Next prayer + countdown -->
+        <DataTemplate x:Key="NextPrayerTemplate">
+            <Border BackgroundColor="{StaticResource PrayerGreen}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20,16"
+                    Margin="0,0,0,10"
+                    SemanticProperties.Description="{OnPlatform WinUI={Binding SemanticText}}">
+                <VerticalStackLayout Spacing="4">
+                    <Label FontSize="14"
+                           TextColor="#D7EFE4"
+                           Text="{Binding NextCaption}" />
+                    <Label FontSize="30"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           Text="{Binding NextName}" />
+                    <Label FontSize="46"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Gold}"
+                           HorizontalTextAlignment="Center"
+                           Text="{Binding CountdownText}" />
+                    <Label FontSize="13"
+                           TextColor="#D7EFE4"
+                           IsVisible="{Binding CurrentLineVisible}"
+                           Text="{Binding CurrentLine}" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <!-- Section title between the card and the times -->
+        <DataTemplate x:Key="SectionTemplate">
+            <Label Margin="4,26,4,18"
+                   Text="{Binding SectionText}"
+                   Style="{StaticResource SectionTitle}"
+                   SemanticProperties.HeadingLevel="Level2"
+                   SemanticProperties.Description="{OnPlatform WinUI={Binding SemanticText}}" />
+        </DataTemplate>
+
+        <!-- One prayer-time row -->
+        <DataTemplate x:Key="TimeRowTemplate">
+            <Border Margin="0,0,0,18"
+                    Style="{Binding IsActive, Converter={StaticResource IsActiveToStyle}}"
+                    SemanticProperties.Description="{OnPlatform WinUI={Binding SemanticText}}">
+                <Grid ColumnDefinitions="*,Auto,76" ColumnSpacing="8">
+                    <Label Grid.Column="0"
+                           FontSize="17"
+                           VerticalOptions="Center"
+                           Text="{Binding Title}"
+                           TextColor="{Binding TitleColor}" />
+                    <Label Grid.Column="1"
+                           FontSize="12"
+                           IsVisible="{Binding BadgeVisible}"
+                           VerticalOptions="Center"
+                           Text="{Binding BadgeText}"
+                           TextColor="{StaticResource PrayerGreenMid}" />
+                    <Label Grid.Column="2"
+                           FontSize="18"
+                           FontAttributes="{Binding TimeAttributes}"
+                           HorizontalTextAlignment="End"
+                           VerticalOptions="Center"
+                           Text="{Binding TimeText}"
+                           TextColor="{Binding TimeColor}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          Padding="16,12"
+          RowSpacing="0">
+
+        <!-- Header: city + settings -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="8"
+              Margin="0,0,0,10">
+            <Button Grid.Column="0"
+                    x:Name="CityButton"
+                    Clicked="OnCityClicked"
+                    HorizontalOptions="Start"
+                    SemanticProperties.Description="{lang:Translate A11y_SelectCity}" />
+            <Button Grid.Column="1"
+                    x:Name="SettingsButton"
+                    Text="{lang:Translate Settings}"
+                    Clicked="OnSettingsClicked"
+                    SemanticProperties.Description="{lang:Translate A11y_OpenSettings}" />
+        </Grid>
+
+        <!-- Notification permission hint (hidden unless blocked) -->
+        <Label Grid.Row="1"
+               x:Name="PermissionHint"
+               FontSize="13"
+               TextColor="{StaticResource TextPrimary}"
+               Margin="0,0,0,10"
+               IsVisible="False" />
+
+        <!--
+            The page content lives in one list so screen readers can walk
+            it with the down/up arrows (NVDA reads each row, TalkBack
+            swipes through them) — the same proven pattern as the city
+            list. SelectionMode=None: arrows move focus, not selection.
+        -->
+        <CollectionView Grid.Row="2"
+                        x:Name="HomeList"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <pages:HomeRowTemplateSelector DatesTemplate="{StaticResource DatesTemplate}"
+                                                NextPrayerTemplate="{StaticResource NextPrayerTemplate}"
+                                                SectionTemplate="{StaticResource SectionTemplate}"
+                                                TimeRowTemplate="{StaticResource TimeRowTemplate}" />
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

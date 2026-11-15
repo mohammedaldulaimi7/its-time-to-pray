@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Prayer-app palette: deep green + gold accent -->
+    <Color x:Key="PrayerGreen">#1B5E43</Color>
+    <Color x:Key="PrayerGreenMid">#2E8B67</Color>
+    <Color x:Key="PrayerGreenSoft">#E8F3ED</Color>
+    <Color x:Key="Gold">#C9A227</Color>
+    <Color x:Key="PageBackground">#F4F7F5</Color>
+    <Color x:Key="CardBackground">#FFFFFF</Color>
+    <Color x:Key="TextPrimary">#1A2B23</Color>
+    <Color x:Key="TextSecondary">#5A6B62</Color>
+    <Color x:Key="Divider">#DCE6E1</Color>
+
+    <!-- Row card used for each prayer time -->
+    <Style x:Key="TimeRow" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+        <Setter Property="Stroke" Value="{StaticResource Divider}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <!-- The highlighted (current/next) row -->
+    <Style x:Key="TimeRowActive" TargetType="Border" BasedOn="{StaticResource TimeRow}">
+        <Setter Property="BackgroundColor" Value="{StaticResource PrayerGreenSoft}" />
+        <Setter Property="Stroke" Value="{StaticResource PrayerGreenMid}" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+
+    <Style x:Key="SectionTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource PrayerGreen}" />
+        <Setter Property="Margin" Value="4,16,4,8" />
+    </Style>
+
+</ResourceDictionary>

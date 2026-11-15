@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ItsTimeToPray.Core</RootNamespace>
+    <AssemblyName>ItsTimeToPray.Core</AssemblyName>
+    <Description>Core calculation engine for the "It's Time to Pray" application: prayer times, Hijri dates, cities.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\cities.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ItsTimeToPray.Core.Tests" />
+  </ItemGroup>
+
+</Project>

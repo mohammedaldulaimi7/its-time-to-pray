@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- التطبيق -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>حان الآن وقت الصلاة</value>
+  </data>
+
+  <!-- أسماء الصلوات -->
+  <data name="Fajr" xml:space="preserve">
+    <value>الفجر</value>
+  </data>
+  <data name="Sunrise" xml:space="preserve">
+    <value>الشروق</value>
+  </data>
+  <data name="Dhuhr" xml:space="preserve">
+    <value>الظهر</value>
+  </data>
+  <data name="Asr" xml:space="preserve">
+    <value>العصر</value>
+  </data>
+  <data name="Maghrib" xml:space="preserve">
+    <value>المغرب</value>
+  </data>
+  <data name="Isha" xml:space="preserve">
+    <value>العشاء</value>
+  </data>
+
+  <!-- الصفحة الرئيسية -->
+  <data name="NextPrayer" xml:space="preserve">
+    <value>الصلاة القادمة</value>
+  </data>
+  <data name="CurrentPrayer" xml:space="preserve">
+    <value>الصلاة الحالية</value>
+  </data>
+  <data name="TimeRemaining" xml:space="preserve">
+    <value>الوقت المتبقي</value>
+  </data>
+  <data name="BeforeFajr" xml:space="preserve">
+    <value>قبل الفجر</value>
+  </data>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>غداً</value>
+  </data>
+  <data name="BadgeNext" xml:space="preserve">
+    <value>قادمة</value>
+  </data>
+  <data name="BadgeCurrent" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+
+  <!-- الإعدادات -->
+  <data name="Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>حسب لغة الجهاز</value>
+  </data>
+  <data name="LanguageArabic" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>الإنجليزية</value>
+  </data>
+  <data name="CalculationMethod" xml:space="preserve">
+    <value>طريقة الحساب</value>
+  </data>
+  <data name="AsrMethod" xml:space="preserve">
+    <value>مذهب العصر</value>
+  </data>
+  <data name="AsrStandard" xml:space="preserve">
+    <value>الجمهور (شافعي، مالكي، حنبلي)</value>
+  </data>
+  <data name="AsrHanafi" xml:space="preserve">
+    <value>الحنفي</value>
+  </data>
+  <data name="HijriAdjustment" xml:space="preserve">
+    <value>تعديل التاريخ الهجري</value>
+  </data>
+  <data name="HijriAdjustmentHint" xml:space="preserve">
+    <value>عدّل من −2 إلى +2 يوماً ليطابق رؤية الهلال محلياً</value>
+  </data>
+  <data name="HijriDecrease" xml:space="preserve">
+    <value>إنقاص التاريخ الهجري بيوم واحد</value>
+  </data>
+  <data name="HijriIncrease" xml:space="preserve">
+    <value>زيادة التاريخ الهجري بيوم واحد</value>
+  </data>
+  <data name="ManualAdjustments" xml:space="preserve">
+    <value>التعديلات اليدوية (بالدقائق)</value>
+  </data>
+  <data name="ManualAdjustmentsHint" xml:space="preserve">
+    <value>أضف أو اطرح الدقائق من كل وقت صلاة</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="NotificationsAll" xml:space="preserve">
+    <value>إشعارات الصلوات</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>الصوت</value>
+  </data>
+  <data name="Vibration" xml:space="preserve">
+    <value>الاهتزاز</value>
+  </data>
+  <data name="RemindBefore" xml:space="preserve">
+    <value>التذكير قبل الصلاة</value>
+  </data>
+  <data name="AtTime" xml:space="preserve">
+    <value>في وقت الصلاة</value>
+  </data>
+  <data name="NotifyFajr" xml:space="preserve">
+    <value>إشعار الفجر</value>
+  </data>
+  <data name="NotifyDhuhr" xml:space="preserve">
+    <value>إشعار الظهر</value>
+  </data>
+  <data name="NotifyAsr" xml:space="preserve">
+    <value>إشعار العصر</value>
+  </data>
+  <data name="NotifyMaghrib" xml:space="preserve">
+    <value>إشعار المغرب</value>
+  </data>
+  <data name="NotifyIsha" xml:space="preserve">
+    <value>إشعار العشاء</value>
+  </data>
+
+  <!-- المدينة -->
+  <data name="City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="SelectCity" xml:space="preserve">
+    <value>اختيار المدينة</value>
+  </data>
+  <data name="CurrentCity" xml:space="preserve">
+    <value>المدينة الحالية: {0}</value>
+  </data>
+  <data name="UseGps" xml:space="preserve">
+    <value>استخدام موقعي الحالي</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>ابحث عن مدينة أو دولة</value>
+  </data>
+  <data name="LocationDenied" xml:space="preserve">
+    <value>تم رفض إذن الموقع. يرجى اختيار مدنك يدوياً.</value>
+  </data>
+  <data name="LocationFailed" xml:space="preserve">
+    <value>تعذّر تحديد موقعك. يرجى اختيار مدنك يدوياً.</value>
+  </data>
+
+  <!-- الإشعارات -->
+  <data name="NotificationsPermissionNeeded" xml:space="preserve">
+    <value>الإشعارات معطّلة. يرجى تفعيلها من إعدادات النظام.</value>
+  </data>
+  <data name="NotificationChannelName" xml:space="preserve">
+    <value>مواقيت الصلاة</value>
+  </data>
+  <data name="NotificationChannelDesc" xml:space="preserve">
+    <value>تنبيهات الصلوات الخمس اليومية</value>
+  </data>
+  <data name="TestNotification" xml:space="preserve">
+    <value>تجربة التنبيه</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>هذا إشعار تجريبي. إذا سمعته فتنبيهات الصلاة تعمل بشكل صحيح.</value>
+  </data>
+  <data name="NotifyNow_Fajr" xml:space="preserve">
+    <value>حان الآن وقت صلاة الفجر</value>
+  </data>
+  <data name="NotifyNow_Dhuhr" xml:space="preserve">
+    <value>حان الآن وقت صلاة الظهر</value>
+  </data>
+  <data name="NotifyNow_Asr" xml:space="preserve">
+    <value>حان الآن وقت صلاة العصر</value>
+  </data>
+  <data name="NotifyNow_Maghrib" xml:space="preserve">
+    <value>حان الآن وقت صلاة المغرب</value>
+  </data>
+  <data name="NotifyNow_Isha" xml:space="preserve">
+    <value>حان الآن وقت صلاة العشاء</value>
+  </data>
+
+  <!-- صيغ الجمع: {0} = العدد -->
+  <data name="MinutesOne" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="MinutesTwo" xml:space="preserve">
+    <value>{0} دقيقتين</value>
+  </data>
+  <data name="MinutesFew" xml:space="preserve">
+    <value>{0} دقائق</value>
+  </data>
+  <data name="MinutesMany" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="ReminderLead" xml:space="preserve">
+    <value>صلاة {0} بعد {1}</value>
+  </data>
+
+  <!-- إتاحة الوصول -->
+  <data name="A11y_NextPrayer" xml:space="preserve">
+    <value>العد التنازلي للصلاة القادمة</value>
+  </data>
+  <data name="A11y_TimesList" xml:space="preserve">
+    <value>مواقيت صلوات اليوم</value>
+  </data>
+  <data name="A11y_OpenSettings" xml:space="preserve">
+    <value>فتح الإعدادات</value>
+  </data>
+  <data name="A11y_SelectCity" xml:space="preserve">
+    <value>اختيار المدينة</value>
+  </data>
+  <data name="A11y_DateLines" xml:space="preserve">
+    <value>التاريخ الميلادي والهجري</value>
+  </data>
+
+  <!-- طرق الحساب (المفاتيح تطابق CalculationMethod.NameKey => Method_{Id}) -->
+  <data name="Method_mwl" xml:space="preserve">
+    <value>رابطة العالم الإسلامي</value>
+  </data>
+  <data name="Method_egyptian" xml:space="preserve">
+    <value>الهيئة المصرية العامة للمساحة</value>
+  </data>
+  <data name="Method_umm_al_qura" xml:space="preserve">
+    <value>جامعة أم القرى، مكة</value>
+  </data>
+  <data name="Method_karachi" xml:space="preserve">
+    <value>جامعة العلوم الإسلامية، كراتشي</value>
+  </data>
+  <data name="Method_isna" xml:space="preserve">
+    <value>الجمعية الإسلامية لأمريكا الشمالية</value>
+  </data>
+  <data name="Method_tehran" xml:space="preserve">
+    <value>معهد الجيوفيزياء، جامعة طهران</value>
+  </data>
+  <data name="Method_dubai" xml:space="preserve">
+    <value>دبي</value>
+  </data>
+  <data name="Method_kuwait" xml:space="preserve">
+    <value>الكويت</value>
+  </data>
+  <data name="Method_qatar" xml:space="preserve">
+    <value>قطر</value>
+  </data>
+  <data name="Method_singapore" xml:space="preserve">
+    <value>سنغافورة</value>
+  </data>
+  <data name="Method_turkey" xml:space="preserve">
+    <value>رئاسة الشؤون الدينية، تركيا</value>
+  </data>
+  <data name="Method_moonsighting" xml:space="preserve">
+    <value>لجنة رؤية الهلال</value>
+  </data>
+  <data name="Method_indonesia" xml:space="preserve">
+    <value>وزارة الشؤون الدينية، إندونيسيا</value>
+  </data>
+  <data name="Method_morocco" xml:space="preserve">
+    <value>المغرب</value>
+  </data>
+  <data name="Method_algeria" xml:space="preserve">
+    <value>الجزائر</value>
+  </data>
+</root>
