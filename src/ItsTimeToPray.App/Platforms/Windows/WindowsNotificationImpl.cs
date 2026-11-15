@@ -18,42 +18,21 @@ internal static class WindowsNotificationImpl
             if (when <= DateTimeOffset.Now)
                 continue;
 
-            // scenario="reminder" keeps the toast on screen until the user acts on it.
-            var xml = $"""
-                <toast scenario="reminder">
-                  <visual>
-                    <binding template="ToastGeneric">
-                      <text>{Escape(n.Title)}</text>
-                      <text>{Escape(n.Body)}</text>
-                    </binding>
-                  </visual>
-                  <audio silent="{(n.Sound ? "false" : "true")}" />
-                </toast>
-                """;
-
-            var document = new XmlDocument();
-            document.LoadXml(xml);
-            notifier.AddToSchedule(new ScheduledToastNotification(document, when));
+            var adhan = n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled;
+            notifier.AddToSchedule(
+                new ScheduledToastNotification(BuildToast(n.Title, n.Body, n.Sound, adhan), when));
         }
     }
 
     /// <summary>Shows a test toast immediately, using the same template as real alerts.</summary>
     public static void ShowTest()
     {
-        var xml = $"""
-            <toast scenario="reminder">
-              <visual>
-                <binding template="ToastGeneric">
-                  <text>{Escape(Localizer.Get("AppTitle"))}</text>
-                  <text>{Escape(Localizer.Get("TestNotificationBody"))}</text>
-                </binding>
-              </visual>
-              <audio silent="{(Settings.SoundEnabled ? "false" : "true")}" />
-            </toast>
-            """;
-
-        var document = new XmlDocument();
-        document.LoadXml(xml);
+        var adhan = Settings.SoundEnabled && Settings.AdhanEnabled;
+        var document = BuildToast(
+            Localizer.Get("AppTitle"),
+            Localizer.Get("TestNotificationBody"),
+            Settings.SoundEnabled,
+            adhan);
         ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(document));
     }
 
@@ -63,6 +42,32 @@ internal static class WindowsNotificationImpl
 
         foreach (var scheduled in notifier.GetScheduledToastNotifications())
             notifier.RemoveFromSchedule(scheduled);
+    }
+
+    // scenario="reminder" keeps the toast on screen until the user acts on it.
+    // With the adhan toggle on, the toast plays the bundled adhan file itself
+    // instead of the default Windows notification sound.
+    private static XmlDocument BuildToast(string title, string body, bool sound, bool adhan)
+    {
+        var audio = adhan
+            ? """<audio src="ms-appx:///adhan.mp3" />"""
+            : $"""<audio silent="{(sound ? "false" : "true")}" />""";
+
+        var xml = $"""
+            <toast scenario="reminder">
+              <visual>
+                <binding template="ToastGeneric">
+                  <text>{Escape(title)}</text>
+                  <text>{Escape(body)}</text>
+                </binding>
+              </visual>
+              {audio}
+            </toast>
+            """;
+
+        var document = new XmlDocument();
+        document.LoadXml(xml);
+        return document;
     }
 
     private static string Escape(string text) =>

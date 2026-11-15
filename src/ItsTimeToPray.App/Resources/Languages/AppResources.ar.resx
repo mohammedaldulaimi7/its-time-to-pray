@@ -180,6 +180,12 @@
   <data name="TestNotificationBody" xml:space="preserve">
     <value>هذا إشعار تجريبي. إذا سمعته فتنبيهات الصلاة تعمل بشكل صحيح.</value>
   </data>
+  <data name="AdhanToggle" xml:space="preserve">
+    <value>الأذان مع التنبيه</value>
+  </data>
+  <data name="AdhanChannelName" xml:space="preserve">
+    <value>الأذان</value>
+  </data>
   <data name="NotifyNow_Fajr" xml:space="preserve">
     <value>حان الآن وقت صلاة الفجر</value>
   </data>

@@ -26,7 +26,8 @@ public sealed record ScheduledNotification(
     string Title,
     string Body,
     bool Sound,
-    bool Vibrate);
+    bool Vibrate,
+    bool IsPrayerMoment);   // true at prayer time, false for lead-time reminders
 
 /// <summary>
 /// Turns the saved settings (manual city or GPS) into concrete prayer times
@@ -144,7 +145,8 @@ public sealed class PrayerScheduleService
 
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 0), atDevice, title,
-                    Localizer.Get($"NotifyNow_{prayer}"), sound, vibrate));
+                    Localizer.Get($"NotifyNow_{prayer}"), sound, vibrate,
+                    IsPrayerMoment: true));
 
                 if (lead <= 0)
                     continue;
@@ -156,7 +158,8 @@ public sealed class PrayerScheduleService
                 var prayerName = Localizer.Get(prayer.ToString());
                 var body = Localizer.Format("ReminderLead", prayerName, Localizer.MinutesPhrase(lead));
                 result.Add(new ScheduledNotification(
-                    MakeId(day.Date, prayer, 1), remindAt, title, body, sound, vibrate));
+                    MakeId(day.Date, prayer, 1), remindAt, title, body, sound, vibrate,
+                    IsPrayerMoment: false));
             }
         }
 

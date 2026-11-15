@@ -180,6 +180,12 @@
   <data name="TestNotificationBody" xml:space="preserve">
     <value>This is a test notification. If you can hear it, prayer alerts are working.</value>
   </data>
+  <data name="AdhanToggle" xml:space="preserve">
+    <value>Adhan with alert</value>
+  </data>
+  <data name="AdhanChannelName" xml:space="preserve">
+    <value>Adhan</value>
+  </data>
   <data name="NotifyNow_Fajr" xml:space="preserve">
     <value>It's time for Fajr prayer</value>
   </data>

@@ -177,6 +177,13 @@
                         Toggled="OnVibrateToggled"
                         SemanticProperties.Description="{lang:Translate Vibration}" />
             </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="{lang:Translate AdhanToggle}" FontSize="16" VerticalOptions="Center" />
+                <Switch Grid.Column="1"
+                        x:Name="AdhanSwitch"
+                        Toggled="OnAdhanToggled"
+                        SemanticProperties.Description="{lang:Translate AdhanToggle}" />
+            </Grid>
 
             <Label Text="{lang:Translate Notifications}"
                    FontSize="14"

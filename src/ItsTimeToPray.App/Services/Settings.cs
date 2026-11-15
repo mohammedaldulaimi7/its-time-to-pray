@@ -121,6 +121,13 @@ public static class Settings
         set => Preferences.Default.Set("notif_vibrate", value);
     }
 
+    /// <summary>Play the full adhan at prayer time instead of the default beep.</summary>
+    public static bool AdhanEnabled
+    {
+        get => Preferences.Default.Get("notif_adhan", false);
+        set => Preferences.Default.Set("notif_adhan", value);
+    }
+
     /// <summary>Minutes before a prayer to remind (0 = at prayer time).</summary>
     public static int ReminderLeadMinutes
     {

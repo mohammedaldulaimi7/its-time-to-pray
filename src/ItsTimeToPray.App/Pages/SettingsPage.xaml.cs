@@ -92,6 +92,7 @@ public partial class SettingsPage : ContentPage
         NotifMasterSwitch.IsToggled = Settings.NotificationsEnabled;
         SoundSwitch.IsToggled = Settings.SoundEnabled;
         VibrateSwitch.IsToggled = Settings.VibrationEnabled;
+        AdhanSwitch.IsToggled = Settings.AdhanEnabled;
         foreach (var (sw, prayer) in _notifySwitches)
             sw.IsToggled = Settings.GetNotify(prayer);
 
@@ -243,6 +244,15 @@ public partial class SettingsPage : ContentPage
 
         Settings.VibrationEnabled = e.Value;
         Reschedule();
+    }
+
+    private void OnAdhanToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_loading)
+            return;
+
+        Settings.AdhanEnabled = e.Value;
+        Reschedule();   // Windows bakes the toast audio in at schedule time.
     }
 
     private void OnPerPrayerToggled(object? sender, ToggledEventArgs e)

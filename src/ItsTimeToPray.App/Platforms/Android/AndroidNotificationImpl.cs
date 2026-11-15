@@ -1,7 +1,9 @@
 #if ANDROID
 using Android.App;
 using Android.Content;
+using Android.Media;
 using Android.OS;
+using Android.Provider;
 using AndroidX.Core.App;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
@@ -14,6 +16,7 @@ namespace ItsTimeToPray.App.Services;
 internal static class AndroidNotificationImpl
 {
     public const string ChannelId = "prayer_times";
+    public const string AdhanChannelId = "prayer_adhan";
 
     private const string ScheduledIdsKey = "android_scheduled_notification_ids";
 
@@ -52,6 +55,7 @@ internal static class AndroidNotificationImpl
             intent.PutExtra(PrayerAlarmReceiver.ExtraBody, n.Body);
             intent.PutExtra(PrayerAlarmReceiver.ExtraSound, n.Sound);
             intent.PutExtra(PrayerAlarmReceiver.ExtraVibrate, n.Vibrate);
+            intent.PutExtra(PrayerAlarmReceiver.ExtraAdhan, n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled);
 
             var pending = PendingIntent.GetBroadcast(
                 context, n.Id, intent,
@@ -114,7 +118,10 @@ internal static class AndroidNotificationImpl
         if (Settings.VibrationEnabled)
             defaults |= NotificationDefaults.Vibrate;
 
-        var builder = new NotificationCompat.Builder(context, ChannelId);
+        // Same channel choice as a real prayer alert so the test is faithful.
+        var adhan = Settings.SoundEnabled && Settings.AdhanEnabled;
+        var channelId = adhan ? AdhanChannelId : ChannelId;
+        var builder = new NotificationCompat.Builder(context, channelId);
         builder.SetSmallIcon(Resource.Drawable.notification_icon);
         builder.SetContentTitle(Localizer.Get("AppTitle"));
         builder.SetContentText(Localizer.Get("TestNotificationBody"));
@@ -137,15 +144,49 @@ internal static class AndroidNotificationImpl
         if (!OperatingSystem.IsAndroidVersionAtLeast(26))
             return;
 
-        var channel = new NotificationChannel(
+        var manager = NotificationManagerCompat.From(context)!;
+
+        // Statement style instead of a fluent chain: the Android binding
+        // leaves the builder methods' return values unannotated (nullable).
+        var attributeBuilder = new AudioAttributes.Builder();
+        attributeBuilder.SetUsage(AudioUsageKind.Notification);
+        attributeBuilder.SetContentType(AudioContentType.Sonification);
+        var attributes = attributeBuilder.Build()!;
+
+        // Main channel: system default beep, or silence when the sound toggle is off.
+        var main = new NotificationChannel(
             ChannelId,
             Localizer.Get("NotificationChannelName"),
             NotificationImportance.Default)
         {
             Description = Localizer.Get("NotificationChannelDesc")
         };
+        if (Settings.SoundEnabled)
+            main.SetSound(RingtoneManager.GetDefaultUri(RingtoneType.Notification), attributes);
+        else
+            main.SetSound(null, null);
+        manager.CreateNotificationChannel(main);
 
-        NotificationManagerCompat.From(context)!.CreateNotificationChannel(channel);
+        // Second channel: the full adhan plays at prayer time while lead-time
+        // reminders keep using the main channel. Channel sound updates apply
+        // immediately as long as the user has not customized this channel.
+        var adhan = new NotificationChannel(
+            AdhanChannelId,
+            Localizer.Get("AdhanChannelName"),
+            NotificationImportance.Default)
+        {
+            Description = Localizer.Get("NotificationChannelDesc")
+        };
+        if (Settings.SoundEnabled && Settings.AdhanEnabled)
+        {
+            var uri = Android.Net.Uri.Parse($"android.resource://{context.PackageName}/{Resource.Raw.adhan}");
+            adhan.SetSound(uri, attributes);
+        }
+        else if (Settings.SoundEnabled)
+            adhan.SetSound(RingtoneManager.GetDefaultUri(RingtoneType.Notification), attributes);
+        else
+            adhan.SetSound(null, null);
+        manager.CreateNotificationChannel(adhan);
     }
 }
 #endif

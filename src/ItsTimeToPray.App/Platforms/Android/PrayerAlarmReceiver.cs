@@ -17,6 +17,7 @@ public class PrayerAlarmReceiver : BroadcastReceiver
     public const string ExtraBody = "body";
     public const string ExtraSound = "sound";
     public const string ExtraVibrate = "vibrate";
+    public const string ExtraAdhan = "adhan";
 
     public override void OnReceive(Context? context, Intent? intent)
     {
@@ -28,6 +29,7 @@ public class PrayerAlarmReceiver : BroadcastReceiver
         var body = intent.GetStringExtra(ExtraBody) ?? string.Empty;
         var sound = intent.GetBooleanExtra(ExtraSound, true);
         var vibrate = intent.GetBooleanExtra(ExtraVibrate, true);
+        var adhan = intent.GetBooleanExtra(ExtraAdhan, false);
 
         var defaults = (NotificationDefaults)0;
         if (sound)
@@ -37,7 +39,10 @@ public class PrayerAlarmReceiver : BroadcastReceiver
 
         // Statement style instead of a fluent chain: the AndroidX binding
         // leaves the builder methods' return values unannotated (nullable).
-        var builder = new NotificationCompat.Builder(context, AndroidNotificationImpl.ChannelId);
+        // The adhan channel plays the bundled full-length adhan; everything
+        // else uses the main channel's default beep.
+        var channelId = adhan ? AndroidNotificationImpl.AdhanChannelId : AndroidNotificationImpl.ChannelId;
+        var builder = new NotificationCompat.Builder(context, channelId);
         builder.SetSmallIcon(Resource.Drawable.notification_icon);
         builder.SetContentTitle(title);
         builder.SetContentText(body);
