@@ -157,6 +157,9 @@
   <data name="SearchHint" xml:space="preserve">
     <value>Search for a city or country</value>
   </data>
+  <data name="BackToCountries" xml:space="preserve">
+    <value>Back to countries</value>
+  </data>
   <data name="LocationDenied" xml:space="preserve">
     <value>Location permission was denied. Please choose your city manually.</value>
   </data>
@@ -257,6 +260,9 @@
   </data>
   <data name="Method_qatar" xml:space="preserve">
     <value>Qatar</value>
+  </data>
+  <data name="Method_iraq" xml:space="preserve">
+    <value>Iraq – Diwan of Awqaf</value>
   </data>
   <data name="Method_singapore" xml:space="preserve">
     <value>Singapore</value>

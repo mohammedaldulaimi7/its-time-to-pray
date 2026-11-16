@@ -37,6 +37,13 @@ public sealed record CalculationMethod
     /// <summary>Non-standard Maghrib angle (e.g. Tehran: 4.5°).</summary>
     public double? MaghribAngle { get; init; }
 
+    /// <summary>
+    /// Safety minutes the method's official authority adds on top of the
+    /// astronomical times (e.g. Iraq's Diwan: Dhuhr +6, Asr +3, Maghrib +4).
+    /// Applied before the user's manual offsets.
+    /// </summary>
+    public PrayerOffsets DefaultOffsets { get; init; } = PrayerOffsets.Zero;
+
     /// <summary>Localization resource key of the method title.</summary>
     public string NameKey => $"Method_{Id}";
 }
@@ -89,6 +96,21 @@ public static class CalculationMethods
     public static readonly CalculationMethod Algeria =
         new() { Id = "algeria", FajrAngle = 18, IshaAngle = 17 };
 
+    /// <summary>
+    /// Iraq – Diwan of Sunni Awqaf (ديوان الوقف السني – العراق): the same
+    /// angles as MWL (18°/17°) plus the safety minutes of the official Iraqi
+    /// calendar (Dhuhr +6, Asr +3, Maghrib +4), matching the times published
+    /// by the Diwan to within a minute.
+    /// </summary>
+    public static readonly CalculationMethod Iraq =
+        new()
+        {
+            Id = "iraq",
+            FajrAngle = 18,
+            IshaAngle = 17,
+            DefaultOffsets = new PrayerOffsets { Dhuhr = 6, Asr = 3, Maghrib = 4 }
+        };
+
     /// <summary>Default method: Muslim World League.</summary>
     public static CalculationMethod Default => MuslimWorldLeague;
 
@@ -104,6 +126,7 @@ public static class CalculationMethods
         Dubai,
         Kuwait,
         Qatar,
+        Iraq,
         Singapore,
         Turkey,
         Moonsighting,

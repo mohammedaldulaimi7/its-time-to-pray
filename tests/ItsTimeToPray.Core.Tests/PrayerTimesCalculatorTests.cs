@@ -108,6 +108,52 @@ public class PrayerTimesCalculatorTests
         Assert.Equal(4.5, method.MaghribAngle);
     }
 
+    [Fact]
+    public void IraqMethod_MatchesDiwanCalendar()
+    {
+        // The Iraqi Diwan of Awqaf uses MWL angles plus safety minutes.
+        var method = CalculationMethods.Iraq;
+        Assert.Equal(18.0, method.FajrAngle);
+        Assert.Equal(17.0, method.IshaAngle);
+        Assert.Equal(6, method.DefaultOffsets.Dhuhr);
+        Assert.Equal(3, method.DefaultOffsets.Asr);
+        Assert.Equal(4, method.DefaultOffsets.Maghrib);
+        Assert.Equal(0, method.DefaultOffsets.Fajr);
+        Assert.Equal(0, method.DefaultOffsets.Isha);
+
+        var date = DateOnly.Parse("2026-11-16");
+        var plain = PrayerTimesCalculator.Calculate(date, Cairo, 2.0,
+            new CalculationParameters { Method = CalculationMethods.MuslimWorldLeague });
+        var iraq = PrayerTimesCalculator.Calculate(date, Cairo, 2.0,
+            new CalculationParameters { Method = CalculationMethods.Iraq });
+
+        // Same angles: Fajr, Sunrise and Isha are identical; only the safety
+        // minutes shift Dhuhr/Asr/Maghrib — and Sunrise is never touched.
+        Assert.Equal(plain.Fajr, iraq.Fajr);
+        Assert.Equal(plain.Sunrise, iraq.Sunrise);
+        Assert.Equal(plain.Isha, iraq.Isha);
+        Assert.Equal(plain.Dhuhr!.Value.TotalMinutes + 6, iraq.Dhuhr!.Value.TotalMinutes);
+        Assert.Equal(plain.Asr!.Value.TotalMinutes + 3, iraq.Asr!.Value.TotalMinutes);
+        Assert.Equal(plain.Maghrib!.Value.TotalMinutes + 4, iraq.Maghrib!.Value.TotalMinutes);
+    }
+
+    [Fact]
+    public void IraqMethod_UserOffsetsStackOnTop()
+    {
+        var date = DateOnly.Parse("2026-11-16");
+        var withUserOffset = PrayerTimesCalculator.Calculate(date, Cairo, 2.0,
+            new CalculationParameters
+            {
+                Method = CalculationMethods.Iraq,
+                Offsets = new PrayerOffsets { Dhuhr = 2 }
+            });
+        var methodOnly = PrayerTimesCalculator.Calculate(date, Cairo, 2.0,
+            new CalculationParameters { Method = CalculationMethods.Iraq });
+
+        // Method safety minutes (+6) and the user's manual offset (+2) add up.
+        Assert.Equal(methodOnly.Dhuhr!.Value.TotalMinutes + 2, withUserOffset.Dhuhr!.Value.TotalMinutes);
+    }
+
     [Theory]
     [InlineData(0.0)]   // no adjustment
     [InlineData(5.0)]   // +5 minutes

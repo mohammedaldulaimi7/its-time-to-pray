@@ -13,6 +13,20 @@ var cases = new (string Label, DateOnly Date, double Lat, double Lon, double Off
         CalculationMethods.Egyptian, "04:32 05:59 12:03 15:29 18:06 19:24"),
     ("London  2026-06-21 MWL      ", new DateOnly(2026, 6, 21), 51.5074, -0.1278, 1,
         CalculationMethods.MuslimWorldLeague, "02:31 04:43 13:02 17:25 21:22 23:27"),
+    ("Mosul   2026-11-16 MWL      ", new DateOnly(2026, 11, 16), 36.335, 43.118, 3,
+        CalculationMethods.MuslimWorldLeague, "05:16 06:45 11:52 14:39 16:59 18:23"),
+    ("Mosul   2026-06-21 MWL      ", new DateOnly(2026, 6, 21), 36.335, 43.118, 3,
+        CalculationMethods.MuslimWorldLeague, "02:59 04:50 12:09 16:00 19:29 21:12"),
+    ("Mosul   2026-12-21 MWL      ", new DateOnly(2026, 12, 21), 36.335, 43.118, 3,
+        CalculationMethods.MuslimWorldLeague, "05:43 07:15 12:06 14:38 16:56 18:23"),
+    // Iraqi Diwan of Awqaf times as published by calculatorvip (coords 36.345/43.145).
+    // Accept Δ ≤ 1 min: the reference rounds while our F() truncates.
+    ("Mosul   2026-11-16 Iraq    ", new DateOnly(2026, 11, 16), 36.345, 43.145, 3,
+        CalculationMethods.Iraq, "05:16 06:45 11:58 14:41 17:03 18:23"),
+    ("Mosul   2026-11-01 Iraq    ", new DateOnly(2026, 11, 1), 36.345, 43.145, 3,
+        CalculationMethods.Iraq, "05:03 06:30 11:57 14:51 17:15 18:33"),
+    ("Mosul   2026-11-30 Iraq    ", new DateOnly(2026, 11, 30), 36.345, 43.145, 3,
+        CalculationMethods.Iraq, "05:28 06:59 12:02 14:37 16:57 18:19"),
 };
 
 Console.WriteLine("case                          | ours (Fajr Sunrise Dhuhr Asr Maghrib Isha)   | reference                | max Δ");

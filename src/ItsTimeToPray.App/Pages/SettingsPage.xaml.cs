@@ -59,11 +59,14 @@ public partial class SettingsPage : ContentPage
             _ => 0
         };
 
-        // Calculation methods (order matches CalculationMethods.All)
+        // Calculation methods (order matches CalculationMethods.All).
+        // Show the method actually in effect: until the user picks one, an
+        // Iraqi city resolves to the official Iraqi method automatically.
+        var effectiveId = Settings.EffectiveMethodId;
         var methodIndex = 0;
         for (var i = 0; i < CalculationMethods.All.Count; i++)
         {
-            if (CalculationMethods.All[i].Id == Settings.MethodId)
+            if (CalculationMethods.All[i].Id == effectiveId)
                 methodIndex = i;
         }
         foreach (var method in CalculationMethods.All)
@@ -134,6 +137,7 @@ public partial class SettingsPage : ContentPage
             return;
 
         Settings.MethodId = CalculationMethods.All[MethodPicker.SelectedIndex].Id;
+        Settings.MethodChosen = true; // explicit choice: never auto-overridden
         Reschedule(); // prayer times shifted
     }
 

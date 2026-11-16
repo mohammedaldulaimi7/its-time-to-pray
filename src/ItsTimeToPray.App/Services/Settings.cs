@@ -1,4 +1,5 @@
 using Microsoft.Maui.Storage;
+using ItsTimeToPray.Core.Cities;
 using ItsTimeToPray.Core.Models;
 
 namespace ItsTimeToPray.App.Services;
@@ -52,11 +53,45 @@ public static class Settings
 
     // --- Calculation --------------------------------------------------------
 
+    private static readonly CityRepository Cities = new();
+
     /// <summary>Calculation method id (see <see cref="CalculationMethods"/>).</summary>
     public static string MethodId
     {
         get => Preferences.Default.Get("method", "mwl");
         set => Preferences.Default.Set("method", value);
+    }
+
+    /// <summary>True once the user picked a method in the settings explicitly.</summary>
+    public static bool MethodChosen
+    {
+        get => Preferences.Default.Get("method_chosen", false);
+        set => Preferences.Default.Set("method_chosen", value);
+    }
+
+    /// <summary>
+    /// The method actually used for the current place: the stored choice, or —
+    /// until the user picks one — the official method of the selected country
+    /// (currently Iraq's Diwan of Awqaf), so Iraqi cities show the published
+    /// times without any extra step.
+    /// </summary>
+    public static string EffectiveMethodId
+    {
+        get
+        {
+            // An explicit choice always wins (also covers methods stored by
+            // older versions, which never set MethodChosen).
+            if (MethodChosen || MethodId != CalculationMethods.Default.Id)
+                return MethodId;
+
+            var city = !string.IsNullOrEmpty(CityId)
+                ? Cities.FindById(CityId)
+                : HasGpsFix
+                    ? Cities.FindNearest(new GeoCoordinates(GpsLatitude, GpsLongitude))
+                    : null;
+
+            return city?.CountryEn == "Iraq" ? CalculationMethods.Iraq.Id : MethodId;
+        }
     }
 
     /// <summary>True = Hanafi Asr (shadow factor 2), false = standard.</summary>
@@ -82,7 +117,7 @@ public static class Settings
     /// <summary>Assembles the calculator parameters from the saved settings.</summary>
     public static CalculationParameters BuildParameters() => new()
     {
-        Method = CalculationMethods.FindById(MethodId) ?? CalculationMethods.Default,
+        Method = CalculationMethods.FindById(EffectiveMethodId) ?? CalculationMethods.Default,
         Asr = HanafiAsr ? AsrMethod.Hanafi : AsrMethod.Standard,
         HighLatitudeRule = HighLatitudeRule.AngleBased,
         Offsets = new PrayerOffsets

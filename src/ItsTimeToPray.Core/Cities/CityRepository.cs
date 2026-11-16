@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -43,6 +44,38 @@ public sealed class CityRepository
         return matches
             .OrderBy(c => c.LocalizedName(language).StartsWith(query, StringComparison.CurrentCultureIgnoreCase) ? 0 : 1)
             .ThenBy(c => c.LocalizedName(language), StringComparer.CurrentCulture)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Distinct countries of the list, sorted alphabetically by their localized
+    /// name, each with the number of cities it holds (first level of the
+    /// two-level city picker).
+    /// </summary>
+    public IReadOnlyList<CountryInfo> Countries(string language)
+    {
+        var comparer = StringComparer.Create(
+            CultureInfo.GetCultureInfo(language == "ar" ? "ar" : "en"), ignoreCase: true);
+
+        return All
+            .GroupBy(c => c.CountryEn)
+            .Select(g => new CountryInfo(g.Key, g.First().LocalizedCountry(language), g.Count()))
+            .OrderBy(c => c.Name, comparer)
+            .ToList();
+    }
+
+    /// <summary>
+    /// The cities of one country (see <see cref="CountryInfo.Key"/>), sorted
+    /// alphabetically by their localized name.
+    /// </summary>
+    public IReadOnlyList<City> CitiesOfCountry(string countryKey, string language)
+    {
+        var comparer = StringComparer.Create(
+            CultureInfo.GetCultureInfo(language == "ar" ? "ar" : "en"), ignoreCase: true);
+
+        return All
+            .Where(c => c.CountryEn == countryKey)
+            .OrderBy(c => c.LocalizedName(language), comparer)
             .ToList();
     }
 

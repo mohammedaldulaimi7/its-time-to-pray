@@ -157,6 +157,9 @@
   <data name="SearchHint" xml:space="preserve">
     <value>ابحث عن مدينة أو دولة</value>
   </data>
+  <data name="BackToCountries" xml:space="preserve">
+    <value>العودة إلى الدول</value>
+  </data>
   <data name="LocationDenied" xml:space="preserve">
     <value>تم رفض إذن الموقع. يرجى اختيار مدنك يدوياً.</value>
   </data>
@@ -263,6 +266,9 @@
   </data>
   <data name="Method_qatar" xml:space="preserve">
     <value>قطر</value>
+  </data>
+  <data name="Method_iraq" xml:space="preserve">
+    <value>العراق – ديوان الوقف</value>
   </data>
   <data name="Method_singapore" xml:space="preserve">
     <value>سنغافورة</value>

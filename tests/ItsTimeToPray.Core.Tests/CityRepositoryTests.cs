@@ -1,3 +1,4 @@
+using System.Globalization;
 using ItsTimeToPray.Core.Cities;
 using ItsTimeToPray.Core.Models;
 using Xunit;
@@ -130,5 +131,52 @@ public class CityRepositoryTests
         var riyadh = _repository.FindById("riyadh")!;
         Assert.Equal("الرياض, السعودية", riyadh.DisplayName("ar"));
         Assert.Equal("Riyadh, Saudi Arabia", riyadh.DisplayName("en"));
+    }
+
+    [Fact]
+    public void Countries_AreDistinct_Sorted_And_CoverEveryCity()
+    {
+        var countries = _repository.Countries("en");
+
+        // One row per country (the English country name must be unique),
+        // and every city is counted exactly once.
+        Assert.Equal(countries.Count, countries.Select(c => c.Key).Distinct().Count());
+        Assert.Equal(_repository.All.Count, countries.Sum(c => c.CityCount));
+
+        // Sorted alphabetically by localized name (same rule as the repository).
+        var comparer = StringComparer.Create(CultureInfo.GetCultureInfo("en"), ignoreCase: true);
+        var names = countries.Select(c => c.Name).ToList();
+        Assert.Equal(names.OrderBy(n => n, comparer).ToList(), names);
+    }
+
+    [Fact]
+    public void Countries_AreLocalized()
+    {
+        var arabic = _repository.Countries("ar");
+        Assert.Contains(arabic, c => c.Key == "Iraq" && c.Name == "العراق");
+
+        var english = _repository.Countries("en");
+        Assert.Contains(english, c => c.Key == "Iraq" && c.Name == "Iraq");
+    }
+
+    [Fact]
+    public void CitiesOfCountry_ReturnsOnlyThatCountry_Sorted()
+    {
+        var iraq = _repository.CitiesOfCountry("Iraq", "en");
+
+        Assert.Equal(_repository.All.Count(c => c.CountryEn == "Iraq"), iraq.Count);
+        Assert.True(iraq.Count >= 10, $"Expected Iraqi cities, got {iraq.Count}.");
+        Assert.All(iraq, c => Assert.Equal("Iraq", c.CountryEn));
+        Assert.Contains(iraq, c => c.Id == "mosul");
+
+        var comparer = StringComparer.Create(CultureInfo.GetCultureInfo("en"), ignoreCase: true);
+        var names = iraq.Select(c => c.NameEn).ToList();
+        Assert.Equal(names.OrderBy(n => n, comparer).ToList(), names);
+    }
+
+    [Fact]
+    public void CitiesOfCountry_UnknownKey_ReturnsEmpty()
+    {
+        Assert.Empty(_repository.CitiesOfCountry("NoSuchCountry", "en"));
     }
 }

@@ -129,7 +129,11 @@ public static class PrayerTimesCalculator
             ToTimeOfDay(maghrib),
             ToTimeOfDay(isha));
 
-        return result.WithOffsets(parameters.Offsets);
+        // The method's own safety minutes first (e.g. Iraq's Diwan calendar),
+        // then the user's manual adjustments on top.
+        return result
+            .WithOffsets(method.DefaultOffsets)
+            .WithOffsets(parameters.Offsets);
     }
 
     // ---------------------------------------------------------------------------

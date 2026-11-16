@@ -6,7 +6,7 @@
              Title="{lang:Translate SelectCity}"
              BackgroundColor="{StaticResource PageBackground}">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*"
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*"
           RowSpacing="8"
           Padding="16,12">
 
@@ -28,7 +28,22 @@
                    TextChanged="OnSearchChanged"
                    SemanticProperties.Description="{lang:Translate SearchHint}" />
 
-        <CollectionView Grid.Row="3"
+        <!-- Level 2 only: returns to the country list. -->
+        <Button Grid.Row="3"
+                x:Name="BackButton"
+                Text="{lang:Translate BackToCountries}"
+                Clicked="OnBackClicked"
+                IsVisible="False"
+                SemanticProperties.Description="{lang:Translate BackToCountries}" />
+
+        <!-- Level 2 only: which country's cities are listed. -->
+        <Label Grid.Row="4"
+               x:Name="CountryHeader"
+               Style="{StaticResource SectionTitle}"
+               SemanticProperties.HeadingLevel="Level1"
+               IsVisible="False" />
+
+        <CollectionView Grid.Row="5"
                         x:Name="CitiesList"
                         SelectionMode="None"
                         Margin="0,4,0,0">
@@ -41,7 +56,7 @@
                             Margin="0,0,0,6"
                             SemanticProperties.Description="{OnPlatform WinUI={Binding Display}}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCityTapped" />
+                            <TapGestureRecognizer Tapped="OnRowTapped" />
                         </Border.GestureRecognizers>
                         <Label Text="{Binding Display}"
                                FontSize="16"
