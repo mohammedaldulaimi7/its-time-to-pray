@@ -15,8 +15,13 @@ namespace ItsTimeToPray.App.Services;
 /// <summary>AlarmManager-based scheduling of prayer notifications.</summary>
 internal static class AndroidNotificationImpl
 {
-    public const string ChannelId = "prayer_times";
-    public const string AdhanChannelId = "prayer_adhan";
+    // Channel ids used by app versions up to 1.0.0.4, created before the settings
+    // were encoded in the id. Android freezes a channel's sound and vibration at
+    // its first creation (later changes are silently ignored, and a deleted
+    // channel recreated with the same id comes back with its old settings), so
+    // these ids are never reused — they are only deleted, as housekeeping.
+    private const string LegacyChannelId = "prayer_times";
+    private const string LegacyAdhanChannelId = "prayer_adhan";
 
     private const string ScheduledIdsKey = "android_scheduled_notification_ids";
 
@@ -32,10 +37,20 @@ internal static class AndroidNotificationImpl
         return status == PermissionStatus.Granted;
     }
 
+    /// <summary>
+    /// The channel a notification with these settings must use. The settings are
+    /// encoded in the id itself: because Android ignores changes to a channel's
+    /// sound and vibration after its first creation, every distinct combination
+    /// gets its own id and is created — with the right settings — the first time
+    /// that combination is needed.
+    /// </summary>
+    public static string ChannelIdFor(bool sound, bool vibrate, bool adhan) =>
+        $"prayer_{(adhan ? "adhan" : sound ? "beep" : "silent")}_{(vibrate ? "vib" : "novib")}";
+
     public static void Schedule(IReadOnlyList<ScheduledNotification> notifications)
     {
         var context = Platform.AppContext;
-        EnsureChannel(context);
+        EnsureCurrentChannels(context);
 
         if (context.GetSystemService(Context.AlarmService) is not AlarmManager alarmManager)
             return;
@@ -110,18 +125,22 @@ internal static class AndroidNotificationImpl
     public static void ShowTest()
     {
         var context = Platform.AppContext;
-        EnsureChannel(context);
+
+        var sound = Settings.SoundEnabled;
+        var vibrate = Settings.VibrationEnabled;
+        // Same channel choice as a real prayer alert so the test is faithful.
+        var adhan = sound && Settings.AdhanEnabled;
+        EnsureChannel(context, sound, vibrate, adhan);
 
         var defaults = (NotificationDefaults)0;
-        if (Settings.SoundEnabled)
+        if (sound)
             defaults |= NotificationDefaults.Sound;
-        if (Settings.VibrationEnabled)
+        if (vibrate)
             defaults |= NotificationDefaults.Vibrate;
 
-        // Same channel choice as a real prayer alert so the test is faithful.
-        var adhan = Settings.SoundEnabled && Settings.AdhanEnabled;
-        var channelId = adhan ? AdhanChannelId : ChannelId;
-        var builder = new NotificationCompat.Builder(context, channelId);
+        // Statement style instead of a fluent chain: the Android binding
+        // leaves the builder methods' return values unannotated (nullable).
+        var builder = new NotificationCompat.Builder(context, ChannelIdFor(sound, vibrate, adhan));
         builder.SetSmallIcon(Resource.Drawable.notification_icon);
         builder.SetContentTitle(Localizer.Get("AppTitle"));
         builder.SetContentText(Localizer.Get("TestNotificationBody"));
@@ -139,7 +158,49 @@ internal static class AndroidNotificationImpl
         }
     }
 
-    private static void EnsureChannel(Context context)
+    /// <summary>Creates the channels the current settings need and drops the rest.</summary>
+    private static void EnsureCurrentChannels(Context context)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26))
+            return;
+
+        var sound = Settings.SoundEnabled;
+        var vibrate = Settings.VibrationEnabled;
+        var adhan = sound && Settings.AdhanEnabled;
+
+        EnsureChannel(context, sound, vibrate, adhan: false);
+        if (adhan)
+            EnsureChannel(context, sound, vibrate, adhan: true);
+
+        // Remove the ids of abandoned settings and the legacy ids. The receiver
+        // re-creates its own channel on demand before every post, so nothing
+        // pending breaks; this only keeps the system settings free of duplicate
+        // entries (same name, different frozen sound) and of the stale legacy
+        // channels that would keep playing the default beep instead of the adhan.
+        var keep = new HashSet<string> { ChannelIdFor(sound, vibrate, adhan: false) };
+        if (adhan)
+            keep.Add(ChannelIdFor(sound, vibrate, adhan: true));
+
+        var manager = NotificationManagerCompat.From(context)!;
+        foreach (var s in new[] { true, false })
+        foreach (var v in new[] { true, false })
+        foreach (var a in new[] { true, false })
+        {
+            var id = ChannelIdFor(s, v, a);
+            if (!keep.Contains(id))
+                manager.DeleteNotificationChannel(id);
+        }
+
+        manager.DeleteNotificationChannel(LegacyChannelId);
+        manager.DeleteNotificationChannel(LegacyAdhanChannelId);
+    }
+
+    /// <summary>
+    /// Creates — or re-names — the single channel identified by the given
+    /// settings. The id encodes the settings, so re-creating it with the same
+    /// arguments is always a no-op sound-wise and safe to call at any time.
+    /// </summary>
+    public static void EnsureChannel(Context context, bool sound, bool vibrate, bool adhan)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(26))
             return;
@@ -153,40 +214,35 @@ internal static class AndroidNotificationImpl
         attributeBuilder.SetContentType(AudioContentType.Sonification);
         var attributes = attributeBuilder.Build()!;
 
-        // Main channel: system default beep, or silence when the sound toggle is off.
-        var main = new NotificationChannel(
-            ChannelId,
-            Localizer.Get("NotificationChannelName"),
+        var channel = new NotificationChannel(
+            ChannelIdFor(sound, vibrate, adhan),
+            Localizer.Get(adhan ? "AdhanChannelName" : "NotificationChannelName"),
             NotificationImportance.Default)
         {
             Description = Localizer.Get("NotificationChannelDesc")
         };
-        if (Settings.SoundEnabled)
-            main.SetSound(RingtoneManager.GetDefaultUri(RingtoneType.Notification), attributes);
-        else
-            main.SetSound(null, null);
-        manager.CreateNotificationChannel(main);
 
-        // Second channel: the full adhan plays at prayer time while lead-time
-        // reminders keep using the main channel. Channel sound updates apply
-        // immediately as long as the user has not customized this channel.
-        var adhan = new NotificationChannel(
-            AdhanChannelId,
-            Localizer.Get("AdhanChannelName"),
-            NotificationImportance.Default)
+        if (adhan)
         {
-            Description = Localizer.Get("NotificationChannelDesc")
-        };
-        if (Settings.SoundEnabled && Settings.AdhanEnabled)
-        {
-            var uri = Android.Net.Uri.Parse($"android.resource://{context.PackageName}/{Resource.Raw.adhan}");
-            adhan.SetSound(uri, attributes);
+            // The bundled full-length adhan, addressed by resource *name*:
+            // numeric resource ids change on every app update while the sound
+            // stored in a channel outlives updates, so the string form stays
+            // valid after the app is upgraded.
+            var resources = context.Resources!;
+            var resType = resources.GetResourceTypeName(Resource.Raw.adhan);
+            var resName = resources.GetResourceEntryName(Resource.Raw.adhan);
+            var uri = Android.Net.Uri.Parse($"android.resource://{context.PackageName}/{resType}/{resName}");
+            channel.SetSound(uri, attributes);
         }
-        else if (Settings.SoundEnabled)
-            adhan.SetSound(RingtoneManager.GetDefaultUri(RingtoneType.Notification), attributes);
+        else if (sound)
+            channel.SetSound(RingtoneManager.GetDefaultUri(RingtoneType.Notification), attributes);
         else
-            adhan.SetSound(null, null);
-        manager.CreateNotificationChannel(adhan);
+            channel.SetSound(null, null);
+
+        // Enabled without a pattern: the system then falls back to its default
+        // vibration, the same behaviour Notification.DEFAULT_VIBRATE had.
+        channel.EnableVibration(vibrate);
+        manager.CreateNotificationChannel(channel);
     }
 }
 #endif
