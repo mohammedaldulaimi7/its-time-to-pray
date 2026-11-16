@@ -111,11 +111,14 @@ public class PrayerTimesCalculatorTests
     [Fact]
     public void IraqMethod_MatchesDiwanCalendar()
     {
-        // The Iraqi Diwan of Awqaf uses MWL angles plus safety minutes.
+        // The Iraqi Diwan of Awqaf uses MWL angles plus safety minutes,
+        // verified against the user's official reference (Mosul 2026-11-17:
+        // Dhuhr 11:57, Sunrise 06:44).
         var method = CalculationMethods.Iraq;
         Assert.Equal(18.0, method.FajrAngle);
         Assert.Equal(17.0, method.IshaAngle);
-        Assert.Equal(6, method.DefaultOffsets.Dhuhr);
+        Assert.Equal(5, method.DefaultOffsets.Dhuhr);
+        Assert.Equal(-2, method.DefaultOffsets.Sunrise);
         Assert.Equal(3, method.DefaultOffsets.Asr);
         Assert.Equal(4, method.DefaultOffsets.Maghrib);
         Assert.Equal(0, method.DefaultOffsets.Fajr);
@@ -127,12 +130,12 @@ public class PrayerTimesCalculatorTests
         var iraq = PrayerTimesCalculator.Calculate(date, Cairo, 2.0,
             new CalculationParameters { Method = CalculationMethods.Iraq });
 
-        // Same angles: Fajr, Sunrise and Isha are identical; only the safety
-        // minutes shift Dhuhr/Asr/Maghrib — and Sunrise is never touched.
+        // Same angles: Fajr and Isha are identical; only the safety minutes
+        // shift Sunrise (−2), Dhuhr (+5), Asr (+3) and Maghrib (+4).
         Assert.Equal(plain.Fajr, iraq.Fajr);
-        Assert.Equal(plain.Sunrise, iraq.Sunrise);
         Assert.Equal(plain.Isha, iraq.Isha);
-        Assert.Equal(plain.Dhuhr!.Value.TotalMinutes + 6, iraq.Dhuhr!.Value.TotalMinutes);
+        Assert.Equal(plain.Sunrise!.Value.TotalMinutes - 2, iraq.Sunrise!.Value.TotalMinutes);
+        Assert.Equal(plain.Dhuhr!.Value.TotalMinutes + 5, iraq.Dhuhr!.Value.TotalMinutes);
         Assert.Equal(plain.Asr!.Value.TotalMinutes + 3, iraq.Asr!.Value.TotalMinutes);
         Assert.Equal(plain.Maghrib!.Value.TotalMinutes + 4, iraq.Maghrib!.Value.TotalMinutes);
     }
@@ -150,7 +153,7 @@ public class PrayerTimesCalculatorTests
         var methodOnly = PrayerTimesCalculator.Calculate(date, Cairo, 2.0,
             new CalculationParameters { Method = CalculationMethods.Iraq });
 
-        // Method safety minutes (+6) and the user's manual offset (+2) add up.
+        // Method safety minutes (+5) and the user's manual offset (+2) add up.
         Assert.Equal(methodOnly.Dhuhr!.Value.TotalMinutes + 2, withUserOffset.Dhuhr!.Value.TotalMinutes);
     }
 
@@ -297,5 +300,14 @@ public class PrayerTimesCalculatorTests
     public void FormatTime_NullGivesDash()
     {
         Assert.Equal("—", PrayerTimesCalculator.FormatTime(null, "ar"));
+    }
+
+    [Theory]
+    [InlineData(6, 46, 40, "06:46")] // 40 s must NOT round up to 06:47
+    [InlineData(6, 46, 59, "06:46")] // still floors at the last second
+    [InlineData(6, 47,  0, "06:47")]
+    public void FormatTime_DropsSecondsWithoutRoundingUp(int h, int m, int s, string expected)
+    {
+        Assert.Equal(expected, PrayerTimesCalculator.FormatTime(new TimeSpan(h, m, s), "en"));
     }
 }

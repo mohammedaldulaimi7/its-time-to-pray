@@ -1,8 +1,10 @@
 using ItsTimeToPray.Core.Calculations;
 using ItsTimeToPray.Core.Models;
 
-// Compares our calculator against reference values taken from the Aladhan API
-// (api.aladhan.com) for the same date, coordinates, method and school.
+// Compares our calculator against reference values:
+//  - Aladhan API (api.aladhan.com) for UmmAlQura/Egyptian/MWL cases;
+//  - calculatorvip (Diwan of Awqaf published calendar) for Iraq, except
+//    Dhuhr/Sunrise which follow the user-verified rule (see below).
 // Run: dotnet run --project tools/ItsTimeToPray.Validate
 
 var cases = new (string Label, DateOnly Date, double Lat, double Lon, double Offset, CalculationMethod Method, string Reference)[]
@@ -20,13 +22,24 @@ var cases = new (string Label, DateOnly Date, double Lat, double Lon, double Off
     ("Mosul   2026-12-21 MWL      ", new DateOnly(2026, 12, 21), 36.335, 43.118, 3,
         CalculationMethods.MuslimWorldLeague, "05:43 07:15 12:06 14:38 16:56 18:23"),
     // Iraqi Diwan of Awqaf times as published by calculatorvip (coords 36.345/43.145).
-    // Accept Δ ≤ 1 min: the reference rounds while our F() truncates.
+    // Accept Δ ≤ 1 min: the reference rounds while we floor the seconds.
+    // Dhuhr/Sunrise are NOT calculatorvip's: the user verified the official
+    // rule on 2026-11-17 (Mosul: Dhuhr 11:57, Sunrise 06:44) → Dhuhr = zawal+5
+    // (calculatorvip uses +6) and Sunrise = −2 min (calculatorvip uses 0).
     ("Mosul   2026-11-16 Iraq    ", new DateOnly(2026, 11, 16), 36.345, 43.145, 3,
-        CalculationMethods.Iraq, "05:16 06:45 11:58 14:41 17:03 18:23"),
+        CalculationMethods.Iraq, "05:16 06:43 11:57 14:41 17:03 18:23"),
     ("Mosul   2026-11-01 Iraq    ", new DateOnly(2026, 11, 1), 36.345, 43.145, 3,
-        CalculationMethods.Iraq, "05:03 06:30 11:57 14:51 17:15 18:33"),
+        CalculationMethods.Iraq, "05:03 06:28 11:55 14:51 17:15 18:33"),
     ("Mosul   2026-11-30 Iraq    ", new DateOnly(2026, 11, 30), 36.345, 43.145, 3,
-        CalculationMethods.Iraq, "05:28 06:59 12:02 14:37 16:57 18:19"),
+        CalculationMethods.Iraq, "05:28 06:57 12:01 14:37 16:57 18:19"),
+    // What the app actually shows for the saved city: cities.json coords
+    // (36.3350/43.1180). The 2026-11-17 reference is the user's own check
+    // of the official calendar: Dhuhr 11:57, Sunrise 06:44 — the anchor of
+    // the +5/−2 rule above.
+    ("MosulApp 2026-11-17 Iraq   ", new DateOnly(2026, 11, 17), 36.335, 43.118, 3,
+        CalculationMethods.Iraq, "05:17 06:44 11:57 14:41 17:02 18:22"),
+    ("MosulApp 2026-11-16 Iraq   ", new DateOnly(2026, 11, 16), 36.335, 43.118, 3,
+        CalculationMethods.Iraq, "05:16 06:43 11:57 14:41 17:02 18:22"),
 };
 
 Console.WriteLine("case                          | ours (Fajr Sunrise Dhuhr Asr Maghrib Isha)   | reference                | max Δ");

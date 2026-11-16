@@ -204,11 +204,15 @@ public static class PrayerTimesCalculator
     private static double WrapTo12Hours(double hours) =>
         hours - 24.0 * Math.Floor((hours + 12.0) / 24.0);
 
-    /// <summary>Formats a time of day for display ("5:12 AM", "05:12", ...).</summary>
+    /// <summary>
+    /// Formats a time of day for display ("5:12 AM", "05:12", ...).
+    /// Seconds are dropped (floor), never rounded up: published prayer-time
+    /// tables truncate, so rounding used to show e.g. sunrise 06:46:40 as 06:47.
+    /// </summary>
     public static string FormatTime(TimeSpan? time, string language, bool use24HourClock = false)
     {
         if (time is null) return "—";
-        var total = (int)Math.Round(time.Value.TotalMinutes) % 1440;
+        var total = (int)time.Value.TotalMinutes % 1440;
         var hours24 = total / 60;
         var minutes = total % 60;
 

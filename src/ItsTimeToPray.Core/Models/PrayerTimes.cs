@@ -64,7 +64,7 @@ public sealed class PrayerTimes
         return new PrayerTimes(
             Date,
             Shift(Fajr, offsets.Fajr),
-            Sunrise,
+            Shift(Sunrise, offsets.Sunrise),
             Shift(Dhuhr, offsets.Dhuhr),
             Shift(Asr, offsets.Asr),
             Shift(Maghrib, offsets.Maghrib),
@@ -74,9 +74,12 @@ public sealed class PrayerTimes
     private static TimeSpan? Shift(TimeSpan? value, int minutes)
     {
         if (value is null || minutes == 0) return value;
-        var total = value.Value.TotalMinutes + minutes;
-        total = ((total % 1440) + 1440) % 1440; // wrap into [0, 24h)
-        return TimeSpan.FromMinutes(total);
+        // Integer tick arithmetic: a double round-trip through TotalMinutes can
+        // lose a tick (e.g. sunrise 06:46:40 − 2 min came out 1 tick short).
+        var ticks = value.Value.Ticks + minutes * TimeSpan.TicksPerMinute;
+        var day = TimeSpan.TicksPerDay;
+        ticks = ((ticks % day) + day) % day; // wrap into [0, 24h)
+        return TimeSpan.FromTicks(ticks);
     }
 }
 

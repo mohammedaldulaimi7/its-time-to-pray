@@ -39,8 +39,8 @@ public sealed record CalculationMethod
 
     /// <summary>
     /// Safety minutes the method's official authority adds on top of the
-    /// astronomical times (e.g. Iraq's Diwan: Dhuhr +6, Asr +3, Maghrib +4).
-    /// Applied before the user's manual offsets.
+    /// astronomical times (e.g. Iraq's Diwan: Sunrise −2, Dhuhr +5, Asr +3,
+    /// Maghrib +4). Applied before the user's manual offsets.
     /// </summary>
     public PrayerOffsets DefaultOffsets { get; init; } = PrayerOffsets.Zero;
 
@@ -99,8 +99,8 @@ public static class CalculationMethods
     /// <summary>
     /// Iraq – Diwan of Sunni Awqaf (ديوان الوقف السني – العراق): the same
     /// angles as MWL (18°/17°) plus the safety minutes of the official Iraqi
-    /// calendar (Dhuhr +6, Asr +3, Maghrib +4), matching the times published
-    /// by the Diwan to within a minute.
+    /// calendar (Dhuhr +5, Asr +3, Maghrib +4, Sunrise −2), matching the times
+    /// published by the Diwan to within a minute.
     /// </summary>
     public static readonly CalculationMethod Iraq =
         new()
@@ -108,7 +108,7 @@ public static class CalculationMethods
             Id = "iraq",
             FajrAngle = 18,
             IshaAngle = 17,
-            DefaultOffsets = new PrayerOffsets { Dhuhr = 6, Asr = 3, Maghrib = 4 }
+            DefaultOffsets = new PrayerOffsets { Sunrise = -2, Dhuhr = 5, Asr = 3, Maghrib = 4 }
         };
 
     /// <summary>Default method: Muslim World League.</summary>
@@ -143,6 +143,7 @@ public static class CalculationMethods
 public sealed record PrayerOffsets
 {
     public int Fajr { get; init; }
+    public int Sunrise { get; init; }
     public int Dhuhr { get; init; }
     public int Asr { get; init; }
     public int Maghrib { get; init; }
@@ -153,6 +154,7 @@ public sealed record PrayerOffsets
     public int Get(Prayer prayer) => prayer switch
     {
         Prayer.Fajr => Fajr,
+        Prayer.Sunrise => Sunrise,
         Prayer.Dhuhr => Dhuhr,
         Prayer.Asr => Asr,
         Prayer.Maghrib => Maghrib,
@@ -163,6 +165,7 @@ public sealed record PrayerOffsets
     public PrayerOffsets With(Prayer prayer, int minutes) => prayer switch
     {
         Prayer.Fajr => this with { Fajr = minutes },
+        Prayer.Sunrise => this with { Sunrise = minutes },
         Prayer.Dhuhr => this with { Dhuhr = minutes },
         Prayer.Asr => this with { Asr = minutes },
         Prayer.Maghrib => this with { Maghrib = minutes },
