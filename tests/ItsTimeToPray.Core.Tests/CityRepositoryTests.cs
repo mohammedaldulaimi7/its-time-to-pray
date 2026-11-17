@@ -98,6 +98,33 @@ public class CityRepositoryTests
     }
 
     [Fact]
+    public void Countries_WithQuery_FiltersCountriesNotCities()
+    {
+        // Typing a country name must show that country row only - never a
+        // flood of all its cities (the old behaviour crashed the picker).
+        var arabic = _repository.Countries("ar", "العراق");
+        Assert.Single(arabic);
+        Assert.Equal("Iraq", arabic[0].Key);
+
+        var english = _repository.Countries("en", "iraq");
+        Assert.Contains(english, c => c.Key == "Iraq");
+
+        Assert.Empty(_repository.Countries("en", "no-such-country-xyz"));
+    }
+
+    [Fact]
+    public void CitiesOfCountry_WithQuery_StaysInsideThatCountry()
+    {
+        var results = _repository.CitiesOfCountry("Iraq", "ar", "مو");
+        Assert.NotEmpty(results);
+        Assert.All(results, c => Assert.Equal("Iraq", c.CountryEn));
+        Assert.Contains(results, c => c.Id == "mosul");
+
+        // A query that matches another country must return nothing here.
+        Assert.Empty(_repository.CitiesOfCountry("Iraq", "ar", "الرياض"));
+    }
+
+    [Fact]
     public void FindNearest_ReturnsMakkah_ForMakkahCoordinates()
     {
         var nearest = _repository.FindNearest(new GeoCoordinates(21.4225, 39.8262));
@@ -157,6 +184,18 @@ public class CityRepositoryTests
 
         var english = _repository.Countries("en");
         Assert.Contains(english, c => c.Key == "Iraq" && c.Name == "Iraq");
+    }
+
+    [Fact]
+    public void Countries_ArabicMode_EveryNameIsInArabicScript()
+    {
+        // No country may fall back to its English name in the Arabic picker.
+        var arabic = _repository.Countries("ar");
+        foreach (var country in arabic)
+        {
+            Assert.True(country.Name.Any(ch => ch >= '؀' && ch <= 'ۿ'),
+                $"{country.Key} has no Arabic name: {country.Name}");
+        }
     }
 
     [Fact]

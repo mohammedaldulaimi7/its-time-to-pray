@@ -17,6 +17,7 @@ public partial class CityPickerPage : ContentPage
     private readonly CityRepository _cities = new();
     private string _query = string.Empty;
     private CountryInfo? _selectedCountry;
+    private bool _lastLimit;
 
     public CityPickerPage()
     {
@@ -26,33 +27,48 @@ public partial class CityPickerPage : ContentPage
 
     private string Language => Localizer.IsArabic ? "ar" : "en";
 
+    /// <summary>Never bind more rows than this: keeps TalkBack scrolling fast and rules out OOM.</summary>
+    private const int MaxRows = 500;
+
     private void ShowResults()
     {
-        if (_query.Trim().Length > 0)
-        {
-            // Search always spans every country, whatever level we are on.
-            ShowLevel(null);
-            CitiesList.ItemsSource = _cities.Search(_query, Language)
-                .Select(c => new CityOption(c, c.DisplayName(Language)))
-                .ToList();
-            return;
-        }
-
         if (_selectedCountry is null)
         {
-            // Level 1: the countries, sorted alphabetically.
+            // Level 1: the countries (filtered by the query), alphabetically.
             ShowLevel(null);
-            CitiesList.ItemsSource = _cities.Countries(Language)
+            var countries = _cities.Countries(Language, _query);
+            CitiesList.ItemsSource = countries
+                .Take(MaxRows)
                 .Select(c => new CountryOption(c, $"{c.Name} ({c.CityCount})"))
                 .ToList();
+            ShowLimit(countries.Count);
             return;
         }
 
-        // Level 2: the cities of the chosen country.
+        // Level 2: the cities of the chosen country, narrowed by the query.
         ShowLevel(_selectedCountry);
-        CitiesList.ItemsSource = _cities.CitiesOfCountry(_selectedCountry.Key, Language)
+        var cities = _cities.CitiesOfCountry(_selectedCountry.Key, Language, _query);
+        CitiesList.ItemsSource = cities
+            .Take(MaxRows)
             .Select(c => new CityOption(c, c.LocalizedName(Language)))
             .ToList();
+        ShowLimit(cities.Count);
+    }
+
+    /// <summary>Tells the user when a list was cut short (and how to see the rest).</summary>
+    private void ShowLimit(int total)
+    {
+        if (total > MaxRows)
+        {
+            StatusLabel.Text = Localizer.Format("ListLimited", MaxRows, total);
+            StatusLabel.IsVisible = true;
+        }
+        else if (StatusLabel.IsVisible && _lastLimit)
+        {
+            StatusLabel.IsVisible = false;
+        }
+
+        _lastLimit = total > MaxRows;
     }
 
     /// <summary>Shows or hides the level-2 chrome (back button + country header).</summary>
@@ -62,6 +78,11 @@ public partial class CityPickerPage : ContentPage
         BackButton.IsVisible = level2;
         CountryHeader.IsVisible = level2;
         CountryHeader.Text = level2 ? $"{country!.Name} ({country.CityCount})" : string.Empty;
+
+        // The search box always describes the list it filters right now.
+        var hint = Localizer.Get(level2 ? "SearchCityHint" : "SearchCountryHint");
+        SearchBox.Placeholder = hint;
+        SemanticProperties.SetDescription(SearchBox, hint);
     }
 
     private void OnSearchChanged(object? sender, TextChangedEventArgs e)
@@ -76,6 +97,7 @@ public partial class CityPickerPage : ContentPage
         {
             case CountryOption country:
                 _selectedCountry = country.Country;
+                ClearSearch(); // the query matched countries, not their cities
                 ShowResults();
                 // TalkBack: land on the back button so the new level and the
                 // way out are announced right away.
@@ -95,8 +117,17 @@ public partial class CityPickerPage : ContentPage
     private void GoToCountries()
     {
         _selectedCountry = null;
+        ClearSearch();
         ShowResults();
         MainThread.BeginInvokeOnMainThread(() => CitiesList.Focus());
+    }
+
+    /// <summary>Empties the search box (and re-renders the current level).</summary>
+    private void ClearSearch()
+    {
+        _query = string.Empty;
+        if (SearchBox.Text?.Length > 0)
+            SearchBox.Text = string.Empty; // TextChanged re-renders the list
     }
 
     /// <summary>

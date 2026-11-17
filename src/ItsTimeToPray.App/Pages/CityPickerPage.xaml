@@ -24,9 +24,9 @@
 
         <SearchBar Grid.Row="2"
                    x:Name="SearchBox"
-                   Placeholder="{lang:Translate SearchHint}"
+                   Placeholder="{lang:Translate SearchCountryHint}"
                    TextChanged="OnSearchChanged"
-                   SemanticProperties.Description="{lang:Translate SearchHint}" />
+                   SemanticProperties.Description="{lang:Translate SearchCountryHint}" />
 
         <!-- Level 2 only: returns to the country list. -->
         <Button Grid.Row="3"

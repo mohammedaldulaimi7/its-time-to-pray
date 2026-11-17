@@ -215,6 +215,20 @@
                         SemanticProperties.Description="{lang:Translate NotifyIsha}" />
             </Grid>
 
+            <!-- Alert reliability (Android only; hidden unless action is needed) -->
+            <Button x:Name="ExactAlarmButton"
+                    Text="{lang:Translate ExactAlarmNeeded}"
+                    Clicked="OnExactAlarmClicked"
+                    IsVisible="False"
+                    Margin="0,12,0,0"
+                    SemanticProperties.Description="{lang:Translate ExactAlarmNeeded}" />
+            <Button x:Name="BatteryButton"
+                    Text="{lang:Translate BatteryOptNeeded}"
+                    Clicked="OnBatteryClicked"
+                    IsVisible="False"
+                    Margin="0,4,0,0"
+                    SemanticProperties.Description="{lang:Translate BatteryOptNeeded}" />
+
             <Button Text="{lang:Translate TestNotification}"
                     Clicked="OnTestNotificationClicked"
                     SemanticProperties.Description="{lang:Translate TestNotification}"

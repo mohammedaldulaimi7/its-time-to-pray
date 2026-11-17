@@ -30,9 +30,6 @@ public sealed class CityRepository
         if (query.Length == 0)
             return All;
 
-        static bool Contains(string source, string query) =>
-            source.Contains(query, StringComparison.CurrentCultureIgnoreCase);
-
         var matches = All
             .Where(c => Contains(c.NameAr, query)
                         || Contains(c.NameEn, query)
@@ -50,34 +47,49 @@ public sealed class CityRepository
     /// <summary>
     /// Distinct countries of the list, sorted alphabetically by their localized
     /// name, each with the number of cities it holds (first level of the
-    /// two-level city picker).
+    /// two-level city picker). An empty query returns every country.
     /// </summary>
-    public IReadOnlyList<CountryInfo> Countries(string language)
+    public IReadOnlyList<CountryInfo> Countries(string language, string? query = null)
     {
         var comparer = StringComparer.Create(
             CultureInfo.GetCultureInfo(language == "ar" ? "ar" : "en"), ignoreCase: true);
 
+        query = query?.Trim() ?? "";
+
         return All
             .GroupBy(c => c.CountryEn)
             .Select(g => new CountryInfo(g.Key, g.First().LocalizedCountry(language), g.Count()))
+            .Where(c => query.Length == 0
+                        || Contains(c.Name, query)
+                        || Contains(c.Key, query))
             .OrderBy(c => c.Name, comparer)
             .ToList();
     }
 
     /// <summary>
     /// The cities of one country (see <see cref="CountryInfo.Key"/>), sorted
-    /// alphabetically by their localized name.
+    /// alphabetically by their localized name. An optional query narrows the
+    /// list to the cities of that country whose localized name contains it.
     /// </summary>
-    public IReadOnlyList<City> CitiesOfCountry(string countryKey, string language)
+    public IReadOnlyList<City> CitiesOfCountry(string countryKey, string language, string? query = null)
     {
         var comparer = StringComparer.Create(
             CultureInfo.GetCultureInfo(language == "ar" ? "ar" : "en"), ignoreCase: true);
 
+        query = query?.Trim() ?? "";
+
         return All
-            .Where(c => c.CountryEn == countryKey)
+            .Where(c => c.CountryEn == countryKey
+                        && (query.Length == 0
+                            || Contains(c.LocalizedName(language), query)
+                            || Contains(c.NameAr, query)
+                            || Contains(c.NameEn, query)))
             .OrderBy(c => c.LocalizedName(language), comparer)
             .ToList();
     }
+
+    private static bool Contains(string source, string query) =>
+        source.Contains(query, StringComparison.CurrentCultureIgnoreCase);
 
     /// <summary>The city closest to the given coordinates (used to label a GPS position).</summary>
     public City? FindNearest(GeoCoordinates coordinates)

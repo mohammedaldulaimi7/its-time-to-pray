@@ -157,6 +157,15 @@
   <data name="SearchHint" xml:space="preserve">
     <value>Search for a city or country</value>
   </data>
+  <data name="SearchCountryHint" xml:space="preserve">
+    <value>Search for a country</value>
+  </data>
+  <data name="SearchCityHint" xml:space="preserve">
+    <value>Search for a city name</value>
+  </data>
+  <data name="ListLimited" xml:space="preserve">
+    <value>Showing the first {0} of {1} results. Type more to narrow the list.</value>
+  </data>
   <data name="BackToCountries" xml:space="preserve">
     <value>Back to countries</value>
   </data>
@@ -182,6 +191,12 @@
   </data>
   <data name="TestNotificationBody" xml:space="preserve">
     <value>This is a test notification. If you can hear it, prayer alerts are working.</value>
+  </data>
+  <data name="ExactAlarmNeeded" xml:space="preserve">
+    <value>Allow exact alerts so the adhan never misses its time</value>
+  </data>
+  <data name="BatteryOptNeeded" xml:space="preserve">
+    <value>Allow ignoring battery optimization so alerts are never delayed</value>
   </data>
   <data name="AdhanToggle" xml:space="preserve">
     <value>Adhan with alert</value>

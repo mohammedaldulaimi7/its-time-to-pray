@@ -1,3 +1,4 @@
+using System.Globalization;
 using ItsTimeToPray.Core.Cities;
 using ItsTimeToPray.Core.Calculations;
 using ItsTimeToPray.Core.Models;
@@ -143,9 +144,12 @@ public sealed class PrayerScheduleService
                 if (atDevice <= now)
                     continue;
 
+                // The exact time travels with the alert: the user hears the
+                // prayer time spoken, and any early/late firing is obvious.
+                var timeText = atLocation.ToString("HH:mm", CultureInfo.InvariantCulture);
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 0), atDevice, title,
-                    Localizer.Get($"NotifyNow_{prayer}"), sound, vibrate,
+                    $"{Localizer.Get($"NotifyNow_{prayer}")} — {timeText}", sound, vibrate,
                     IsPrayerMoment: true));
 
                 if (lead <= 0)

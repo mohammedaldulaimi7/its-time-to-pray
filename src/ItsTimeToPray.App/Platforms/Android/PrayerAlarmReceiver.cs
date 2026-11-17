@@ -31,6 +31,9 @@ public class PrayerAlarmReceiver : BroadcastReceiver
         var vibrate = intent.GetBooleanExtra(ExtraVibrate, true);
         var adhan = intent.GetBooleanExtra(ExtraAdhan, false);
 
+        Android.Util.Log.Info("ItspPrayer",
+            $"fired id={id} adhan={adhan} at={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+
         var defaults = (NotificationDefaults)0;
         if (sound)
             defaults |= NotificationDefaults.Sound;

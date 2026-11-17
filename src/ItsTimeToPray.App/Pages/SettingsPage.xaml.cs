@@ -283,6 +283,66 @@ public partial class SettingsPage : ContentPage
         }
     }
 
+    // --- Alert reliability (Android) ----------------------------------------
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+#if ANDROID
+        // Show the fix buttons only when the system actually blocks reliable
+        // alerts (exact alarms denied / battery optimizer active). Windows has
+        // neither problem, so both buttons stay hidden there for good.
+        try
+        {
+            ExactAlarmButton.IsVisible = AndroidNotificationImpl.NeedsExactAlarmPermission();
+            BatteryButton.IsVisible = AndroidNotificationImpl.NeedsBatteryExemption();
+        }
+        catch
+        {
+            // Never let a diagnostics check break the settings page.
+        }
+#endif
+    }
+
+    private void OnExactAlarmClicked(object? sender, EventArgs e)
+    {
+#if ANDROID
+        try
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(31))
+                return;
+
+            var intent = new Android.Content.Intent(Android.Provider.Settings.ActionRequestScheduleExactAlarm);
+            if (Microsoft.Maui.ApplicationModel.Platform.CurrentActivity is { } activity)
+                activity.StartActivity(intent);
+        }
+        catch
+        {
+            // The settings screen may be unavailable on exotic OEM builds.
+        }
+#endif
+    }
+
+    private void OnBatteryClicked(object? sender, EventArgs e)
+    {
+#if ANDROID
+        try
+        {
+            var uri = Android.Net.Uri.Parse(
+                $"package:{Android.App.Application.Context.PackageName}");
+            var intent = new Android.Content.Intent(
+                Android.Provider.Settings.ActionRequestIgnoreBatteryOptimizations, uri);
+            if (Microsoft.Maui.ApplicationModel.Platform.CurrentActivity is { } activity)
+                activity.StartActivity(intent);
+        }
+        catch
+        {
+            // The settings screen may be unavailable on exotic OEM builds.
+        }
+#endif
+    }
+
     // --- Helpers ------------------------------------------------------------
 
     private void RefreshCityLabel()
