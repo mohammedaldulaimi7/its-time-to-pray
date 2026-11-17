@@ -43,6 +43,20 @@ public sealed class AdhanRow : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Accessible name of the row itself: on Windows the CollectionView item
+    /// container otherwise announces its internal wrapper type
+    /// ("Microsoft.Maui.Controls.Platform.ItemTemplateContext"), which is
+    /// useless — screen-reader users navigate this list by names.
+    /// </summary>
+    public string RowDesc => Sub.Length > 0 ? $"{Title} — {Sub}" : Title;
+
+    /// <summary>Button name: the action plus which adhan it applies to.</summary>
+    public string ActionDesc => $"{ActionText} {Title}";
+
+    /// <summary>Same for the delete button (its Text is the same on every row).</summary>
+    public string DeleteDesc => $"{Localizer.Get("AdhanDelete")} {Title}";
+
     public string ActionText => Busy
         ? Localizer.Format("AdhanDownloading", (int)Math.Round(Progress * 100))
         : !Downloaded ? Localizer.Get("AdhanDownload")
@@ -62,9 +76,12 @@ public sealed class AdhanRow : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Sub)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RowDesc)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActionText)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActionDesc)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActionEnabled)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeleteVisible)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeleteDesc)));
     }
 }
 

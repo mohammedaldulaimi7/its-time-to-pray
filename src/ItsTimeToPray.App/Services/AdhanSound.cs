@@ -13,7 +13,8 @@ namespace ItsTimeToPray.App.Services;
 /// </summary>
 public static class AdhanSound
 {
-    public static string Publish(string filePath)
+    /// <summary>Publishes the file; returns the sound URI, or null on failure.</summary>
+    public static string? Publish(string filePath)
     {
 #if ANDROID
         try
@@ -35,6 +36,9 @@ public static class AdhanSound
                 values.Put("is_pending", 1);
 
                 var collection = Android.Provider.MediaStore.Audio.Media.GetContentUri("external_primary");
+                if (collection is null)
+                    return null;
+
                 var uri = resolver.Insert(collection, values);
                 if (uri is null)
                     return null;
@@ -67,7 +71,8 @@ public static class AdhanSound
             dir.Mkdirs();
             var copy = new Java.IO.File(dir, name);
             File.Copy(filePath, copy.AbsolutePath, overwrite: true);
-            return Android.Net.Uri.FromFile(copy).ToString();
+            var published = Android.Net.Uri.FromFile(copy);
+            return published?.ToString();
         }
         catch
         {
@@ -89,6 +94,9 @@ public static class AdhanSound
         try
         {
             var uri = Android.Net.Uri.Parse(uriString);
+            if (uri is null)
+                return;
+
             if (uri.Scheme == "content")
                 Android.App.Application.Context.ContentResolver!.Delete(uri, null, null);
             else if (uri.Scheme == "file" && !string.IsNullOrEmpty(uri.Path))

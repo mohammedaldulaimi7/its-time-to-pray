@@ -38,11 +38,15 @@
                         Margin="0,4,0,0">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
+                    <!-- The row root carries an accessible name on Windows: the
+                         item container would otherwise announce its internal
+                         wrapper type (ItemTemplateContext) instead of the adhan. -->
                     <Border BackgroundColor="{StaticResource CardBackground}"
                             Stroke="{StaticResource Divider}"
                             StrokeShape="RoundRectangle 10"
                             Padding="14,10"
-                            Margin="0,0,0,6">
+                            Margin="0,0,0,6"
+                            SemanticProperties.Description="{OnPlatform WinUI={Binding RowDesc}}">
                         <Grid ColumnDefinitions="*,Auto"
                               ColumnSpacing="10">
                             <VerticalStackLayout Grid.Column="0"
@@ -64,12 +68,14 @@
                                         IsEnabled="{Binding ActionEnabled}"
                                         Clicked="OnRowActionClicked"
                                         FontSize="14"
-                                        Padding="10,6" />
+                                        Padding="10,6"
+                                        SemanticProperties.Description="{Binding ActionDesc}" />
                                 <Button Text="{lang:Translate AdhanDelete}"
                                         IsVisible="{Binding DeleteVisible}"
                                         Clicked="OnRowDeleteClicked"
                                         FontSize="14"
-                                        Padding="10,6" />
+                                        Padding="10,6"
+                                        SemanticProperties.Description="{Binding DeleteDesc}" />
                             </HorizontalStackLayout>
                         </Grid>
                     </Border>
