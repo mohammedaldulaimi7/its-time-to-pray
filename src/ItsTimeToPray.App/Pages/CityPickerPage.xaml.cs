@@ -91,7 +91,9 @@ public partial class CityPickerPage : ContentPage
         ShowResults();
     }
 
-    private async void OnRowTapped(object? sender, TappedEventArgs e)
+    // EventArgs (not TappedEventArgs): the row is a Button now, and the same
+    // handler would still fit a TapGestureRecognizer (contravariance).
+    private async void OnRowTapped(object? sender, EventArgs e)
     {
         switch ((sender as BindableObject)?.BindingContext)
         {

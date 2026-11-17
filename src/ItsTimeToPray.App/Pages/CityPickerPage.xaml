@@ -49,18 +49,25 @@
                         Margin="0,4,0,0">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
+                    <!-- The row is a real Button (not a gesture on a Border):
+                         only controls expose UIA Invoke, so NVDA/keyboard Enter
+                         actually activates the country or city. The button is
+                         styled flat so the card look stays unchanged. -->
                     <Border BackgroundColor="{StaticResource CardBackground}"
                             Stroke="{StaticResource Divider}"
                             StrokeShape="RoundRectangle 10"
                             Padding="16,12"
                             Margin="0,0,0,6"
                             SemanticProperties.Description="{OnPlatform WinUI={Binding Display}}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRowTapped" />
-                        </Border.GestureRecognizers>
-                        <Label Text="{Binding Display}"
-                               FontSize="16"
-                               TextColor="{StaticResource TextPrimary}" />
+                        <Button Text="{Binding Display}"
+                                Clicked="OnRowTapped"
+                                BackgroundColor="Transparent"
+                                BorderWidth="0"
+                                Padding="0"
+                                FontSize="16"
+                                TextColor="{StaticResource TextPrimary}"
+                                HorizontalOptions="Fill"
+                                SemanticProperties.Description="{Binding Display}" />
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
