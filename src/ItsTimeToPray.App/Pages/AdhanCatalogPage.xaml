@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
+             x:Class="ItsTimeToPray.App.Pages.AdhanCatalogPage"
+             Title="{lang:Translate AdhanCatalogTitle}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
+          RowSpacing="8"
+          Padding="16,12">
+
+        <Label Grid.Row="0"
+               x:Name="StatusLabel"
+               FontSize="13"
+               TextColor="{StaticResource TextSecondary}"
+               IsVisible="False" />
+
+        <HorizontalStackLayout Grid.Row="1"
+                               x:Name="Toolbar"
+                               Spacing="8">
+            <Button Text="{lang:Translate AdhanUseBundled}"
+                    Clicked="OnUseBundledClicked"
+                    FontSize="14"
+                    Padding="12,8"
+                    SemanticProperties.Description="{lang:Translate AdhanUseBundled}" />
+            <Button x:Name="RefreshButton"
+                    Text="{lang:Translate AdhanCatalogRefresh}"
+                    Clicked="OnRefreshClicked"
+                    FontSize="14"
+                    Padding="12,8"
+                    SemanticProperties.Description="{lang:Translate AdhanCatalogRefresh}" />
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="3"
+                        x:Name="List"
+                        SelectionMode="None"
+                        Margin="0,4,0,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="{StaticResource CardBackground}"
+                            Stroke="{StaticResource Divider}"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="14,10"
+                            Margin="0,0,0,6">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="2"
+                                                 VerticalOptions="Center">
+                                <Label Text="{Binding Title}"
+                                       FontSize="16"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Sub}"
+                                       FontSize="13"
+                                       TextColor="{StaticResource TextSecondary}"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <HorizontalStackLayout Grid.Column="1"
+                                                   Spacing="6"
+                                                   VerticalOptions="Center">
+                                <Button Text="{Binding ActionText}"
+                                        IsEnabled="{Binding ActionEnabled}"
+                                        Clicked="OnRowActionClicked"
+                                        FontSize="14"
+                                        Padding="10,6" />
+                                <Button Text="{lang:Translate AdhanDelete}"
+                                        IsVisible="{Binding DeleteVisible}"
+                                        Clicked="OnRowDeleteClicked"
+                                        FontSize="14"
+                                        Padding="10,6" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label Grid.Row="2"
+               Text="{lang:Translate AdhanCatalogSource}"
+               FontSize="12"
+               TextColor="{StaticResource TextSecondary}"
+               Margin="0,2,0,0" />
+    </Grid>
+</ContentPage>

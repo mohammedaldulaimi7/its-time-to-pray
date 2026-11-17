@@ -303,4 +303,55 @@
   <data name="Method_algeria" xml:space="preserve">
     <value>الجزائر</value>
   </data>
+  <data name="AdhanCatalogTitle" xml:space="preserve">
+    <value>تنزيل الأذانات</value>
+  </data>
+  <data name="AdhanCatalogOpen" xml:space="preserve">
+    <value>تصفّح ونزّل الأذانات</value>
+  </data>
+  <data name="AdhanCatalogRefresh" xml:space="preserve">
+    <value>تحديث القائمة</value>
+  </data>
+  <data name="AdhanUseBundled" xml:space="preserve">
+    <value>الأذان المدمج (صباح فخري)</value>
+  </data>
+  <data name="AdhanDownload" xml:space="preserve">
+    <value>تنزيل</value>
+  </data>
+  <data name="AdhanDownloading" xml:space="preserve">
+    <value>جارٍ التنزيل… {0}%</value>
+  </data>
+  <data name="AdhanUse" xml:space="preserve">
+    <value>استخدام</value>
+  </data>
+  <data name="AdhanInUse" xml:space="preserve">
+    <value>مستخدم حاليًا</value>
+  </data>
+  <data name="AdhanDelete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="AdhanCurrent" xml:space="preserve">
+    <value>الأذان الحالي: {0}</value>
+  </data>
+  <data name="AdhanBundled" xml:space="preserve">
+    <value>صباح فخري (المدمج)</value>
+  </data>
+  <data name="AdhanCatalogSource" xml:space="preserve">
+    <value>المصدر: alfurqan.online (Assabile) — للاستخدام الشخصي</value>
+  </data>
+  <data name="AdhanLoading" xml:space="preserve">
+    <value>جارٍ جلب القائمة…</value>
+  </data>
+  <data name="AdhanCatalogOffline" xml:space="preserve">
+    <value>لا يوجد اتصال — تُعرض القائمة المحفوظة</value>
+  </data>
+  <data name="AdhanCatalogError" xml:space="preserve">
+    <value>تعذّر جلب قائمة الأذانات</value>
+  </data>
+  <data name="AdhanDownloadError" xml:space="preserve">
+    <value>فشل التنزيل — حاول مجددًا</value>
+  </data>
+  <data name="AdhanUseError" xml:space="preserve">
+    <value>تعذّر تفعيل هذا الأذان</value>
+  </data>
 </root>

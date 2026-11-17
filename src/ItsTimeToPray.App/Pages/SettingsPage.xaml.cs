@@ -96,6 +96,10 @@ public partial class SettingsPage : ContentPage
         SoundSwitch.IsToggled = Settings.SoundEnabled;
         VibrateSwitch.IsToggled = Settings.VibrationEnabled;
         AdhanSwitch.IsToggled = Settings.AdhanEnabled;
+        CurrentAdhanLabel.Text = Localizer.Format("AdhanCurrent",
+            Settings.CustomAdhanName.Length > 0
+                ? Settings.CustomAdhanName
+                : Localizer.Get("AdhanBundled"));
         foreach (var (sw, prayer) in _notifySwitches)
             sw.IsToggled = Settings.GetNotify(prayer);
 
@@ -182,6 +186,9 @@ public partial class SettingsPage : ContentPage
 
     private async void OnPickCityClicked(object? sender, EventArgs e) =>
         await Shell.Current.GoToAsync("citypicker");
+
+    private async void OnAdhanCatalogClicked(object? sender, EventArgs e) =>
+        await Shell.Current.GoToAsync("adhancatalog");
 
     private async void OnGpsToggled(object? sender, ToggledEventArgs e)
     {

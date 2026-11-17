@@ -1,0 +1,264 @@
+using System.ComponentModel;
+using Microsoft.Maui.Controls;
+using ItsTimeToPray.App.Resources.Languages;
+using ItsTimeToPray.App.Services;
+using ItsTimeToPray.Core.Adhans;
+
+namespace ItsTimeToPray.App.Pages;
+
+/// <summary>One catalog row, notifying the UI when its state changes.</summary>
+public sealed class AdhanRow : INotifyPropertyChanged
+{
+    public AdhanRow(AdhanEntry entry)
+    {
+        Entry = entry;
+        Downloaded = AdhanCatalogService.IsDownloaded(entry.Id);
+    }
+
+    public AdhanEntry Entry { get; }
+
+    public string FileName => AdhanCatalogService.FileName(Entry.Id);
+
+    public bool Downloaded { get; set; }
+
+    public bool Busy { get; set; }
+
+    public double Progress { get; set; }
+
+    public bool InUse =>
+        Settings.CustomAdhanFile.Length > 0 && Settings.CustomAdhanFile == FileName;
+
+    public string Title =>
+        string.IsNullOrWhiteSpace(Entry.Name) ? Entry.Muezzin : Entry.Name;
+
+    public string Sub
+    {
+        get
+        {
+            var muezzin = Entry.Muezzin ?? string.Empty;
+            var location = Entry.Location ?? string.Empty;
+            if (muezzin.Length == 0 || muezzin == Title)
+                return location;
+            return location.Length == 0 ? muezzin : $"{muezzin} — {location}";
+        }
+    }
+
+    public string ActionText => Busy
+        ? Localizer.Format("AdhanDownloading", (int)Math.Round(Progress * 100))
+        : !Downloaded ? Localizer.Get("AdhanDownload")
+        : InUse ? Localizer.Get("AdhanInUse")
+        : Localizer.Get("AdhanUse");
+
+    public bool ActionEnabled => !Busy && !InUse;
+
+    public bool DeleteVisible => Downloaded && !Busy;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Re-reads the settings-dependent state and notifies the bindings.</summary>
+    public void Refresh() => RaiseAll();
+
+    public void RaiseAll()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Sub)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActionText)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActionEnabled)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeleteVisible)));
+    }
+}
+
+/// <summary>
+/// Catalog of downloadable adhans: list, per-row download / use / delete,
+/// plus a revert-to-bundled button. Network only on explicit user actions.
+/// </summary>
+public partial class AdhanCatalogPage : ContentPage
+{
+    private readonly AdhanCatalogService _service = new();
+    private readonly INotificationService _notifications;
+    private readonly PrayerScheduleService _schedule;
+    private readonly List<AdhanRow> _rows = [];
+    private bool _loading;
+
+    public AdhanCatalogPage(INotificationService notifications, PrayerScheduleService schedule)
+    {
+        InitializeComponent();
+        _notifications = notifications;
+        _schedule = schedule;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_rows.Count == 0)
+            await LoadAsync(forceRefresh: false);
+    }
+
+    private async Task LoadAsync(bool forceRefresh)
+    {
+        if (_loading)
+            return;
+
+        _loading = true;
+        RefreshButton.IsEnabled = false;
+        ShowStatus(Localizer.Get("AdhanLoading"));
+
+        try
+        {
+            var (list, fromCache) = await _service.LoadAsync(forceRefresh);
+            _rows.Clear();
+            foreach (var entry in list)
+                _rows.Add(new AdhanRow(entry));
+            List.ItemsSource = _rows;
+
+            if (fromCache)
+                ShowStatus(Localizer.Get("AdhanCatalogOffline"));
+            else
+                HideStatus();
+        }
+        catch
+        {
+            _rows.Clear();
+            List.ItemsSource = _rows;
+            ShowStatus(Localizer.Get("AdhanCatalogError"));
+        }
+        finally
+        {
+            RefreshButton.IsEnabled = true;
+            _loading = false;
+        }
+    }
+
+    private async void OnRefreshClicked(object? sender, EventArgs e) =>
+        await LoadAsync(forceRefresh: true);
+
+    private void OnUseBundledClicked(object? sender, EventArgs e)
+    {
+        if (Settings.CustomAdhanFile.Length == 0)
+            return;
+
+        AdhanSound.Unpublish(Settings.CustomAdhanUri);
+        Settings.CustomAdhanFile = string.Empty;
+        Settings.CustomAdhanUri = string.Empty;
+        Settings.CustomAdhanName = string.Empty;
+        RefreshRows();
+        Reschedule();
+    }
+
+    private async void OnRowActionClicked(object? sender, EventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: AdhanRow row })
+            return;
+
+        if (row.Downloaded)
+        {
+            if (!row.InUse)
+                UseRow(row);
+            return;
+        }
+
+        await DownloadRowAsync(row);
+    }
+
+    private async Task DownloadRowAsync(AdhanRow row)
+    {
+        row.Busy = true;
+        row.Progress = 0;
+        row.RaiseAll();
+
+        try
+        {
+            var progress = new Progress<double>(value =>
+            {
+                row.Progress = value;
+                row.RaiseAll();
+            });
+            await _service.DownloadAsync(row.Entry, progress);
+            row.Downloaded = true;
+            HideStatus();
+        }
+        catch
+        {
+            ShowStatus(Localizer.Get("AdhanDownloadError"));
+        }
+        finally
+        {
+            row.Busy = false;
+            row.RaiseAll();
+        }
+    }
+
+    private void UseRow(AdhanRow row)
+    {
+        // Publish first: if the platform refuses, the previous adhan stays active.
+        var uri = AdhanSound.Publish(AdhanCatalogService.PathFor(row.Entry.Id));
+        if (uri is null)
+        {
+            ShowStatus(Localizer.Get("AdhanUseError"));
+            return;
+        }
+
+        if (Settings.CustomAdhanUri.Length > 0 && Settings.CustomAdhanUri != uri)
+            AdhanSound.Unpublish(Settings.CustomAdhanUri);
+
+        Settings.CustomAdhanFile = row.FileName;
+        Settings.CustomAdhanUri = uri;
+        Settings.CustomAdhanName = string.IsNullOrWhiteSpace(row.Entry.Muezzin)
+            ? row.Entry.Name
+            : row.Entry.Muezzin;
+        Settings.AdhanEnabled = true; // choosing a sound means wanting to hear it
+
+        RefreshRows();
+        Reschedule();
+        HideStatus();
+    }
+
+    private void OnRowDeleteClicked(object? sender, EventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: AdhanRow row })
+            return;
+
+        if (row.InUse)
+        {
+            AdhanSound.Unpublish(Settings.CustomAdhanUri);
+            Settings.CustomAdhanFile = string.Empty;
+            Settings.CustomAdhanUri = string.Empty;
+            Settings.CustomAdhanName = string.Empty;
+        }
+
+        AdhanCatalogService.Delete(row.Entry.Id);
+        row.Downloaded = false;
+        RefreshRows();
+        Reschedule();
+    }
+
+    private void RefreshRows()
+    {
+        foreach (var row in _rows)
+            row.Refresh();
+    }
+
+    private void Reschedule()
+    {
+        try
+        {
+            var snapshot = _schedule.Snapshot();
+            _notifications.RescheduleAll(_schedule.BuildNotifications(snapshot));
+        }
+        catch
+        {
+            // Notification bookkeeping must never break the catalog UI.
+        }
+    }
+
+    private void ShowStatus(string text)
+    {
+        StatusLabel.Text = text;
+        StatusLabel.IsVisible = true;
+    }
+
+    private void HideStatus()
+    {
+        StatusLabel.IsVisible = false;
+    }
+}

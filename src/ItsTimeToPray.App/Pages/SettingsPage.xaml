@@ -185,6 +185,16 @@
                         SemanticProperties.Description="{lang:Translate AdhanToggle}" />
             </Grid>
 
+            <!-- Which adhan is active, and where to get more of them. -->
+            <Label x:Name="CurrentAdhanLabel"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}"
+                   Margin="4,2,4,0" />
+            <Button Text="{lang:Translate AdhanCatalogOpen}"
+                    Clicked="OnAdhanCatalogClicked"
+                    Margin="0,4,0,0"
+                    SemanticProperties.Description="{lang:Translate AdhanCatalogOpen}" />
+
             <Label Text="{lang:Translate Notifications}"
                    FontSize="14"
                    TextColor="{StaticResource TextSecondary}"

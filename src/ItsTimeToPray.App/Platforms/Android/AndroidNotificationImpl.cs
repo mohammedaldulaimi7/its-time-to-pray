@@ -81,8 +81,19 @@ internal static class AndroidNotificationImpl
     /// gets its own id and is created — with the right settings — the first time
     /// that combination is needed.
     /// </summary>
-    public static string ChannelIdFor(bool sound, bool vibrate, bool adhan) =>
-        $"prayer_{(adhan ? "adhan" : sound ? "beep" : "silent")}_{(vibrate ? "vib" : "novib")}";
+    public static string ChannelIdFor(bool sound, bool vibrate, bool adhan)
+    {
+        if (!adhan)
+            return $"prayer_{(sound ? "beep" : "silent")}_{(vibrate ? "vib" : "novib")}";
+
+        // A downloaded adhan changes the channel's sound — and Android freezes
+        // a channel's sound at first creation — so the selection is part of
+        // the id: a new adhan gets a new channel with the right sound.
+        var custom = Settings.CustomAdhanFile;
+        return custom.Length > 0
+            ? $"prayer_adhan_{Path.GetFileNameWithoutExtension(custom)}_{(vibrate ? "vib" : "novib")}"
+            : $"prayer_adhan_{(vibrate ? "vib" : "novib")}";
+    }
 
     public static void Schedule(IReadOnlyList<ScheduledNotification> notifications)
     {
@@ -289,6 +300,17 @@ internal static class AndroidNotificationImpl
 
         manager.DeleteNotificationChannel(LegacyChannelId);
         manager.DeleteNotificationChannel(LegacyAdhanChannelId);
+
+        // A previously selected custom adhan's channel is not covered by the
+        // loop above (its id contains that adhan's file name): drop whatever
+        // id we kept last time and remember the current set.
+        var previous = Preferences.Default.Get("last_channel_ids", string.Empty);
+        foreach (var id in previous.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!keep.Contains(id))
+                manager.DeleteNotificationChannel(id);
+        }
+        Preferences.Default.Set("last_channel_ids", string.Join(",", keep));
     }
 
     /// <summary>
@@ -320,15 +342,25 @@ internal static class AndroidNotificationImpl
 
         if (adhan)
         {
-            // The bundled full-length adhan, addressed by resource *name*:
-            // numeric resource ids change on every app update while the sound
-            // stored in a channel outlives updates, so the string form stays
-            // valid after the app is upgraded.
-            var resources = context.Resources!;
-            var resType = resources.GetResourceTypeName(Resource.Raw.adhan);
-            var resName = resources.GetResourceEntryName(Resource.Raw.adhan);
-            var uri = Android.Net.Uri.Parse($"android.resource://{context.PackageName}/{resType}/{resName}");
-            channel.SetSound(uri, attributes);
+            // A downloaded adhan was published to a place the system can read
+            // (see AdhanSound); its URI is frozen into this channel like any
+            // other sound. Without one, the bundled full-length adhan, addressed
+            // by resource *name*: numeric resource ids change on every app
+            // update while the sound stored in a channel outlives updates, so
+            // the string form stays valid after the app is upgraded.
+            var custom = Settings.CustomAdhanUri;
+            if (custom.Length > 0)
+            {
+                channel.SetSound(Android.Net.Uri.Parse(custom), attributes);
+            }
+            else
+            {
+                var resources = context.Resources!;
+                var resType = resources.GetResourceTypeName(Resource.Raw.adhan);
+                var resName = resources.GetResourceEntryName(Resource.Raw.adhan);
+                var uri = Android.Net.Uri.Parse($"android.resource://{context.PackageName}/{resType}/{resName}");
+                channel.SetSound(uri, attributes);
+            }
         }
         else if (sound)
             channel.SetSound(RingtoneManager.GetDefaultUri(RingtoneType.Notification), attributes);

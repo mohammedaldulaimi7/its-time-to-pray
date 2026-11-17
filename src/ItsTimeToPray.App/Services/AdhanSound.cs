@@ -1,0 +1,105 @@
+namespace ItsTimeToPray.App.Services;
+
+/// <summary>
+/// Turns a downloaded adhan file into something the notification platform can
+/// play, and back again:
+///   Android — publishes the file where the system can read it (MediaStore
+///             "Notifications" on Q+; the app-specific external dir before Q,
+///             which was world-readable before scoped storage) and returns a
+///             content:// (or file://) URI for the notification channel.
+///   Windows — returns an empty string: the toast reads the file straight from
+///             AppData (ms-appdata), so nothing has to be published.
+/// Failures return null — the caller keeps the previous adhan and tells the user.
+/// </summary>
+public static class AdhanSound
+{
+    public static string Publish(string filePath)
+    {
+#if ANDROID
+        try
+        {
+            var context = Android.App.Application.Context;
+            var resolver = context.ContentResolver!;
+            var name = Path.GetFileName(filePath);
+
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
+            {
+                // A content:// URI in the shared Notifications folder: exactly the
+                // URI kind NotificationChannel.SetSound is guaranteed to play.
+                // Column names are literals because the .NET binding does not
+                // re-export MediaStore.MediaColumns' constants.
+                var values = new Android.Content.ContentValues();
+                values.Put("_display_name", name);
+                values.Put("mime_type", "audio/mpeg");
+                values.Put("relative_path", "Notifications");
+                values.Put("is_pending", 1);
+
+                var collection = Android.Provider.MediaStore.Audio.Media.GetContentUri("external_primary");
+                var uri = resolver.Insert(collection, values);
+                if (uri is null)
+                    return null;
+
+                using (var input = File.OpenRead(filePath))
+                using (var output = resolver.OpenOutputStream(uri))
+                {
+                    if (output is null)
+                    {
+                        resolver.Delete(uri, null, null);
+                        return null;
+                    }
+
+                    input.CopyTo(output);
+                }
+
+                var done = new Android.Content.ContentValues();
+                done.Put("is_pending", 0);
+                resolver.Update(uri, done, null, null);
+                return uri.ToString();
+            }
+
+            // Pre-Q: no scoped storage, so the app-specific external dir is
+            // readable by the system that plays channel sounds.
+            var external = context.GetExternalFilesDir(null);
+            if (external is null)
+                return null;
+
+            var dir = new Java.IO.File(external, "adhans");
+            dir.Mkdirs();
+            var copy = new Java.IO.File(dir, name);
+            File.Copy(filePath, copy.AbsolutePath, overwrite: true);
+            return Android.Net.Uri.FromFile(copy).ToString();
+        }
+        catch
+        {
+            return null;
+        }
+#else
+        _ = filePath;
+        return string.Empty;
+#endif
+    }
+
+    /// <summary>Removes a published sound (Android) — a no-op on Windows.</summary>
+    public static void Unpublish(string uriString)
+    {
+#if ANDROID
+        if (string.IsNullOrEmpty(uriString))
+            return;
+
+        try
+        {
+            var uri = Android.Net.Uri.Parse(uriString);
+            if (uri.Scheme == "content")
+                Android.App.Application.Context.ContentResolver!.Delete(uri, null, null);
+            else if (uri.Scheme == "file" && !string.IsNullOrEmpty(uri.Path))
+                new Java.IO.File(uri.Path!).Delete();
+        }
+        catch
+        {
+            // Best effort: a leftover file must never break the settings.
+        }
+#else
+        _ = uriString;
+#endif
+    }
+}

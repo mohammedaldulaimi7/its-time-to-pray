@@ -169,4 +169,33 @@ public static class Settings
         get => Preferences.Default.Get("notif_lead", 0);
         set => Preferences.Default.Set("notif_lead", Math.Clamp(value, 0, 120));
     }
+
+    // --- Adhan sound ---------------------------------------------------------
+
+    /// <summary>
+    /// File name of the downloaded adhan currently in use
+    /// (in AppDataDirectory/adhans/); empty = the bundled adhan.
+    /// </summary>
+    public static string CustomAdhanFile
+    {
+        get => Preferences.Default.Get("adhan_file", string.Empty);
+        set => Preferences.Default.Set("adhan_file", value);
+    }
+
+    /// <summary>
+    /// Platform URI of the selected adhan (Android: where the system can read
+    /// it; Windows: empty — the toast resolves the file path itself).
+    /// </summary>
+    public static string CustomAdhanUri
+    {
+        get => Preferences.Default.Get("adhan_uri", string.Empty);
+        set => Preferences.Default.Set("adhan_uri", value);
+    }
+
+    /// <summary>Display name of the selected adhan (muezzin) for the settings line.</summary>
+    public static string CustomAdhanName
+    {
+        get => Preferences.Default.Get("adhan_name", string.Empty);
+        set => Preferences.Default.Set("adhan_name", value);
+    }
 }
