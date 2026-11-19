@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 using ItsTimeToPray.App.Resources.Languages;
 using ItsTimeToPray.App.Services;
@@ -28,8 +29,15 @@ public sealed class AdhanRow : INotifyPropertyChanged
     public bool InUse =>
         Settings.CustomAdhanFile.Length > 0 && Settings.CustomAdhanFile == FileName;
 
-    public string Title =>
-        string.IsNullOrWhiteSpace(Entry.Name) ? Entry.Muezzin : Entry.Name;
+    public string Title
+    {
+        get
+        {
+            if (Localizer.IsArabic && AdhanNamesAr.TryGet(Entry.Id, out var name, out _))
+                return name;
+            return string.IsNullOrWhiteSpace(Entry.Name) ? Entry.Muezzin : Entry.Name;
+        }
+    }
 
     public string Sub
     {
@@ -37,6 +45,13 @@ public sealed class AdhanRow : INotifyPropertyChanged
         {
             var muezzin = Entry.Muezzin ?? string.Empty;
             var location = Entry.Location ?? string.Empty;
+
+            if (Localizer.IsArabic)
+            {
+                muezzin = AdhanNamesAr.TryGet(Entry.Id, out _, out var arMuezzin) ? arMuezzin : muezzin;
+                location = AdhanNamesAr.Location(location);
+            }
+
             if (muezzin.Length == 0 || muezzin == Title)
                 return location;
             return location.Length == 0 ? muezzin : $"{muezzin} — {location}";
@@ -183,20 +198,41 @@ public partial class AdhanCatalogPage : ContentPage
         row.Progress = 0;
         row.RaiseAll();
 
+        // Screen readers never speak button-text changes (NVDA confirmed), so
+        // announce start / throttled progress / outcome explicitly. A download
+        // can finish in ~1.5 s with 14 UI updates — announcing each one would
+        // flood speech; speak milestones (every 25 %) at most every 800 ms.
+        var lastBucket = 0; // the start announcement already covers 0–24 %
+        var lastAnnouncedAt = 0L;
+        SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceStart", row.Title));
+
         try
         {
             var progress = new Progress<double>(value =>
             {
                 row.Progress = value;
                 row.RaiseAll();
+
+                var pct = (int)Math.Round(value * 100);
+                var bucket = pct / 25;
+                var now = Environment.TickCount64;
+                if (pct > 0 && pct < 100 && bucket > lastBucket && now - lastAnnouncedAt >= 800)
+                {
+                    lastBucket = bucket;
+                    lastAnnouncedAt = now;
+                    SemanticScreenReader.Announce(
+                        Localizer.Format("AdhanAnnounceProgress", row.Title, pct));
+                }
             });
             await _service.DownloadAsync(row.Entry, progress);
             row.Downloaded = true;
             HideStatus();
+            SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceDone", row.Title));
         }
         catch
         {
             ShowStatus(Localizer.Get("AdhanDownloadError"));
+            SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceFailed", row.Title));
         }
         finally
         {

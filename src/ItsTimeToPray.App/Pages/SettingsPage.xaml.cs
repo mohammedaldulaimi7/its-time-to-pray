@@ -1,6 +1,7 @@
 using Microsoft.Maui.Controls;
 using ItsTimeToPray.App.Resources.Languages;
 using ItsTimeToPray.App.Services;
+using ItsTimeToPray.Core.Adhans;
 using ItsTimeToPray.Core.Models;
 
 namespace ItsTimeToPray.App.Pages;
@@ -96,10 +97,7 @@ public partial class SettingsPage : ContentPage
         SoundSwitch.IsToggled = Settings.SoundEnabled;
         VibrateSwitch.IsToggled = Settings.VibrationEnabled;
         AdhanSwitch.IsToggled = Settings.AdhanEnabled;
-        CurrentAdhanLabel.Text = Localizer.Format("AdhanCurrent",
-            Settings.CustomAdhanName.Length > 0
-                ? Settings.CustomAdhanName
-                : Localizer.Get("AdhanBundled"));
+        CurrentAdhanLabel.Text = Localizer.Format("AdhanCurrent", CurrentAdhanName());
         foreach (var (sw, prayer) in _notifySwitches)
             sw.IsToggled = Settings.GetNotify(prayer);
 
@@ -115,6 +113,26 @@ public partial class SettingsPage : ContentPage
 
     private static string LeadLabel(int minutes) =>
         minutes <= 0 ? Localizer.Get("AtTime") : Localizer.MinutesPhrase(minutes);
+
+    /// <summary>
+    /// Display name of the chosen adhan (or the bundled one): Arabized in the
+    /// Arabic UI — the catalog API only serves Latin names, so the stored
+    /// id is looked up in the Core translation table.
+    /// </summary>
+    private static string CurrentAdhanName()
+    {
+        if (Settings.CustomAdhanFile.Length == 0 || Settings.CustomAdhanName.Length == 0)
+            return Localizer.Get("AdhanBundled");
+
+        if (Localizer.IsArabic)
+        {
+            var id = Path.GetFileNameWithoutExtension(Settings.CustomAdhanFile);
+            if (AdhanNamesAr.TryGet(id, out var name, out var muezzin))
+                return muezzin.Length > 0 ? muezzin : name;
+        }
+
+        return Settings.CustomAdhanName;
+    }
 
     private static string FormatSigned(int value) => $"{value:+0;-0;0}";
 

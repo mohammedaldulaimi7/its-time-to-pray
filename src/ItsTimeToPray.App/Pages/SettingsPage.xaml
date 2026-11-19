@@ -170,7 +170,9 @@
                         Toggled="OnSoundToggled"
                         SemanticProperties.Description="{lang:Translate Sound}" />
             </Grid>
-            <Grid ColumnDefinitions="*,Auto">
+            <!-- Vibration is an Android feature; Windows has no vibration to offer. -->
+            <Grid ColumnDefinitions="*,Auto"
+                  IsVisible="{OnPlatform Android=True, WinUI=False}">
                 <Label Grid.Column="0" Text="{lang:Translate Vibration}" FontSize="16" VerticalOptions="Center" />
                 <Switch Grid.Column="1"
                         x:Name="VibrateSwitch"

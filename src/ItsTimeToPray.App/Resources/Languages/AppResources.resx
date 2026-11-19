@@ -315,6 +315,18 @@
   <data name="AdhanDownloading" xml:space="preserve">
     <value>Downloading… {0}%</value>
   </data>
+  <data name="AdhanAnnounceStart" xml:space="preserve">
+    <value>Starting download of {0}</value>
+  </data>
+  <data name="AdhanAnnounceProgress" xml:space="preserve">
+    <value>Downloading {0} — {1}%</value>
+  </data>
+  <data name="AdhanAnnounceDone" xml:space="preserve">
+    <value>{0} downloaded</value>
+  </data>
+  <data name="AdhanAnnounceFailed" xml:space="preserve">
+    <value>Failed to download {0}</value>
+  </data>
   <data name="AdhanUse" xml:space="preserve">
     <value>Use</value>
   </data>
