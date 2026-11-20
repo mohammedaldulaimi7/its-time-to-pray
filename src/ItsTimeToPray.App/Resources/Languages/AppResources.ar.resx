@@ -367,6 +367,6 @@
     <value>تعذّر تفعيل هذا الأذان</value>
   </data>
   <data name="AdhanWindowsNote" xml:space="preserve">
-    <value>تنبيهات Windows تستخدم الأذان المدمج — لا يمكن تشغيل أذان مُحمَّل في الإشعارات</value>
+    <value>هذا الأذان غير مضمَّن في نسخة ويندوز — ستشغّل التنبيهات الأذان المدمَّج</value>
   </data>
 </root>

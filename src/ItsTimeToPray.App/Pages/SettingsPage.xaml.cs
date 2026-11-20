@@ -330,12 +330,15 @@ public partial class SettingsPage : ContentPage
 #endif
 
 #if WINDOWS
-        // Toast audio on Windows only resolves package files, so a downloaded
-        // adhan can never be heard at an alert — the bundled one is played
-        // instead. Say so under the current-adhan line rather than letting the
-        // choice look like it took effect. Refreshed on every appearance, so
-        // it also tracks a change made in the catalogue.
-        WindowsAdhanNoteLabel.IsVisible = Settings.CustomAdhanFile.Length > 0;
+        // Toast audio on Windows only resolves package files. The catalog is
+        // bundled now, so the chosen adhan really does sound — only a
+        // selection the package does not carry falls back to the bundled one,
+        // and only then is a note needed under the current-adhan line rather
+        // than letting the choice look like it took effect. Refreshed on every
+        // appearance, so it also tracks a change made in the catalogue.
+        WindowsAdhanNoteLabel.IsVisible =
+            Settings.CustomAdhanFile.Length > 0 &&
+            WindowsNotificationImpl.PackagedAdhan(Settings.CustomAdhanFile) is null;
 #endif
     }
 

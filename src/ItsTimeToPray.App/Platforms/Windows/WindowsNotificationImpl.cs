@@ -111,10 +111,46 @@ internal static class WindowsNotificationImpl
     /// absolute paths are rejected outright, so the toast stays silent —
     /// verified 2026-11-20 by probing NTFS last-access times, where the
     /// platform was seen never to open such a file, both for Show() and for
-    /// the scheduled (AddToSchedule) path that real prayers use. A downloaded
-    /// adhan therefore cannot be toasted; the bundled one is played instead,
-    /// and the settings page says so next to the current-adhan line.
+    /// the scheduled (AddToSchedule) path that real prayers use.
+    ///
+    /// A selection is therefore toasted *from the package*: every catalog
+    /// adhan ships as Platforms\Windows\adhans\&lt;id&gt;.mp3 and is addressed
+    /// as ms-appx:///adhans/&lt;id&gt;.mp3, so the adhan chosen in Settings is
+    /// what really sounds at prayer time. Anything the package does not carry
+    /// (a hand-placed file, the test tone, an adhan added to the catalog after
+    /// this build) falls back to the bundled one, and the settings page says
+    /// so next to the current-adhan line.
     /// </summary>
-    private static string AdhanAudioSrc() => "ms-appx:///adhan.mp3";
+    private static string AdhanAudioSrc() =>
+        PackagedAdhan(Settings.CustomAdhanFile) is { } name
+            ? "ms-appx:///adhans/" + name
+            : "ms-appx:///adhan.mp3";
+
+    /// <summary>
+    /// File name of the selected adhan when it ships inside the package
+    /// (…\adhans\&lt;id&gt;.mp3); null when it does not, in which case the
+    /// toast must fall back to the bundled adhan. Never throws — no package
+    /// context simply means "not packaged".
+    /// </summary>
+    internal static string? PackagedAdhan(string? selectedFile)
+    {
+        var name = Path.GetFileName(selectedFile);
+        if (string.IsNullOrEmpty(name))
+            return null;
+
+        try
+        {
+            // AppContext.BaseDirectory is the package install folder for an
+            // MSIX app (and the build output folder when running from source),
+            // where the assets are laid out next to the executable — no WinRT
+            // package API needed.
+            var dir = Path.Combine(AppContext.BaseDirectory, "adhans");
+            return File.Exists(Path.Combine(dir, name)) ? name : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }
 #endif

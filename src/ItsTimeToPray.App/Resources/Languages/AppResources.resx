@@ -361,6 +361,6 @@
     <value>Could not activate this adhan</value>
   </data>
   <data name="AdhanWindowsNote" xml:space="preserve">
-    <value>Windows alerts use the bundled adhan — a downloaded adhan cannot be played in notifications</value>
+    <value>This adhan is not bundled in the Windows build — notifications play the bundled adhan instead</value>
   </data>
 </root>
