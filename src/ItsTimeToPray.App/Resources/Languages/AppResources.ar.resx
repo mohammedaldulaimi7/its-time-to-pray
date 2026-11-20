@@ -140,6 +140,9 @@
   <data name="NotifyIsha" xml:space="preserve">
     <value>إشعار العشاء</value>
   </data>
+  <data name="NotifyEach" xml:space="preserve">
+    <value>إشعار كل صلاة على حدة</value>
+  </data>
 
   <!-- المدينة -->
   <data name="City" xml:space="preserve">
@@ -200,6 +203,9 @@
   </data>
   <data name="AdhanToggle" xml:space="preserve">
     <value>الأذان مع التنبيه</value>
+  </data>
+  <data name="AdhanSection" xml:space="preserve">
+    <value>الأذان</value>
   </data>
   <data name="AdhanChannelName" xml:space="preserve">
     <value>الأذان</value>

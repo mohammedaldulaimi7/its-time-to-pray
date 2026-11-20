@@ -140,6 +140,9 @@
   <data name="NotifyIsha" xml:space="preserve">
     <value>Isha notification</value>
   </data>
+  <data name="NotifyEach" xml:space="preserve">
+    <value>Alert for each prayer</value>
+  </data>
 
   <!-- City -->
   <data name="City" xml:space="preserve">
@@ -200,6 +203,9 @@
   </data>
   <data name="AdhanToggle" xml:space="preserve">
     <value>Adhan with alert</value>
+  </data>
+  <data name="AdhanSection" xml:space="preserve">
+    <value>Adhan</value>
   </data>
   <data name="AdhanChannelName" xml:space="preserve">
     <value>Adhan</value>

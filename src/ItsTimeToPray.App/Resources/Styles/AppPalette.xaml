@@ -37,4 +37,13 @@
         <Setter Property="Margin" Value="4,16,4,8" />
     </Style>
 
+    <!-- Settings section: one white card per group of related controls -->
+    <Style x:Key="SectionCard" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+        <Setter Property="Stroke" Value="{StaticResource Divider}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="14,8,14,14" />
+    </Style>
+
 </ResourceDictionary>

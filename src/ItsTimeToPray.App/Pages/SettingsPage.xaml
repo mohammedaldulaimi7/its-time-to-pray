@@ -6,255 +6,296 @@
              Title="{lang:Translate Settings}"
              BackgroundColor="{StaticResource PageBackground}">
 
+    <!--
+        Every group of related settings lives in its own white card with a
+        green section heading, so the page reads as distinct sections both
+        visually and for screen readers (heading navigation on TalkBack,
+        object navigation on NVDA).
+    -->
     <ScrollView>
-        <VerticalStackLayout Padding="16,12" Spacing="6">
+        <VerticalStackLayout Padding="16,12" Spacing="12">
 
             <!-- Language -->
-            <Label Text="{lang:Translate Language}"
-                   Style="{StaticResource SectionTitle}"
-                   SemanticProperties.HeadingLevel="Level1" />
-            <Picker x:Name="LanguagePicker"
-                    Title="{lang:Translate Language}"
-                    SemanticProperties.Description="{lang:Translate Language}"
-                    SelectedIndexChanged="OnLanguageChanged" />
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate Language}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Picker x:Name="LanguagePicker"
+                            Title="{lang:Translate Language}"
+                            SemanticProperties.Description="{lang:Translate Language}"
+                            SelectedIndexChanged="OnLanguageChanged" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Calculation -->
-            <Label Text="{lang:Translate CalculationMethod}"
-                   Style="{StaticResource SectionTitle}"
-                   SemanticProperties.HeadingLevel="Level1" />
-            <Picker x:Name="MethodPicker"
-                    Title="{lang:Translate CalculationMethod}"
-                    SemanticProperties.Description="{lang:Translate CalculationMethod}"
-                    SelectedIndexChanged="OnMethodChanged" />
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate CalculationMethod}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Picker x:Name="MethodPicker"
+                            Title="{lang:Translate CalculationMethod}"
+                            SemanticProperties.Description="{lang:Translate CalculationMethod}"
+                            SelectedIndexChanged="OnMethodChanged" />
 
-            <Label Text="{lang:Translate AsrMethod}"
-                   FontSize="14"
-                   TextColor="{StaticResource TextSecondary}"
-                   Margin="4,8,4,0" />
-            <Picker x:Name="AsrPicker"
-                    Title="{lang:Translate AsrMethod}"
-                    SemanticProperties.Description="{lang:Translate AsrMethod}"
-                    SelectedIndexChanged="OnAsrChanged" />
+                    <Label Text="{lang:Translate AsrMethod}"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Picker x:Name="AsrPicker"
+                            Title="{lang:Translate AsrMethod}"
+                            SemanticProperties.Description="{lang:Translate AsrMethod}"
+                            SelectedIndexChanged="OnAsrChanged" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Hijri adjustment -->
-            <Label Text="{lang:Translate HijriAdjustment}"
-                   Style="{StaticResource SectionTitle}"
-                   SemanticProperties.HeadingLevel="Level1" />
-            <Label Text="{lang:Translate HijriAdjustmentHint}"
-                   FontSize="13"
-                   TextColor="{StaticResource TextSecondary}" />
-            <Grid ColumnDefinitions="60,*" ColumnSpacing="12">
-                <Label Grid.Column="0"
-                       x:Name="HijriValueLabel"
-                       FontSize="18"
-                       FontAttributes="Bold"
-                       TextColor="{StaticResource PrayerGreen}"
-                       VerticalOptions="Center" />
-                <HorizontalStackLayout Grid.Column="1"
-                                       Spacing="8"
-                                       HorizontalOptions="End"
-                                       VerticalOptions="Center">
-                    <Button x:Name="HijriMinusButton"
-                            Text="−"
-                            FontSize="20"
-                            WidthRequest="56"
-                            HeightRequest="46"
-                            Clicked="OnHijriMinusClicked"
-                            SemanticProperties.Description="{lang:Translate HijriDecrease}" />
-                    <Button x:Name="HijriPlusButton"
-                            Text="+"
-                            FontSize="20"
-                            WidthRequest="56"
-                            HeightRequest="46"
-                            Clicked="OnHijriPlusClicked"
-                            SemanticProperties.Description="{lang:Translate HijriIncrease}" />
-                </HorizontalStackLayout>
-            </Grid>
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate HijriAdjustment}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{lang:Translate HijriAdjustmentHint}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Grid ColumnDefinitions="60,*" ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               x:Name="HijriValueLabel"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource PrayerGreen}"
+                               VerticalOptions="Center" />
+                        <HorizontalStackLayout Grid.Column="1"
+                                               Spacing="8"
+                                               HorizontalOptions="End"
+                                               VerticalOptions="Center">
+                            <Button x:Name="HijriMinusButton"
+                                    Text="−"
+                                    FontSize="20"
+                                    WidthRequest="56"
+                                    HeightRequest="46"
+                                    Clicked="OnHijriMinusClicked"
+                                    SemanticProperties.Description="{lang:Translate HijriDecrease}" />
+                            <Button x:Name="HijriPlusButton"
+                                    Text="+"
+                                    FontSize="20"
+                                    WidthRequest="56"
+                                    HeightRequest="46"
+                                    Clicked="OnHijriPlusClicked"
+                                    SemanticProperties.Description="{lang:Translate HijriIncrease}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Manual offsets -->
-            <Label Text="{lang:Translate ManualAdjustments}"
-                   Style="{StaticResource SectionTitle}"
-                   SemanticProperties.HeadingLevel="Level1" />
-            <Label Text="{lang:Translate ManualAdjustmentsHint}"
-                   FontSize="13"
-                   TextColor="{StaticResource TextSecondary}"
-                   Margin="4,0,4,4" />
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate ManualAdjustments}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{lang:Translate ManualAdjustmentsHint}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" />
 
-            <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
-                <Label Grid.Column="0" Text="{lang:Translate Fajr}" FontSize="16" VerticalOptions="Center" />
-                <Entry Grid.Column="1" x:Name="OffsetFajr" Keyboard="Numeric"
-                       HorizontalTextAlignment="Center"
-                       SemanticProperties.Description="{lang:Translate Fajr}"
-                       TextChanged="OnOffsetChanged" />
-            </Grid>
-            <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
-                <Label Grid.Column="0" Text="{lang:Translate Dhuhr}" FontSize="16" VerticalOptions="Center" />
-                <Entry Grid.Column="1" x:Name="OffsetDhuhr" Keyboard="Numeric"
-                       HorizontalTextAlignment="Center"
-                       SemanticProperties.Description="{lang:Translate Dhuhr}"
-                       TextChanged="OnOffsetChanged" />
-            </Grid>
-            <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
-                <Label Grid.Column="0" Text="{lang:Translate Asr}" FontSize="16" VerticalOptions="Center" />
-                <Entry Grid.Column="1" x:Name="OffsetAsr" Keyboard="Numeric"
-                       HorizontalTextAlignment="Center"
-                       SemanticProperties.Description="{lang:Translate Asr}"
-                       TextChanged="OnOffsetChanged" />
-            </Grid>
-            <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
-                <Label Grid.Column="0" Text="{lang:Translate Maghrib}" FontSize="16" VerticalOptions="Center" />
-                <Entry Grid.Column="1" x:Name="OffsetMaghrib" Keyboard="Numeric"
-                       HorizontalTextAlignment="Center"
-                       SemanticProperties.Description="{lang:Translate Maghrib}"
-                       TextChanged="OnOffsetChanged" />
-            </Grid>
-            <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
-                <Label Grid.Column="0" Text="{lang:Translate Isha}" FontSize="16" VerticalOptions="Center" />
-                <Entry Grid.Column="1" x:Name="OffsetIsha" Keyboard="Numeric"
-                       HorizontalTextAlignment="Center"
-                       SemanticProperties.Description="{lang:Translate Isha}"
-                       TextChanged="OnOffsetChanged" />
-            </Grid>
+                    <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Fajr}" FontSize="16" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" x:Name="OffsetFajr" Keyboard="Numeric"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{lang:Translate Fajr}"
+                               TextChanged="OnOffsetChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Dhuhr}" FontSize="16" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" x:Name="OffsetDhuhr" Keyboard="Numeric"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{lang:Translate Dhuhr}"
+                               TextChanged="OnOffsetChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Asr}" FontSize="16" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" x:Name="OffsetAsr" Keyboard="Numeric"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{lang:Translate Asr}"
+                               TextChanged="OnOffsetChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Maghrib}" FontSize="16" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" x:Name="OffsetMaghrib" Keyboard="Numeric"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{lang:Translate Maghrib}"
+                               TextChanged="OnOffsetChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Isha}" FontSize="16" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" x:Name="OffsetIsha" Keyboard="Numeric"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.Description="{lang:Translate Isha}"
+                               TextChanged="OnOffsetChanged" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
             <!-- City -->
-            <Label Text="{lang:Translate City}"
-                   Style="{StaticResource SectionTitle}"
-                   SemanticProperties.HeadingLevel="Level1" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <Label Grid.Column="0"
-                       x:Name="CurrentCityLabel"
-                       FontSize="15"
-                       VerticalOptions="Center" />
-                <Button Grid.Column="1"
-                        Text="{lang:Translate SelectCity}"
-                        Clicked="OnPickCityClicked"
-                        SemanticProperties.Description="{lang:Translate A11y_SelectCity}" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate UseGps}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1"
-                        x:Name="GpsSwitch"
-                        Toggled="OnGpsToggled"
-                        SemanticProperties.Description="{lang:Translate UseGps}" />
-            </Grid>
-            <Label x:Name="GpsStatusLabel"
-                   FontSize="13"
-                   TextColor="{StaticResource TextPrimary}"
-                   IsVisible="False" />
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate City}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0"
+                               x:Name="CurrentCityLabel"
+                               FontSize="15"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="{lang:Translate SelectCity}"
+                                Clicked="OnPickCityClicked"
+                                SemanticProperties.Description="{lang:Translate A11y_SelectCity}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate UseGps}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                x:Name="GpsSwitch"
+                                Toggled="OnGpsToggled"
+                                SemanticProperties.Description="{lang:Translate UseGps}" />
+                    </Grid>
+                    <Label x:Name="GpsStatusLabel"
+                           FontSize="13"
+                           TextColor="{StaticResource TextPrimary}"
+                           IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Notifications -->
-            <Label Text="{lang:Translate Notifications}"
-                   Style="{StaticResource SectionTitle}"
-                   SemanticProperties.HeadingLevel="Level1" />
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate NotificationsAll}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1"
-                        x:Name="NotifMasterSwitch"
-                        Toggled="OnNotificationsToggled"
-                        SemanticProperties.Description="{lang:Translate NotificationsAll}" />
-            </Grid>
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate Notifications}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate NotificationsAll}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                x:Name="NotifMasterSwitch"
+                                Toggled="OnNotificationsToggled"
+                                SemanticProperties.Description="{lang:Translate NotificationsAll}" />
+                    </Grid>
 
-            <Label Text="{lang:Translate RemindBefore}"
-                   FontSize="14"
-                   TextColor="{StaticResource TextSecondary}"
-                   Margin="4,8,4,0" />
-            <Picker x:Name="LeadPicker"
-                    Title="{lang:Translate RemindBefore}"
-                    SemanticProperties.Description="{lang:Translate RemindBefore}"
-                    SelectedIndexChanged="OnLeadChanged" />
+                    <Label Text="{lang:Translate RemindBefore}"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Picker x:Name="LeadPicker"
+                            Title="{lang:Translate RemindBefore}"
+                            SemanticProperties.Description="{lang:Translate RemindBefore}"
+                            SelectedIndexChanged="OnLeadChanged" />
 
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate Sound}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1"
-                        x:Name="SoundSwitch"
-                        Toggled="OnSoundToggled"
-                        SemanticProperties.Description="{lang:Translate Sound}" />
-            </Grid>
-            <!-- Vibration is an Android feature; Windows has no vibration to offer. -->
-            <Grid ColumnDefinitions="*,Auto"
-                  IsVisible="{OnPlatform Android=True, WinUI=False}">
-                <Label Grid.Column="0" Text="{lang:Translate Vibration}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1"
-                        x:Name="VibrateSwitch"
-                        Toggled="OnVibrateToggled"
-                        SemanticProperties.Description="{lang:Translate Vibration}" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate AdhanToggle}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1"
-                        x:Name="AdhanSwitch"
-                        Toggled="OnAdhanToggled"
-                        SemanticProperties.Description="{lang:Translate AdhanToggle}" />
-            </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate Sound}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                x:Name="SoundSwitch"
+                                Toggled="OnSoundToggled"
+                                SemanticProperties.Description="{lang:Translate Sound}" />
+                    </Grid>
+                    <!-- Vibration is an Android feature; Windows has no vibration to offer. -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          IsVisible="{OnPlatform Android=True, WinUI=False}">
+                        <Label Grid.Column="0" Text="{lang:Translate Vibration}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                x:Name="VibrateSwitch"
+                                Toggled="OnVibrateToggled"
+                                SemanticProperties.Description="{lang:Translate Vibration}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate AdhanToggle}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                x:Name="AdhanSwitch"
+                                Toggled="OnAdhanToggled"
+                                SemanticProperties.Description="{lang:Translate AdhanToggle}" />
+                    </Grid>
+
+                    <!-- Per-prayer switches -->
+                    <Label Text="{lang:Translate NotifyEach}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextSecondary}"
+                           Margin="4,4,4,0"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate NotifyFajr}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" x:Name="NotifyFajrSwitch" Toggled="OnPerPrayerToggled"
+                                SemanticProperties.Description="{lang:Translate NotifyFajr}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate NotifyDhuhr}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" x:Name="NotifyDhuhrSwitch" Toggled="OnPerPrayerToggled"
+                                SemanticProperties.Description="{lang:Translate NotifyDhuhr}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate NotifyAsr}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" x:Name="NotifyAsrSwitch" Toggled="OnPerPrayerToggled"
+                                SemanticProperties.Description="{lang:Translate NotifyAsr}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate NotifyMaghrib}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" x:Name="NotifyMaghribSwitch" Toggled="OnPerPrayerToggled"
+                                SemanticProperties.Description="{lang:Translate NotifyMaghrib}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{lang:Translate NotifyIsha}" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" x:Name="NotifyIshaSwitch" Toggled="OnPerPrayerToggled"
+                                SemanticProperties.Description="{lang:Translate NotifyIsha}" />
+                    </Grid>
+
+                    <!-- Alert reliability (Android only; hidden unless action is needed) -->
+                    <Button x:Name="ExactAlarmButton"
+                            Text="{lang:Translate ExactAlarmNeeded}"
+                            Clicked="OnExactAlarmClicked"
+                            IsVisible="False"
+                            Margin="0,8,0,0"
+                            SemanticProperties.Description="{lang:Translate ExactAlarmNeeded}" />
+                    <Button x:Name="BatteryButton"
+                            Text="{lang:Translate BatteryOptNeeded}"
+                            Clicked="OnBatteryClicked"
+                            IsVisible="False"
+                            Margin="0,4,0,0"
+                            SemanticProperties.Description="{lang:Translate BatteryOptNeeded}" />
+
+                    <Button Text="{lang:Translate TestNotification}"
+                            Clicked="OnTestNotificationClicked"
+                            SemanticProperties.Description="{lang:Translate TestNotification}"
+                            Margin="0,4,0,0" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Which adhan is active, and where to get more of them. -->
-            <Label x:Name="CurrentAdhanLabel"
-                   FontSize="13"
-                   TextColor="{StaticResource TextSecondary}"
-                   Margin="4,2,4,0" />
-            <!-- Windows can only play package audio in notifications, so a
-                 downloaded adhan is never heard at prayer time: say so under
-                 the line that names the active adhan. Shown from code-behind
-                 only when a downloaded adhan is selected. -->
-            <Label x:Name="WindowsAdhanNoteLabel"
-                   IsVisible="False"
-                   FontSize="13"
-                   TextColor="{StaticResource TextSecondary}"
-                   Margin="4,2,4,0"
-                   Text="{lang:Translate AdhanWindowsNote}" />
-            <Button Text="{lang:Translate AdhanCatalogOpen}"
-                    Clicked="OnAdhanCatalogClicked"
-                    Margin="0,4,0,0"
-                    SemanticProperties.Description="{lang:Translate AdhanCatalogOpen}" />
-
-            <Label Text="{lang:Translate Notifications}"
-                   FontSize="14"
-                   TextColor="{StaticResource TextSecondary}"
-                   Margin="4,8,4,0" />
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate NotifyFajr}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1" x:Name="NotifyFajrSwitch" Toggled="OnPerPrayerToggled"
-                        SemanticProperties.Description="{lang:Translate NotifyFajr}" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate NotifyDhuhr}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1" x:Name="NotifyDhuhrSwitch" Toggled="OnPerPrayerToggled"
-                        SemanticProperties.Description="{lang:Translate NotifyDhuhr}" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate NotifyAsr}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1" x:Name="NotifyAsrSwitch" Toggled="OnPerPrayerToggled"
-                        SemanticProperties.Description="{lang:Translate NotifyAsr}" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate NotifyMaghrib}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1" x:Name="NotifyMaghribSwitch" Toggled="OnPerPrayerToggled"
-                        SemanticProperties.Description="{lang:Translate NotifyMaghrib}" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{lang:Translate NotifyIsha}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1" x:Name="NotifyIshaSwitch" Toggled="OnPerPrayerToggled"
-                        SemanticProperties.Description="{lang:Translate NotifyIsha}" />
-            </Grid>
-
-            <!-- Alert reliability (Android only; hidden unless action is needed) -->
-            <Button x:Name="ExactAlarmButton"
-                    Text="{lang:Translate ExactAlarmNeeded}"
-                    Clicked="OnExactAlarmClicked"
-                    IsVisible="False"
-                    Margin="0,12,0,0"
-                    SemanticProperties.Description="{lang:Translate ExactAlarmNeeded}" />
-            <Button x:Name="BatteryButton"
-                    Text="{lang:Translate BatteryOptNeeded}"
-                    Clicked="OnBatteryClicked"
-                    IsVisible="False"
-                    Margin="0,4,0,0"
-                    SemanticProperties.Description="{lang:Translate BatteryOptNeeded}" />
-
-            <Button Text="{lang:Translate TestNotification}"
-                    Clicked="OnTestNotificationClicked"
-                    SemanticProperties.Description="{lang:Translate TestNotification}"
-                    Margin="0,12,0,0" />
+            <Border Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate AdhanSection}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label x:Name="CurrentAdhanLabel"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <!-- Windows can only play package audio in notifications, so a
+                         downloaded adhan is never heard at prayer time: say so under
+                         the line that names the active adhan. Shown from code-behind
+                         only when a downloaded adhan is selected. -->
+                    <Label x:Name="WindowsAdhanNoteLabel"
+                           IsVisible="False"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}"
+                           Text="{lang:Translate AdhanWindowsNote}" />
+                    <Button Text="{lang:Translate AdhanCatalogOpen}"
+                            Clicked="OnAdhanCatalogClicked"
+                            SemanticProperties.Description="{lang:Translate AdhanCatalogOpen}" />
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -129,7 +129,9 @@ public partial class HomePage : ContentPage
         var snap = _snapshot;
         var lang = Localizer.IsArabic ? "ar" : "en";
 
-        CityButton.Text = _schedule.GetPlaceName(snap.Location, lang);
+        var city = _schedule.GetPlaceName(snap.Location, lang);
+        CityLabel.Text = Localizer.Format("CurrentCity",
+            string.IsNullOrEmpty(city) ? "—" : city);
 
         _datesRow.Gregorian = FormatGregorian(snap.LocalNow, lang);
         _datesRow.Hijri = _hijri.Format(snap.LocalNow, lang);
@@ -234,9 +236,6 @@ public partial class HomePage : ContentPage
     }
 
     // --- Navigation ---------------------------------------------------------
-
-    private async void OnCityClicked(object? sender, EventArgs e) =>
-        await Shell.Current.GoToAsync("citypicker");
 
     private async void OnSettingsClicked(object? sender, EventArgs e) =>
         await Shell.Current.GoToAsync("settings");
