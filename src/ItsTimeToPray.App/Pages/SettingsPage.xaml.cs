@@ -328,6 +328,15 @@ public partial class SettingsPage : ContentPage
             // Never let a diagnostics check break the settings page.
         }
 #endif
+
+#if WINDOWS
+        // Toast audio on Windows only resolves package files, so a downloaded
+        // adhan can never be heard at an alert — the bundled one is played
+        // instead. Say so under the current-adhan line rather than letting the
+        // choice look like it took effect. Refreshed on every appearance, so
+        // it also tracks a change made in the catalogue.
+        WindowsAdhanNoteLabel.IsVisible = Settings.CustomAdhanFile.Length > 0;
+#endif
     }
 
     private void OnExactAlarmClicked(object? sender, EventArgs e)

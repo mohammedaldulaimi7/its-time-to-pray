@@ -360,4 +360,7 @@
   <data name="AdhanUseError" xml:space="preserve">
     <value>Could not activate this adhan</value>
   </data>
+  <data name="AdhanWindowsNote" xml:space="preserve">
+    <value>Windows alerts use the bundled adhan — a downloaded adhan cannot be played in notifications</value>
+  </data>
 </root>

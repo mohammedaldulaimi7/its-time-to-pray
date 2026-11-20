@@ -366,4 +366,7 @@
   <data name="AdhanUseError" xml:space="preserve">
     <value>تعذّر تفعيل هذا الأذان</value>
   </data>
+  <data name="AdhanWindowsNote" xml:space="preserve">
+    <value>تنبيهات Windows تستخدم الأذان المدمج — لا يمكن تشغيل أذان مُحمَّل في الإشعارات</value>
+  </data>
 </root>

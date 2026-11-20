@@ -42,11 +42,16 @@ public class PrayerAlarmReceiver : BroadcastReceiver
 
         // Statement style instead of a fluent chain: the AndroidX binding
         // leaves the builder methods' return values unannotated (nullable).
-        // The adhan channel plays the bundled full-length adhan; everything
-        // else uses the main channel's default beep. The id encodes the
-        // settings above, and the channel must exist before posting — a
-        // settings change after this alarm was set may have created a
-        // different one, so make sure this exact channel is there.
+        // The adhan channel plays the selected adhan; everything else uses
+        // the main channel's default beep. The id encodes the settings
+        // above, and the channel must exist before posting — a settings
+        // change after this alarm was set may have created a different one,
+        // so make sure this exact channel is there. Its sound must exist
+        // too: the published copy lives in the shared Notifications folder
+        // and can be removed while this alarm waits, and a channel keeps a
+        // dead URI frozen in — re-publish first (bundled adhan as the
+        // fallback) so a prayer alert is never silent.
+        AndroidNotificationImpl.EnsureAdhanSound();
         AndroidNotificationImpl.EnsureChannel(context, sound, vibrate, adhan);
         var channelId = AndroidNotificationImpl.ChannelIdFor(sound, vibrate, adhan);
         var builder = new NotificationCompat.Builder(context, channelId);

@@ -192,6 +192,16 @@
                    FontSize="13"
                    TextColor="{StaticResource TextSecondary}"
                    Margin="4,2,4,0" />
+            <!-- Windows can only play package audio in notifications, so a
+                 downloaded adhan is never heard at prayer time: say so under
+                 the line that names the active adhan. Shown from code-behind
+                 only when a downloaded adhan is selected. -->
+            <Label x:Name="WindowsAdhanNoteLabel"
+                   IsVisible="False"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}"
+                   Margin="4,2,4,0"
+                   Text="{lang:Translate AdhanWindowsNote}" />
             <Button Text="{lang:Translate AdhanCatalogOpen}"
                     Clicked="OnAdhanCatalogClicked"
                     Margin="0,4,0,0"

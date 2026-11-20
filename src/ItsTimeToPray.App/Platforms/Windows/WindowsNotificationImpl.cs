@@ -2,7 +2,6 @@
 using System.IO;
 using Windows.Data.Xml.Dom;
 using Windows.UI.Notifications;
-using Microsoft.Maui.Storage;
 using ItsTimeToPray.App.Resources.Languages;
 
 namespace ItsTimeToPray.App.Services;
@@ -79,13 +78,11 @@ internal static class WindowsNotificationImpl
 
     // scenario="reminder" keeps the toast on screen until the user acts on it.
     // With the adhan toggle on, the toast plays the adhan file itself instead
-    // of the default Windows notification sound: a downloaded adhan from app
-    // data (ms-appdata — the only toast-readable location outside the
-    // package), or the bundled one from the package (ms-appx).
+    // of the default Windows notification sound.
     private static XmlDocument BuildToast(string title, string body, bool sound, bool adhan)
     {
         var audio = adhan
-            ? $"""<audio src="{CustomAdhanAudioSrc() ?? "ms-appx:///adhan.mp3"}" />"""
+            ? $"""<audio src="{AdhanAudioSrc()}" />"""
             : $"""<audio silent="{(sound ? "false" : "true")}" />""";
 
         var xml = $"""
@@ -109,31 +106,15 @@ internal static class WindowsNotificationImpl
         text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
     /// <summary>
-    /// Toast audio source of the selected adhan, or null to use the bundled
-    /// one. The toast platform only reads package files (ms-appx) and app
-    /// data (ms-appdata), so a downloaded file is addressed relative to
-    /// AppDataDirectory — which IS the ms-appdata "Local" root.
+    /// Toast audio source for the adhan. The Windows notification platform
+    /// only loads package files (ms-appx) here: ms-appdata, file:/// and
+    /// absolute paths are rejected outright, so the toast stays silent —
+    /// verified 2026-11-20 by probing NTFS last-access times, where the
+    /// platform was seen never to open such a file, both for Show() and for
+    /// the scheduled (AddToSchedule) path that real prayers use. A downloaded
+    /// adhan therefore cannot be toasted; the bundled one is played instead,
+    /// and the settings page says so next to the current-adhan line.
     /// </summary>
-    private static string? CustomAdhanAudioSrc()
-    {
-        try
-        {
-            var file = Settings.CustomAdhanFile;
-            if (file.Length == 0)
-                return null;
-
-            var root = FileSystem.AppDataDirectory;
-            var full = Path.Combine(root, "adhans", file);
-            if (!File.Exists(full))
-                return null;
-
-            var relative = Path.GetRelativePath(root, full).Replace('\\', '/');
-            return $"ms-appdata:///Local/{relative}";
-        }
-        catch
-        {
-            return null; // never break scheduling over a missing file
-        }
-    }
+    private static string AdhanAudioSrc() => "ms-appx:///adhan.mp3";
 }
 #endif

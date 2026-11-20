@@ -90,14 +90,76 @@ internal static class AndroidNotificationImpl
         // a channel's sound at first creation — so the selection is part of
         // the id: a new adhan gets a new channel with the right sound.
         var custom = Settings.CustomAdhanFile;
-        return custom.Length > 0
-            ? $"prayer_adhan_{Path.GetFileNameWithoutExtension(custom)}_{(vibrate ? "vib" : "novib")}"
-            : $"prayer_adhan_{(vibrate ? "vib" : "novib")}";
+        var uri = Settings.CustomAdhanUri;
+        if (custom.Length == 0 || uri.Length == 0)
+            return $"prayer_adhan_{(vibrate ? "vib" : "novib")}"; // bundled
+
+        // ... and so does the published URI itself. The copy lives in the
+        // shared Notifications folder, where cleaners remove it, and every
+        // re-publish produces a *new* URI: folding that URI's identity into
+        // the id gives the fresh copy a fresh channel instead of inheriting
+        // the dead URI frozen into the old one.
+        return $"prayer_adhan_{Path.GetFileNameWithoutExtension(custom)}_{SoundToken(uri)}_{(vibrate ? "vib" : "novib")}";
+    }
+
+    /// <summary>
+    /// The part of a published URI that changes when the sound is
+    /// re-published — the MediaStore row id on Android 10+ (1000203662 …),
+    /// the file name before that — reduced to letters and digits so it is a
+    /// legal channel-id fragment.
+    /// </summary>
+    private static string SoundToken(string uri)
+    {
+        var last = uri.Substring(uri.LastIndexOf('/') + 1);
+        var kept = last.Where(char.IsLetterOrDigit).ToArray();
+        return kept.Length > 0 ? new string(kept) : "0";
+    }
+
+    /// <summary>
+    /// Makes sure the selected adhan still has a sound the system can read.
+    /// The published copy lives in the shared Notifications folder, where it
+    /// can disappear behind our back — and because Android freezes a channel's
+    /// sound at first creation, a dead URI leaves that channel permanently
+    /// silent with no error reported anywhere. Re-publishes from the app's own
+    /// copy in AppDataDirectory/adhans/; if that copy is gone too, falls back
+    /// to the bundled adhan rather than staying silent. Cheap when healthy
+    /// (one stream open), so it is safe to call before every schedule, test
+    /// and alarm.
+    /// </summary>
+    public static void EnsureAdhanSound()
+    {
+        var file = Settings.CustomAdhanFile;
+        if (file.Length == 0)
+            return; // bundled adhan: android.resource:// lives in the APK
+
+        var uri = Settings.CustomAdhanUri;
+        if (uri.Length > 0 && AdhanSound.IsAlive(uri))
+            return; // still readable — nothing to do
+
+        if (uri.Length > 0)
+            AdhanSound.Unpublish(uri); // best effort: drop the dead row first
+
+        var source = Path.Combine(FileSystem.AppDataDirectory, "adhans", file);
+        var fresh = File.Exists(source) ? AdhanSound.Publish(source) : null;
+        if (fresh is { Length: > 0 })
+        {
+            Settings.CustomAdhanUri = fresh;
+            Android.Util.Log.Info(LogTag, $"adhan sound re-published file={file} uri={fresh}");
+            return;
+        }
+
+        // No usable copy: the bundled adhan always plays — better than silence.
+        // CustomAdhanFile stays so the user's choice is not thrown away; the
+        // channel id then resolves to the bundled one and this is retried on
+        // the next schedule.
+        Settings.CustomAdhanUri = string.Empty;
+        Android.Util.Log.Warn(LogTag, $"adhan sound unreadable, bundled fallback file={file}");
     }
 
     public static void Schedule(IReadOnlyList<ScheduledNotification> notifications)
     {
         var context = Platform.AppContext;
+        EnsureAdhanSound(); // a dead published adhan must be replaced before the channels are built
         EnsureCurrentChannels(context);
 
         if (context.GetSystemService(Context.AlarmService) is not AlarmManager alarmManager)
@@ -237,6 +299,7 @@ internal static class AndroidNotificationImpl
         var vibrate = Settings.VibrationEnabled;
         // Same channel choice as a real prayer alert so the test is faithful.
         var adhan = sound && Settings.AdhanEnabled;
+        EnsureAdhanSound(); // the test must not land on a dead published URI
         EnsureChannel(context, sound, vibrate, adhan);
 
         var defaults = (NotificationDefaults)0;

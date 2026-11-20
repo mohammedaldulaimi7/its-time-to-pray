@@ -84,6 +84,54 @@ public static class AdhanSound
 #endif
     }
 
+    /// <summary>
+    /// True when a published URI still points at a sound the system can read.
+    /// Android removes files from the shared Notifications folder behind our
+    /// back (system cleaners, another app) while the channel keeps the dead
+    /// URI frozen in — a failure here is what makes the caller re-publish
+    /// instead of leaving the channel permanently silent.
+    /// </summary>
+    public static bool IsAlive(string uriString)
+    {
+#if ANDROID
+        if (string.IsNullOrEmpty(uriString))
+            return false;
+
+        try
+        {
+            var uri = Android.Net.Uri.Parse(uriString);
+            if (uri is null)
+                return false;
+
+            var scheme = uri.Scheme;
+            if (scheme == "android.resource")
+                return true; // inside the installed APK: cannot disappear
+
+            if (scheme == "file")
+                return !string.IsNullOrEmpty(uri.Path) && new Java.IO.File(uri.Path!).Exists();
+
+            if (scheme != "content")
+                return false;
+
+            // Opening the stream proves the row *and* its bytes are both
+            // there — a query alone can still succeed for an entry whose
+            // file has been removed underneath it.
+            using var stream = Android.App.Application.Context.ContentResolver!.OpenInputStream(uri);
+            if (stream is null)
+                return false;
+            return stream.ReadByte() >= 0;
+        }
+        catch
+        {
+            return false;
+        }
+#else
+        // Windows reads the file straight from AppData when the toast plays,
+        // so there is no published copy that could go stale.
+        return true;
+#endif
+    }
+
     /// <summary>Removes a published sound (Android) — a no-op on Windows.</summary>
     public static void Unpublish(string uriString)
     {
