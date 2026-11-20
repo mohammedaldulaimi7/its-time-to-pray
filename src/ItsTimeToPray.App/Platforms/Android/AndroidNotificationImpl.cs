@@ -25,6 +25,16 @@ internal static class AndroidNotificationImpl
 
     private const string ScheduledIdsKey = "android_scheduled_notification_ids";
 
+    /// <summary>
+    /// The alert last posted, as "{id}:{unix milliseconds}". Both delivery
+    /// paths (started service + broadcast fallback) cover the same prayer,
+    /// and this claim is what keeps them from notifying twice.
+    /// </summary>
+    private const string LastPostedKey = "android_last_posted_alert";
+
+    /// <summary>How far after the prayer moment the broadcast fallback fires.</summary>
+    private const long FallbackDelayMs = 10_000;
+
     /// <summary>Logcat tag: schedule/fire diagnostics for the adhan timing check.</summary>
     private const string LogTag = "ItspPrayer";
 
@@ -156,6 +166,100 @@ internal static class AndroidNotificationImpl
         Android.Util.Log.Warn(LogTag, $"adhan sound unreadable, bundled fallback file={file}");
     }
 
+    /// <summary>
+    /// Posts the prayer notification an alarm intent describes. Both delivery
+    /// paths run this: the started service (fast — service starts are
+    /// dispatched by ActiveServices and never wait in the system's
+    /// BroadcastQueue) and the broadcast receiver (the fallback for devices
+    /// that refuse background service starts). Whichever gets there first
+    /// claims the alert id; the other logs a skip instead of notifying twice.
+    /// </summary>
+    public static void PostFromIntent(Context context, Intent intent, string via)
+    {
+        var id = intent.GetIntExtra(PrayerAlarmReceiver.ExtraId, 0);
+        var title = intent.GetStringExtra(PrayerAlarmReceiver.ExtraTitle) ?? Localizer.Get("AppTitle");
+        var body = intent.GetStringExtra(PrayerAlarmReceiver.ExtraBody) ?? string.Empty;
+        var sound = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraSound, true);
+        var vibrate = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraVibrate, true);
+        var adhan = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraAdhan, false);
+
+        Android.Util.Log.Info(LogTag,
+            $"fired id={id} adhan={adhan} via={via} at={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+
+        if (!TryClaim(id))
+        {
+            Android.Util.Log.Info(LogTag, $"skipped duplicate id={id} via={via}");
+            return;
+        }
+
+        var defaults = (NotificationDefaults)0;
+        if (sound)
+            defaults |= NotificationDefaults.Sound;
+        if (vibrate)
+            defaults |= NotificationDefaults.Vibrate;
+
+        // Statement style instead of a fluent chain: the AndroidX binding
+        // leaves the builder methods' return values unannotated (nullable).
+        // The adhan channel plays the selected adhan; everything else uses
+        // the main channel's default beep. The id encodes the settings
+        // above, and the channel must exist before posting — a settings
+        // change after this alarm was set may have created a different one,
+        // so make sure this exact channel is there. Its sound must exist
+        // too: the published copy lives in the shared Notifications folder
+        // and can be removed while this alarm waits, and a channel keeps a
+        // dead URI frozen in — re-publish first (bundled adhan as the
+        // fallback) so a prayer alert is never silent.
+        EnsureAdhanSound();
+        EnsureChannel(context, sound, vibrate, adhan);
+        var builder = new NotificationCompat.Builder(context, ChannelIdFor(sound, vibrate, adhan));
+        builder.SetSmallIcon(Resource.Drawable.notification_icon);
+        builder.SetContentTitle(title);
+        builder.SetContentText(body);
+        builder.SetAutoCancel(true);
+        builder.SetDefaults((int)defaults);
+
+        try
+        {
+            NotificationManagerCompat.From(context)!.Notify(id, builder.Build());
+        }
+        catch (Java.Lang.SecurityException)
+        {
+            // POST_NOTIFICATIONS not granted — nothing we can do from here.
+        }
+    }
+
+    /// <summary>
+    /// True only the first time an alert id is posted (a claim lasts
+    /// 12 hours — longer than any plausible delay of the fallback path).
+    /// </summary>
+    private static bool TryClaim(int id)
+    {
+        var packed = Preferences.Default.Get(LastPostedKey, string.Empty);
+        var parts = packed.Split(':');
+        if (parts.Length == 2
+            && int.TryParse(parts[0], out var seen)
+            && long.TryParse(parts[1], out var at)
+            && seen == id
+            && Java.Lang.JavaSystem.CurrentTimeMillis() - at < 12L * 60 * 60 * 1000)
+        {
+            return false;
+        }
+
+        Preferences.Default.Set(LastPostedKey, $"{id}:{Java.Lang.JavaSystem.CurrentTimeMillis()}");
+        return true;
+    }
+
+    /// <summary>Copies a prayer's payload into an alarm intent.</summary>
+    private static void FillPayload(Intent intent, ScheduledNotification n)
+    {
+        intent.PutExtra(PrayerAlarmReceiver.ExtraId, n.Id);
+        intent.PutExtra(PrayerAlarmReceiver.ExtraTitle, n.Title);
+        intent.PutExtra(PrayerAlarmReceiver.ExtraBody, n.Body);
+        intent.PutExtra(PrayerAlarmReceiver.ExtraSound, n.Sound);
+        intent.PutExtra(PrayerAlarmReceiver.ExtraVibrate, n.Vibrate);
+        intent.PutExtra(PrayerAlarmReceiver.ExtraAdhan, n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled);
+    }
+
     public static void Schedule(IReadOnlyList<ScheduledNotification> notifications)
     {
         var context = Platform.AppContext;
@@ -166,6 +270,7 @@ internal static class AndroidNotificationImpl
             return;
 
         var ids = new List<int>(notifications.Count);
+        var flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
 
         foreach (var n in notifications)
         {
@@ -173,27 +278,34 @@ internal static class AndroidNotificationImpl
             if (triggerAt <= Java.Lang.JavaSystem.CurrentTimeMillis())
                 continue;
 
-            var intent = new Intent(context, typeof(PrayerAlarmReceiver));
-            intent.SetAction($"PRAYER_NOTIFICATION_{n.Id}");
-            intent.PutExtra(PrayerAlarmReceiver.ExtraId, n.Id);
-            intent.PutExtra(PrayerAlarmReceiver.ExtraTitle, n.Title);
-            intent.PutExtra(PrayerAlarmReceiver.ExtraBody, n.Body);
-            intent.PutExtra(PrayerAlarmReceiver.ExtraSound, n.Sound);
-            intent.PutExtra(PrayerAlarmReceiver.ExtraVibrate, n.Vibrate);
-            intent.PutExtra(PrayerAlarmReceiver.ExtraAdhan, n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled);
+            // Primary — a started service at the prayer moment. A service
+            // start is dispatched by ActiveServices: it never waits in the
+            // system's BroadcastQueue, where broadcasts from chatty apps
+            // (Instagram's KeepWarmReceiver on the test device: ~1 s each,
+            // 1100+ queued) delayed the Maghrib alert of 2026-11-20 from
+            // 17:00:30 to 17:23:29. The alarm carries the full payload.
+            var serviceIntent = new Intent(context, typeof(PrayerNotificationService));
+            serviceIntent.SetAction($"PRAYER_NOTIFICATION_{n.Id}");
+            FillPayload(serviceIntent, n);
+            var servicePending = PendingIntent.GetService(context, n.Id, serviceIntent, flags)!;
 
-            var pending = PendingIntent.GetBroadcast(
-                context, n.Id, intent,
-                PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
+            // Fallback — the original broadcast path 10 s later: if a device
+            // refuses background service starts the alert still arrives (late,
+            // as before), and PostFromIntent's claim keeps the two paths from
+            // posting the same prayer twice.
+            var broadcastIntent = new Intent(context, typeof(PrayerAlarmReceiver));
+            broadcastIntent.SetAction($"PRAYER_NOTIFICATION_{n.Id}");
+            FillPayload(broadcastIntent, n);
+            var broadcastPending = PendingIntent.GetBroadcast(context, n.Id, broadcastIntent, flags)!;
 
             try
             {
                 // Strongest mechanism first: SetAlarmClock is a user-visible
                 // alarm, so it survives Doze, app standby and OEM battery
                 // killers (Realme/Xiaomi...) that delay plain alarms by minutes.
-                var via = SetAlarm(context, alarmManager, triggerAt, pending, n.Id);
+                var via = SetAlarm(context, alarmManager, triggerAt, servicePending, n.Id);
                 Android.Util.Log.Info(LogTag,
-                    $"scheduled id={n.Id} at={n.FireAt:yyyy-MM-dd HH:mm:ss} via={via}");
+                    $"scheduled id={n.Id} at={n.FireAt:yyyy-MM-dd HH:mm:ss} via={via} path=service");
             }
             catch (Java.Lang.SecurityException ex)
             {
@@ -201,6 +313,17 @@ internal static class AndroidNotificationImpl
                 // missed adhan is never silent about its cause.
                 Android.Util.Log.Warn(LogTag, $"schedule failed id={n.Id}: {ex.Message}");
                 continue;
+            }
+
+            try
+            {
+                var via = SetExactFallback(alarmManager, triggerAt + FallbackDelayMs, broadcastPending);
+                Android.Util.Log.Info(LogTag,
+                    $"scheduled id={n.Id} at={n.FireAt:yyyy-MM-dd HH:mm:ss} via={via} path=broadcastFallback");
+            }
+            catch (Java.Lang.SecurityException ex)
+            {
+                Android.Util.Log.Warn(LogTag, $"fallback schedule failed id={n.Id}: {ex.Message}");
             }
 
             ids.Add(n.Id);
@@ -262,6 +385,27 @@ internal static class AndroidNotificationImpl
         return "inexact";
     }
 
+    /// <summary>
+    /// The backup alarm: exact and Doze-proof like the primary one, but via
+    /// SetExactAndAllowWhileIdle — deliberately without the status-bar
+    /// alarm-clock chip of SetAlarmClock (one chip per prayer is enough).
+    /// </summary>
+    private static string SetExactFallback(AlarmManager alarmManager, long triggerAt, PendingIntent pending)
+    {
+        try
+        {
+            alarmManager.SetExactAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAt, pending);
+            return "exactWhileIdle";
+        }
+        catch (Java.Lang.SecurityException)
+        {
+            // Exact alarms denied: the fallback still fires, just less precisely.
+        }
+
+        alarmManager.SetAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAt, pending);
+        return "inexact";
+    }
+
     public static void CancelAll()
     {
         var context = Platform.AppContext;
@@ -272,19 +416,24 @@ internal static class AndroidNotificationImpl
         if (packed.Length == 0)
             return;
 
+        var flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
+
         foreach (var part in packed.Split(','))
         {
             if (!int.TryParse(part, out var id))
                 continue;
 
-            var intent = new Intent(context, typeof(PrayerAlarmReceiver));
-            intent.SetAction($"PRAYER_NOTIFICATION_{id}");
-            var pending = PendingIntent.GetBroadcast(
-                context, id, intent,
-                PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
+            var broadcastIntent = new Intent(context, typeof(PrayerAlarmReceiver));
+            broadcastIntent.SetAction($"PRAYER_NOTIFICATION_{id}");
+            var broadcastPending = PendingIntent.GetBroadcast(context, id, broadcastIntent, flags)!;
+            alarmManager.Cancel(broadcastPending);
+            broadcastPending.Cancel();
 
-            alarmManager.Cancel(pending);
-            pending.Cancel();
+            var serviceIntent = new Intent(context, typeof(PrayerNotificationService));
+            serviceIntent.SetAction($"PRAYER_NOTIFICATION_{id}");
+            var servicePending = PendingIntent.GetService(context, id, serviceIntent, flags)!;
+            alarmManager.Cancel(servicePending);
+            servicePending.Cancel();
         }
 
         Preferences.Default.Set(ScheduledIdsKey, string.Empty);
