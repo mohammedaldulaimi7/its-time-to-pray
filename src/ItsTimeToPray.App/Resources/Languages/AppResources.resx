@@ -65,6 +65,15 @@
   <data name="Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="MenuGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="MenuTimes" xml:space="preserve">
+    <value>Prayer times</value>
+  </data>
+  <data name="MenuAlerts" xml:space="preserve">
+    <value>Prayer alerts</value>
+  </data>
   <data name="Language" xml:space="preserve">
     <value>Language</value>
   </data>

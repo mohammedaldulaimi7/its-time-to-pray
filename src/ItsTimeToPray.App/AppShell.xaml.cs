@@ -15,6 +15,7 @@ public partial class AppShell : Shell
             : FlowDirection.LeftToRight;
 
         Routing.RegisterRoute("settings", typeof(SettingsPage));
+        Routing.RegisterRoute("settingssection", typeof(SettingsSectionPage));
         Routing.RegisterRoute("citypicker", typeof(CityPickerPage));
         Routing.RegisterRoute("adhancatalog", typeof(AdhanCatalogPage));
     }
