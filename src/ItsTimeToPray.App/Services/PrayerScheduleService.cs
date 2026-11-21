@@ -144,9 +144,10 @@ public sealed class PrayerScheduleService
                 if (atDevice <= now)
                     continue;
 
-                // The exact time travels with the alert: the user hears the
-                // prayer time spoken, and any early/late firing is obvious.
-                var timeText = atLocation.ToString("HH:mm", CultureInfo.InvariantCulture);
+                // The exact time (to the second) travels with the alert: the
+                // user hears the prayer time spoken, and any early/late firing
+                // is obvious.
+                var timeText = atLocation.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 0), atDevice, title,
                     $"{Localizer.Get($"NotifyNow_{prayer}")} — {timeText}", sound, vibrate,

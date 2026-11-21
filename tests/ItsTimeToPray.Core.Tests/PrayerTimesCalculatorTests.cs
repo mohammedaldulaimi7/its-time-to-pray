@@ -286,10 +286,10 @@ public class PrayerTimesCalculatorTests
     // ------------------------------------------------------------------
 
     [Theory]
-    [InlineData("ar", false, "5:12 ص")]
-    [InlineData("en", false, "05:12")]
-    [InlineData("en", true, "05:12")]
-    [InlineData("ar", true, "05:12")]
+    [InlineData("ar", false, "5:12:00 ص")]
+    [InlineData("en", false, "05:12:00")]
+    [InlineData("en", true, "05:12:00")]
+    [InlineData("ar", true, "05:12:00")]
     public void FormatTime_ProducesExpectedCulture(string language, bool use24, string expected)
     {
         var result = PrayerTimesCalculator.FormatTime(new TimeSpan(5, 12, 0), language, use24);
@@ -303,11 +303,12 @@ public class PrayerTimesCalculatorTests
     }
 
     [Theory]
-    [InlineData(6, 46, 40, "06:46")] // 40 s must NOT round up to 06:47
-    [InlineData(6, 46, 59, "06:46")] // still floors at the last second
-    [InlineData(6, 47,  0, "06:47")]
-    public void FormatTime_DropsSecondsWithoutRoundingUp(int h, int m, int s, string expected)
+    [InlineData(6, 46, 40, "en", "06:46:40")] // seconds are shown exactly, never rounded up
+    [InlineData(6, 46, 59, "en", "06:46:59")]
+    [InlineData(6, 47,  0, "en", "06:47:00")]
+    [InlineData(6, 46, 40, "ar", "6:46:40 ص")] // 12-hour Arabic keeps the seconds too
+    public void FormatTime_ShowsExactSecondsWithoutRoundingUp(int h, int m, int s, string language, string expected)
     {
-        Assert.Equal(expected, PrayerTimesCalculator.FormatTime(new TimeSpan(h, m, s), "en"));
+        Assert.Equal(expected, PrayerTimesCalculator.FormatTime(new TimeSpan(h, m, s), language));
     }
 }

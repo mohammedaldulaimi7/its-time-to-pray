@@ -205,26 +205,26 @@ public static class PrayerTimesCalculator
         hours - 24.0 * Math.Floor((hours + 12.0) / 24.0);
 
     /// <summary>
-    /// Formats a time of day for display ("5:12 AM", "05:12", ...).
-    /// Seconds are dropped (floor), never rounded up: published prayer-time
-    /// tables truncate, so rounding used to show e.g. sunrise 06:46:40 as 06:47.
+    /// Formats a time of day for display with seconds ("5:12:03 ص", "05:12:03").
+    /// The user asked to see the exact instant, so seconds are shown exactly as
+    /// computed and never rounded up: published prayer-time tables truncate,
+    /// so 06:46:40 must stay 06:46:40.
     /// </summary>
     public static string FormatTime(TimeSpan? time, string language, bool use24HourClock = false)
     {
         if (time is null) return "—";
-        var total = (int)time.Value.TotalMinutes % 1440;
-        var hours24 = total / 60;
-        var minutes = total % 60;
+        var total = (int)time.Value.TotalSeconds % 86400;
+        var hours24 = total / 3600;
+        var minutes = total / 60 % 60;
+        var seconds = total % 60;
 
         if (use24HourClock || language != "ar")
-            return language == "ar"
-                ? $"{hours24:00}:{minutes:00}"
-                : $"{hours24:00}:{minutes:00}";
+            return $"{hours24:00}:{minutes:00}:{seconds:00}";
 
         // 12-hour clock with Arabic ص/م
         var period = hours24 < 12 ? "ص" : "م";
         var hours12 = hours24 % 12;
         if (hours12 == 0) hours12 = 12;
-        return $"{hours12}:{minutes:00} {period}";
+        return $"{hours12}:{minutes:00}:{seconds:00} {period}";
     }
 }
