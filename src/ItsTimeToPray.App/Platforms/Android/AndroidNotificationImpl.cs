@@ -26,14 +26,31 @@ internal static class AndroidNotificationImpl
     private const string ScheduledIdsKey = "android_scheduled_notification_ids";
 
     /// <summary>
-    /// The alert last posted, as "{id}:{unix milliseconds}". Both delivery
-    /// paths (started service + broadcast fallback) cover the same prayer,
-    /// and this claim is what keeps them from notifying twice.
+    /// The alerts already claimed, as "{id}:{unix milliseconds}" pairs joined
+    /// by ';' (the single pair written by earlier versions reads fine). Both
+    /// delivery paths (started service + broadcast fallback) cover the same
+    /// prayer, and the claim per id is what keeps them from notifying twice.
     /// </summary>
     private const string LastPostedKey = "android_last_posted_alert";
 
+    /// <summary>How long one id stays claimed — longer than any delivery delay.</summary>
+    private const long ClaimWindowMs = 12L * 60 * 60 * 1000;
+
     /// <summary>How far after the prayer moment the broadcast fallback fires.</summary>
     private const long FallbackDelayMs = 10_000;
+
+    /// <summary>Deliveries this early (clock jitter) still belong to the moment.</summary>
+    private const long EarlyToleranceMs = 60_000;
+
+    /// <summary>
+    /// The latest a delivery may still ring its prayer. Generous enough for
+    /// the worst observed BroadcastQueue jam (35 min on 2026-11-21), tight
+    /// enough to reject the stale wake-ups: when the device clock read
+    /// 2026-12-01 for a moment that day, every pending alarm of the next two
+    /// days fired at once — and with no fire time in the payload there was
+    /// nothing to tell "Maghrib in 8 minutes" from "Maghrib in two days".
+    /// </summary>
+    private const long LateToleranceMs = 2 * 60 * 60_000;
 
     /// <summary>Logcat tag: schedule/fire diagnostics for the adhan timing check.</summary>
     private const string LogTag = "ItspPrayer";
@@ -186,6 +203,29 @@ internal static class AndroidNotificationImpl
         Android.Util.Log.Info(LogTag,
             $"fired id={id} adhan={adhan} via={via} at={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
+        // Rings only inside its own window. A clock that jumps makes every
+        // pending alarm fire in one burst, so the id alone cannot say whether
+        // this prayer is now, already past, or still two days away — the fire
+        // time in the payload can, and one rejected delivery is always better
+        // than an adhan for a prayer that has not been called yet.
+        var fireAtMs = intent.GetLongExtra(PrayerAlarmReceiver.ExtraFireAt, 0);
+        if (fireAtMs == 0)
+        {
+            // Alarms armed before 1.0.0.21 carry no fire time: posted, but the
+            // gap is visible in the log until the next schedule rewrites them.
+            Android.Util.Log.Warn(LogTag, $"no fire time id={id} via={via}, posting unguarded");
+        }
+        else
+        {
+            var skew = Java.Lang.JavaSystem.CurrentTimeMillis() - fireAtMs;
+            if (skew < -EarlyToleranceMs || skew > LateToleranceMs)
+            {
+                Android.Util.Log.Warn(LogTag,
+                    $"skipped untimely id={id} via={via} skewMs={skew} fireAt={fireAtMs}");
+                return;
+            }
+        }
+
         if (!TryClaim(id))
         {
             Android.Util.Log.Info(LogTag, $"skipped duplicate id={id} via={via}");
@@ -229,28 +269,45 @@ internal static class AndroidNotificationImpl
     }
 
     /// <summary>
-    /// True only the first time an alert id is posted (a claim lasts
-    /// 12 hours — longer than any plausible delay of the fallback path).
+    /// True only the first time an alert id is posted (a claim lasts 12 hours —
+    /// longer than any plausible delay of the fallback path). Every id keeps
+    /// its own claim: the single-slot form it replaced was defeated as soon as
+    /// other ids interleaved, and the fallback batch of 2026-11-21 delivered
+    /// ten different ids in a row — so each one looked "first" and the same
+    /// prayer rang twice.
     /// </summary>
     private static bool TryClaim(int id)
     {
+        var now = Java.Lang.JavaSystem.CurrentTimeMillis();
+        var kept = new List<string>();
+        var already = false;
+
         var packed = Preferences.Default.Get(LastPostedKey, string.Empty);
-        var parts = packed.Split(':');
-        if (parts.Length == 2
-            && int.TryParse(parts[0], out var seen)
-            && long.TryParse(parts[1], out var at)
-            && seen == id
-            && Java.Lang.JavaSystem.CurrentTimeMillis() - at < 12L * 60 * 60 * 1000)
+        foreach (var entry in packed.Split(';', StringSplitOptions.RemoveEmptyEntries))
         {
-            return false;
+            var parts = entry.Split(':');
+            if (parts.Length != 2
+                || !int.TryParse(parts[0], out var seen)
+                || !long.TryParse(parts[1], out var at)
+                || now - at >= ClaimWindowMs)
+                continue; // foreign or expired claim: read once, then dropped
+
+            if (seen == id)
+                already = true;
+            else
+                kept.Add($"{seen}:{at}");
         }
 
-        Preferences.Default.Set(LastPostedKey, $"{id}:{Java.Lang.JavaSystem.CurrentTimeMillis()}");
+        if (already)
+            return false;
+
+        kept.Add($"{id}:{now}");
+        Preferences.Default.Set(LastPostedKey, string.Join(";", kept));
         return true;
     }
 
     /// <summary>Copies a prayer's payload into an alarm intent.</summary>
-    private static void FillPayload(Intent intent, ScheduledNotification n)
+    private static void FillPayload(Intent intent, ScheduledNotification n, long fireAtMs)
     {
         intent.PutExtra(PrayerAlarmReceiver.ExtraId, n.Id);
         intent.PutExtra(PrayerAlarmReceiver.ExtraTitle, n.Title);
@@ -258,6 +315,7 @@ internal static class AndroidNotificationImpl
         intent.PutExtra(PrayerAlarmReceiver.ExtraSound, n.Sound);
         intent.PutExtra(PrayerAlarmReceiver.ExtraVibrate, n.Vibrate);
         intent.PutExtra(PrayerAlarmReceiver.ExtraAdhan, n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled);
+        intent.PutExtra(PrayerAlarmReceiver.ExtraFireAt, fireAtMs);
     }
 
     public static void Schedule(IReadOnlyList<ScheduledNotification> notifications)
@@ -286,7 +344,7 @@ internal static class AndroidNotificationImpl
             // 17:00:30 to 17:23:29. The alarm carries the full payload.
             var serviceIntent = new Intent(context, typeof(PrayerNotificationService));
             serviceIntent.SetAction($"PRAYER_NOTIFICATION_{n.Id}");
-            FillPayload(serviceIntent, n);
+            FillPayload(serviceIntent, n, triggerAt);
             var servicePending = PendingIntent.GetService(context, n.Id, serviceIntent, flags)!;
 
             // Fallback — the original broadcast path 10 s later: if a device
@@ -295,7 +353,7 @@ internal static class AndroidNotificationImpl
             // posting the same prayer twice.
             var broadcastIntent = new Intent(context, typeof(PrayerAlarmReceiver));
             broadcastIntent.SetAction($"PRAYER_NOTIFICATION_{n.Id}");
-            FillPayload(broadcastIntent, n);
+            FillPayload(broadcastIntent, n, triggerAt);
             var broadcastPending = PendingIntent.GetBroadcast(context, n.Id, broadcastIntent, flags)!;
 
             try

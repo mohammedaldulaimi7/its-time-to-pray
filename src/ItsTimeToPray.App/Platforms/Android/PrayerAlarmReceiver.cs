@@ -22,6 +22,13 @@ public class PrayerAlarmReceiver : BroadcastReceiver
     public const string ExtraVibrate = "vibrate";
     public const string ExtraAdhan = "adhan";
 
+    /// <summary>
+    /// The prayer moment as unix milliseconds. Without it a delivery cannot
+    /// be judged at all — the 2026-11-21 incident rang prayers whose time was
+    /// still days away, because the receiver only ever saw id + text.
+    /// </summary>
+    public const string ExtraFireAt = "fireAt";
+
     public override void OnReceive(Context? context, Intent? intent)
     {
         if (context is null || intent is null)
