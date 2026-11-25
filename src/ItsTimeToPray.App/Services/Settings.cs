@@ -198,4 +198,17 @@ public static class Settings
         get => Preferences.Default.Get("adhan_name", string.Empty);
         set => Preferences.Default.Set("adhan_name", value);
     }
+
+    // --- First-run setup ----------------------------------------------------
+
+    /// <summary>
+    /// True once the first-run setup screen was finished or skipped — until
+    /// then it is shown again on every launch, so the permissions an adhan
+    /// needs are never quietly missed.
+    /// </summary>
+    public static bool SetupDone
+    {
+        get => Preferences.Default.Get("setup_done", false);
+        set => Preferences.Default.Set("setup_done", value);
+    }
 }

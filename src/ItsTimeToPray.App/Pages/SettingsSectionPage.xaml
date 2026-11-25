@@ -270,6 +270,14 @@
                             Clicked="OnTestNotificationClicked"
                             SemanticProperties.Description="{lang:Translate TestNotification}"
                             Margin="0,4,0,0" />
+
+                    <!-- The first-run setup screen, reopenable for a status review -->
+                    <Button x:Name="SetupScreenButton"
+                            Text="{lang:Translate SetupScreenButton}"
+                            Clicked="OnSetupScreenClicked"
+                            IsVisible="False"
+                            Margin="0,4,0,0"
+                            SemanticProperties.Description="{lang:Translate SetupScreenButton}" />
                 </VerticalStackLayout>
             </Border>
 

@@ -18,5 +18,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("settingssection", typeof(SettingsSectionPage));
         Routing.RegisterRoute("citypicker", typeof(CityPickerPage));
         Routing.RegisterRoute("adhancatalog", typeof(AdhanCatalogPage));
+        Routing.RegisterRoute("setup", typeof(SetupPage));
     }
 }

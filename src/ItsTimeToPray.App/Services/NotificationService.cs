@@ -19,12 +19,23 @@ public sealed class NotificationService : INotificationService
 
     public void RescheduleAll(IReadOnlyList<ScheduledNotification> notifications)
     {
-        CancelAll();
-
 #if ANDROID
-        AndroidNotificationImpl.Schedule(notifications);
+        // Arm-new-then-prune (never cancel first) with the catch-up pass —
+        // see AndroidNotificationImpl.RescheduleAll.
+        AndroidNotificationImpl.RescheduleAll(notifications);
 #elif WINDOWS
-        WindowsNotificationImpl.Schedule(notifications);
+        // Windows toasts have no per-toast claim: the old set is removed and
+        // the new one added; a failure between the two is logged so it can
+        // never be silent.
+        try
+        {
+            WindowsNotificationImpl.CancelAll();
+            WindowsNotificationImpl.Schedule(notifications);
+        }
+        catch (Exception ex)
+        {
+            DeliveryLog.Write($"windows reschedule failed: {ex.Message}");
+        }
 #endif
     }
 

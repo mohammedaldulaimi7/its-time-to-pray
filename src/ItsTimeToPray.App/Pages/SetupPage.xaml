@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
+             x:Class="ItsTimeToPray.App.Pages.SetupPage"
+             Title="{lang:Translate SetupTitle}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <!--
+        First-run setup: the permissions an adhan needs to ring while the
+        app is closed, one step per line with its current status — a plain
+        status + focusable button per step, so TalkMan / TalkBack users can
+        walk the whole screen by swiping and hear exactly what is missing.
+        Every step is skippable; nothing here blocks the app itself.
+    -->
+    <ScrollView>
+        <VerticalStackLayout Padding="16,20" Spacing="10">
+
+            <Label Text="{lang:Translate SetupTitle}"
+                   Style="{StaticResource SectionTitle}"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="{lang:Translate SetupIntro}"
+                   FontSize="15"
+                   Margin="4,0,4,4" />
+
+            <!-- 1. Notification permission -->
+            <Label x:Name="NotificationsStatus"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   Margin="4,8,4,0"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Button x:Name="GrantNotificationsButton"
+                    Text="{lang:Translate SetupGrantNotifications}"
+                    Clicked="OnGrantNotificationsClicked"
+                    SemanticProperties.Description="{lang:Translate SetupGrantNotifications}" />
+
+            <!-- 2. Exact alarms (Android 12+) -->
+            <Label x:Name="ExactAlarmStatus"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   Margin="4,8,4,0"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Button x:Name="ExactAlarmButton"
+                    Text="{lang:Translate SetupGrantExactAlarm}"
+                    Clicked="OnExactAlarmClicked"
+                    SemanticProperties.Description="{lang:Translate SetupGrantExactAlarm}" />
+
+            <!-- 3. Battery optimization exemption -->
+            <Label x:Name="BatteryStatus"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   Margin="4,8,4,0"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Button x:Name="BatteryButton"
+                    Text="{lang:Translate SetupGrantBattery}"
+                    Clicked="OnBatteryClicked"
+                    SemanticProperties.Description="{lang:Translate SetupGrantBattery}" />
+
+            <!-- 4. Auto-start: OEM-specific, no permission API exists — a guide -->
+            <Label x:Name="AutostartTitle"
+                   Text="{lang:Translate SetupStepAutostart}"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   Margin="4,8,4,0"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Label x:Name="AutostartGuideLabel"
+                   FontSize="14"
+                   TextColor="{StaticResource TextSecondary}"
+                   Margin="4,0,4,0" />
+            <Button Text="{lang:Translate SetupOpenAppSettings}"
+                    Clicked="OnOpenAppSettingsClicked"
+                    SemanticProperties.Description="{lang:Translate SetupOpenAppSettings}" />
+
+            <!-- Prove it works, right here. -->
+            <Button Text="{lang:Translate SetupTestAdhan}"
+                    Clicked="OnTestClicked"
+                    Margin="0,8,0,0"
+                    SemanticProperties.Description="{lang:Translate SetupTestAdhan}" />
+
+            <Label Text="{lang:Translate SetupReopenHint}"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}"
+                   Margin="4,4,4,8" />
+
+            <Button Text="{lang:Translate SetupFinish}"
+                    Clicked="OnFinishClicked"
+                    SemanticProperties.Description="{lang:Translate SetupFinish}" />
+            <Button Text="{lang:Translate SetupSkip}"
+                    Clicked="OnSkipClicked"
+                    SemanticProperties.Description="{lang:Translate SetupSkip}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -8,6 +8,7 @@ using AndroidX.Core.App;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 using ItsTimeToPray.App.Resources.Languages;
+using ItsTimeToPray.Core.Notifications;
 using PermissionStatus = Microsoft.Maui.ApplicationModel.PermissionStatus;
 
 namespace ItsTimeToPray.App.Services;
@@ -39,21 +40,42 @@ internal static class AndroidNotificationImpl
     /// <summary>How far after the prayer moment the broadcast fallback fires.</summary>
     private const long FallbackDelayMs = 10_000;
 
-    /// <summary>Deliveries this early (clock jitter) still belong to the moment.</summary>
-    private const long EarlyToleranceMs = 60_000;
-
-    /// <summary>
-    /// The latest a delivery may still ring its prayer. Generous enough for
-    /// the worst observed BroadcastQueue jam (35 min on 2026-11-21), tight
-    /// enough to reject the stale wake-ups: when the device clock read
-    /// 2026-12-01 for a moment that day, every pending alarm of the next two
-    /// days fired at once — and with no fire time in the payload there was
-    /// nothing to tell "Maghrib in 8 minutes" from "Maghrib in two days".
-    /// </summary>
-    private const long LateToleranceMs = 2 * 60 * 60_000;
+    // The timeliness window (early/late tolerances around the prayer moment)
+    // lives in Core: DeliveryGuard — shared with the unit tests, so the ring /
+    // reject policy cannot drift apart between the code and the tests.
 
     /// <summary>Logcat tag: schedule/fire diagnostics for the adhan timing check.</summary>
     private const string LogTag = "ItspPrayer";
+
+    /// <summary>
+    /// Logcat and the persistent delivery log (AppData/delivery.log) together:
+    /// logcat evicts itself in minutes on the test device, so every event that
+    /// matters after the fact has to land in the file too.
+    /// </summary>
+    private static void LogInfo(string message)
+    {
+        Android.Util.Log.Info(LogTag, message);
+        DeliveryLog.Write(message);
+    }
+
+    private static void LogWarn(string message)
+    {
+        Android.Util.Log.Warn(LogTag, message);
+        DeliveryLog.Write(message);
+    }
+
+    /// <summary>True when the system will actually show our notifications.</summary>
+    public static bool AreNotificationsEnabled()
+    {
+        try
+        {
+            return NotificationManagerCompat.From(Platform.AppContext)!.AreNotificationsEnabled();
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// True when Android 12+ has not granted the exact-alarm permission yet
@@ -200,35 +222,42 @@ internal static class AndroidNotificationImpl
         var vibrate = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraVibrate, true);
         var adhan = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraAdhan, false);
 
-        Android.Util.Log.Info(LogTag,
+        LogInfo(
             $"fired id={id} adhan={adhan} via={via} at={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
-        // Rings only inside its own window. A clock that jumps makes every
-        // pending alarm fire in one burst, so the id alone cannot say whether
-        // this prayer is now, already past, or still two days away — the fire
-        // time in the payload can, and one rejected delivery is always better
-        // than an adhan for a prayer that has not been called yet.
+        // Rings only inside its own window (DeliveryGuard in Core: shared
+        // with the unit tests). A clock that jumps makes every pending alarm
+        // fire in one burst, so the id alone cannot say whether this prayer
+        // is now, already past, or still two days away — the fire time in the
+        // payload can, and one rejected delivery is always better than an
+        // adhan for a prayer that has not been called yet.
         var fireAtMs = intent.GetLongExtra(PrayerAlarmReceiver.ExtraFireAt, 0);
         if (fireAtMs == 0)
         {
             // Alarms armed before 1.0.0.21 carry no fire time: posted, but the
             // gap is visible in the log until the next schedule rewrites them.
-            Android.Util.Log.Warn(LogTag, $"no fire time id={id} via={via}, posting unguarded");
+            LogWarn($"no fire time id={id} via={via}, posting unguarded");
         }
-        else
+        else if (!DeliveryGuard.IsTimely(Java.Lang.JavaSystem.CurrentTimeMillis(), fireAtMs))
         {
             var skew = Java.Lang.JavaSystem.CurrentTimeMillis() - fireAtMs;
-            if (skew < -EarlyToleranceMs || skew > LateToleranceMs)
-            {
-                Android.Util.Log.Warn(LogTag,
-                    $"skipped untimely id={id} via={via} skewMs={skew} fireAt={fireAtMs}");
-                return;
-            }
+            LogWarn($"skipped untimely id={id} via={via} skewMs={skew} fireAt={fireAtMs}");
+            return;
         }
 
-        if (!TryClaim(id))
+        if (IsClaimed(id))
         {
-            Android.Util.Log.Info(LogTag, $"skipped duplicate id={id} via={via}");
+            LogInfo($"skipped duplicate id={id} via={via}");
+            return;
+        }
+
+        // Without the permission the system drops Notify() silently. Checking
+        // before the claim keeps an undelivered alert claimable: the other
+        // path — or the catch-up of the next app open — can still deliver it
+        // once the permission is granted.
+        if (!NotificationManagerCompat.From(context)!.AreNotificationsEnabled())
+        {
+            LogWarn($"notifications disabled id={id} via={via}");
             return;
         }
 
@@ -261,29 +290,66 @@ internal static class AndroidNotificationImpl
         try
         {
             NotificationManagerCompat.From(context)!.Notify(id, builder.Build());
+            // Claimed only after the post succeeded: a claim written first
+            // would burn the alert when Notify throws, and the other path
+            // would then skip it as a duplicate — a silently lost adhan (the
+            // ordering fixed in 1.0.0.22 after the 2026-11-25 investigation).
+            Claim(id);
+            LogInfo($"posted id={id} via={via}");
         }
         catch (Java.Lang.SecurityException)
         {
-            // POST_NOTIFICATIONS not granted — nothing we can do from here.
+            // POST_NOTIFICATIONS not granted — nothing we can do from here,
+            // and no claim: delivery stays possible for the next attempt.
+            LogWarn($"notify denied id={id} via={via}");
+        }
+        catch (Exception ex)
+        {
+            LogWarn($"notify failed id={id} via={via}: {ex.Message}");
         }
     }
 
     /// <summary>
-    /// True only the first time an alert id is posted (a claim lasts 12 hours —
+    /// True once an alert id has been posted (a claim lasts 12 hours —
     /// longer than any plausible delay of the fallback path). Every id keeps
     /// its own claim: the single-slot form it replaced was defeated as soon as
     /// other ids interleaved, and the fallback batch of 2026-11-21 delivered
     /// ten different ids in a row — so each one looked "first" and the same
-    /// prayer rang twice.
+    /// prayer rang twice. Read-only twin of <see cref="Claim"/>: the catch-up
+    /// path uses it to stay quiet when the adhan already went out.
     /// </summary>
-    private static bool TryClaim(int id)
+    private static bool IsClaimed(int id)
+    {
+        var now = Java.Lang.JavaSystem.CurrentTimeMillis();
+
+        foreach (var entry in PackedClaims())
+        {
+            var parts = entry.Split(':');
+            if (parts.Length != 2
+                || !int.TryParse(parts[0], out var seen)
+                || !long.TryParse(parts[1], out var at)
+                || now - at >= ClaimWindowMs)
+                continue; // foreign or expired claim: ignored
+
+            if (seen == id)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Records that an alert id has been posted — written only *after* a
+    /// successful Notify (see PostFromIntent), so a failed post leaves the
+    /// claim free for the other delivery path instead of silently burning
+    /// the adhan.
+    /// </summary>
+    private static void Claim(int id)
     {
         var now = Java.Lang.JavaSystem.CurrentTimeMillis();
         var kept = new List<string>();
-        var already = false;
 
-        var packed = Preferences.Default.Get(LastPostedKey, string.Empty);
-        foreach (var entry in packed.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var entry in PackedClaims())
         {
             var parts = entry.Split(':');
             if (parts.Length != 2
@@ -292,19 +358,18 @@ internal static class AndroidNotificationImpl
                 || now - at >= ClaimWindowMs)
                 continue; // foreign or expired claim: read once, then dropped
 
-            if (seen == id)
-                already = true;
-            else
+            if (seen != id)
                 kept.Add($"{seen}:{at}");
         }
 
-        if (already)
-            return false;
-
         kept.Add($"{id}:{now}");
         Preferences.Default.Set(LastPostedKey, string.Join(";", kept));
-        return true;
     }
+
+    /// <summary>The raw "{id}:{unix ms}" claim entries, ';' separated.</summary>
+    private static string[] PackedClaims() =>
+        Preferences.Default.Get(LastPostedKey, string.Empty)
+            .Split(';', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>Copies a prayer's payload into an alarm intent.</summary>
     private static void FillPayload(Intent intent, ScheduledNotification n, long fireAtMs)
@@ -321,11 +386,28 @@ internal static class AndroidNotificationImpl
     public static void Schedule(IReadOnlyList<ScheduledNotification> notifications)
     {
         var context = Platform.AppContext;
-        EnsureAdhanSound(); // a dead published adhan must be replaced before the channels are built
-        EnsureCurrentChannels(context);
+
+        // A broken preflight step (sound publish, channel housekeeping) must
+        // never abort the arming: PostFromIntent re-creates its own channel
+        // and re-publishes the sound before every post, so the alarms stay
+        // safe without this. Before 1.0.0.22 an exception here was swallowed
+        // by the caller *after* CancelAll had already run — every alarm gone,
+        // no replacement (the lost Dhuhr of 2026-11-25).
+        try
+        {
+            EnsureAdhanSound(); // a dead published adhan must be replaced before the channels are built
+            EnsureCurrentChannels(context);
+        }
+        catch (Exception ex)
+        {
+            LogWarn($"schedule preflight failed: {ex.Message}");
+        }
 
         if (context.GetSystemService(Context.AlarmService) is not AlarmManager alarmManager)
+        {
+            LogWarn("schedule failed: alarm service unavailable");
             return;
+        }
 
         var ids = new List<int>(notifications.Count);
         var flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
@@ -334,7 +416,12 @@ internal static class AndroidNotificationImpl
         {
             var triggerAt = new DateTimeOffset(n.FireAt).ToUnixTimeMilliseconds();
             if (triggerAt <= Java.Lang.JavaSystem.CurrentTimeMillis())
-                continue;
+                continue; // already past: PostCatchUp posts these, alarms are never armed in the past
+
+            // Wanted from now on — recorded whether or not arming succeeds, so
+            // a later reschedule does not treat a still-valid old alarm of
+            // this id as stale.
+            ids.Add(n.Id);
 
             // Primary — a started service at the prayer moment. A service
             // start is dispatched by ActiveServices: it never waits in the
@@ -362,32 +449,127 @@ internal static class AndroidNotificationImpl
                 // alarm, so it survives Doze, app standby and OEM battery
                 // killers (Realme/Xiaomi...) that delay plain alarms by minutes.
                 var via = SetAlarm(context, alarmManager, triggerAt, servicePending, n.Id);
-                Android.Util.Log.Info(LogTag,
+                LogInfo(
                     $"scheduled id={n.Id} at={n.FireAt:yyyy-MM-dd HH:mm:ss} via={via} path=service");
             }
-            catch (Java.Lang.SecurityException ex)
+            catch (Exception ex)
             {
-                // Should not happen (we declare USE_EXACT_ALARM); logged so a
-                // missed adhan is never silent about its cause.
-                Android.Util.Log.Warn(LogTag, $"schedule failed id={n.Id}: {ex.Message}");
-                continue;
+                // Logged so a missed adhan is never silent about its cause;
+                // one broken id must not stop the remaining alarms from
+                // being armed (the fallback below is still tried too).
+                LogWarn($"schedule failed id={n.Id}: {ex.Message}");
             }
 
             try
             {
                 var via = SetExactFallback(alarmManager, triggerAt + FallbackDelayMs, broadcastPending);
-                Android.Util.Log.Info(LogTag,
+                LogInfo(
                     $"scheduled id={n.Id} at={n.FireAt:yyyy-MM-dd HH:mm:ss} via={via} path=broadcastFallback");
             }
-            catch (Java.Lang.SecurityException ex)
+            catch (Exception ex)
             {
-                Android.Util.Log.Warn(LogTag, $"fallback schedule failed id={n.Id}: {ex.Message}");
+                LogWarn($"fallback schedule failed id={n.Id}: {ex.Message}");
             }
-
-            ids.Add(n.Id);
         }
 
         Preferences.Default.Set(ScheduledIdsKey, string.Join(",", ids));
+        DeliveryLog.Write($"scheduled {ids.Count} prayer alert(s)");
+    }
+
+    /// <summary>
+    /// The reschedule used everywhere the app (or a receiver) re-arms:
+    /// 1. catch up on a prayer moment of the last two hours that was never
+    ///    posted (alarm cancelled by an app open, service refused, queue jam)
+    ///    — posted immediately, in-process;
+    /// 2. arm the new set;
+    /// 3. only then prune the ids the new set no longer wants.
+    /// Pruning last is the atomicity fix: before 1.0.0.22 the old alarms were
+    /// cancelled first, so an exception mid-schedule — or an app opened right
+    /// after a prayer, whose passed time dropped it from the new set — left
+    /// the alert with no alarm at all (the lost Dhuhr of 2026-11-25).
+    /// </summary>
+    public static void RescheduleAll(IReadOnlyList<ScheduledNotification> notifications)
+    {
+        var oldPacked = Preferences.Default.Get(ScheduledIdsKey, string.Empty);
+
+        PostCatchUp(notifications);
+        Schedule(notifications);
+
+        var newPacked = Preferences.Default.Get(ScheduledIdsKey, string.Empty);
+        CancelStale(oldPacked, newPacked);
+    }
+
+    /// <summary>
+    /// Posts prayer moments of the last two hours that were never claimed:
+    /// the user opening the app right after a missed alert is exactly when a
+    /// late adhan is still wanted. The guard inside PostFromIntent re-checks
+    /// the window (nothing older than DeliveryGuard.LateToleranceMs can slip
+    /// through) and the claim keeps a catch-up from doubling an adhan that
+    /// did go out.
+    /// </summary>
+    private static void PostCatchUp(IReadOnlyList<ScheduledNotification> notifications)
+    {
+        var nowMs = Java.Lang.JavaSystem.CurrentTimeMillis();
+
+        foreach (var n in notifications)
+        {
+            if (!n.IsPrayerMoment)
+                continue; // a late lead-time reminder is noise; a late adhan is not
+
+            var fireAtMs = new DateTimeOffset(n.FireAt).ToUnixTimeMilliseconds();
+            var pastMs = nowMs - fireAtMs;
+            if (pastMs <= 0 || pastMs > DeliveryGuard.LateToleranceMs)
+                continue;
+            if (IsClaimed(n.Id))
+                continue; // the adhan already went out — stay quiet
+
+            var intent = new Intent();
+            FillPayload(intent, n, fireAtMs);
+            PostFromIntent(Platform.AppContext, intent, "catchup");
+        }
+    }
+
+    /// <summary>Cancels both alarm paths of the ids the new set does not want.</summary>
+    private static void CancelStale(string oldPacked, string newPacked)
+    {
+        if (oldPacked.Length == 0)
+            return;
+
+        var wanted = new HashSet<int>();
+        foreach (var part in newPacked.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (int.TryParse(part, out var id))
+                wanted.Add(id);
+        }
+
+        foreach (var part in oldPacked.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (int.TryParse(part, out var id) && !wanted.Contains(id))
+                CancelId(id, null);
+        }
+    }
+
+    /// <summary>Cancels the service + fallback alarm pair of one alert id.</summary>
+    private static void CancelId(int id, AlarmManager? alarmManager)
+    {
+        var context = Platform.AppContext;
+        alarmManager ??= context.GetSystemService(Context.AlarmService) as AlarmManager;
+        if (alarmManager is null)
+            return;
+
+        var flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
+
+        var broadcastIntent = new Intent(context, typeof(PrayerAlarmReceiver));
+        broadcastIntent.SetAction($"PRAYER_NOTIFICATION_{id}");
+        var broadcastPending = PendingIntent.GetBroadcast(context, id, broadcastIntent, flags)!;
+        alarmManager.Cancel(broadcastPending);
+        broadcastPending.Cancel();
+
+        var serviceIntent = new Intent(context, typeof(PrayerNotificationService));
+        serviceIntent.SetAction($"PRAYER_NOTIFICATION_{id}");
+        var servicePending = PendingIntent.GetService(context, id, serviceIntent, flags)!;
+        alarmManager.Cancel(servicePending);
+        servicePending.Cancel();
     }
 
     /// <summary>
@@ -474,24 +656,10 @@ internal static class AndroidNotificationImpl
         if (packed.Length == 0)
             return;
 
-        var flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
-
         foreach (var part in packed.Split(','))
         {
-            if (!int.TryParse(part, out var id))
-                continue;
-
-            var broadcastIntent = new Intent(context, typeof(PrayerAlarmReceiver));
-            broadcastIntent.SetAction($"PRAYER_NOTIFICATION_{id}");
-            var broadcastPending = PendingIntent.GetBroadcast(context, id, broadcastIntent, flags)!;
-            alarmManager.Cancel(broadcastPending);
-            broadcastPending.Cancel();
-
-            var serviceIntent = new Intent(context, typeof(PrayerNotificationService));
-            serviceIntent.SetAction($"PRAYER_NOTIFICATION_{id}");
-            var servicePending = PendingIntent.GetService(context, id, serviceIntent, flags)!;
-            alarmManager.Cancel(servicePending);
-            servicePending.Cancel();
+            if (int.TryParse(part, out var id))
+                CancelId(id, alarmManager);
         }
 
         Preferences.Default.Set(ScheduledIdsKey, string.Empty);

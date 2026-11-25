@@ -384,4 +384,70 @@
   <data name="AdhanWindowsNote" xml:space="preserve">
     <value>هذا الأذان غير مضمَّن في نسخة ويندوز — ستشغّل التنبيهات الأذان المدمَّج</value>
   </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>إعداد الأذان</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>امنح هذه الأذونات مرة واحدة ليُؤذن التطبيق حتى وهو مغلق.</value>
+  </data>
+  <data name="SetupStepNotifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="SetupGrantNotifications" xml:space="preserve">
+    <value>منح إذن الإشعارات</value>
+  </data>
+  <data name="SetupStepExactAlarm" xml:space="preserve">
+    <value>المنبّهات الدقيقة</value>
+  </data>
+  <data name="SetupGrantExactAlarm" xml:space="preserve">
+    <value>السماح بالمنبّهات الدقيقة</value>
+  </data>
+  <data name="SetupStepBattery" xml:space="preserve">
+    <value>تحسين البطارية</value>
+  </data>
+  <data name="SetupGrantBattery" xml:space="preserve">
+    <value>الاستثناء من توفير البطارية</value>
+  </data>
+  <data name="SetupStepAutostart" xml:space="preserve">
+    <value>التشغيل التلقائي (مصنع الهاتف)</value>
+  </data>
+  <data name="SetupAutostartRealme" xml:space="preserve">
+    <value>ريالمي/أوبو: الإعدادات ← البطارية ← إدارة التشغيل التلقائي للتطبيقات ← اسمح لهذا التطبيق، ثم اسمح بنشاطه في الخلفية.</value>
+  </data>
+  <data name="SetupAutostartXiaomi" xml:space="preserve">
+    <value>شاومي/POCO: الإعدادات ← التطبيقات ← إدارة التطبيقات ← هذا التطبيق ← فعّل «التشغيل التلقائي»، ثم «موفّر البطارية» ← بدون قيود.</value>
+  </data>
+  <data name="SetupAutostartSamsung" xml:space="preserve">
+    <value>سامسونج: الإعدادات ← البطارية ← حدود استخدام الخلفية ← لا تدع هذا التطبيق يدخل السكون.</value>
+  </data>
+  <data name="SetupAutostartHuawei" xml:space="preserve">
+    <value>هواوي/هونر: الإعدادات ← البطارية ← تشغيل التطبيقات ← يدوي وفعّل الخيارات الثلاثة.</value>
+  </data>
+  <data name="SetupAutostartGeneric" xml:space="preserve">
+    <value>افتح إعدادات التطبيق في النظام واسمح بكل ما يحمل اسم «التشغيل التلقائي» أو «نشاط الخلفية» أو «موفّر البطارية».</value>
+  </data>
+  <data name="SetupOpenAppSettings" xml:space="preserve">
+    <value>فتح إعدادات التطبيق</value>
+  </data>
+  <data name="SetupTestAdhan" xml:space="preserve">
+    <value>اختبار الأذان الآن</value>
+  </data>
+  <data name="SetupReopenHint" xml:space="preserve">
+    <value>يمكنك فتح هذه الشاشة مجددًا من الإعدادات.</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="SetupSkip" xml:space="preserve">
+    <value>تخطي الآن</value>
+  </data>
+  <data name="SetupStatusOk" xml:space="preserve">
+    <value>ممنوح</value>
+  </data>
+  <data name="SetupStatusNeeded" xml:space="preserve">
+    <value>غير ممنوح بعد</value>
+  </data>
+  <data name="SetupScreenButton" xml:space="preserve">
+    <value>شاشة إعداد الأذان</value>
+  </data>
 </root>

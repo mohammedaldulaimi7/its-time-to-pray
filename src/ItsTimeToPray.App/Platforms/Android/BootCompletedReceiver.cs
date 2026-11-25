@@ -28,9 +28,10 @@ public class BootCompletedReceiver : BroadcastReceiver
             var snapshot = schedule.Snapshot();
             new NotificationService().RescheduleAll(schedule.BuildNotifications(snapshot));
         }
-        catch
+        catch (Exception ex)
         {
             // Rescheduling is best-effort; opening the app retries it anyway.
+            DeliveryLog.Write($"boot reschedule failed: {ex.Message}");
         }
     }
 }

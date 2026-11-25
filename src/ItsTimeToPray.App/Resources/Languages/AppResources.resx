@@ -378,4 +378,70 @@
   <data name="AdhanWindowsNote" xml:space="preserve">
     <value>This adhan is not bundled in the Windows build — notifications play the bundled adhan instead</value>
   </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Adhan setup</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Grant these once so the adhan rings even when the app is closed.</value>
+  </data>
+  <data name="SetupStepNotifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="SetupGrantNotifications" xml:space="preserve">
+    <value>Grant notification permission</value>
+  </data>
+  <data name="SetupStepExactAlarm" xml:space="preserve">
+    <value>Exact alarms</value>
+  </data>
+  <data name="SetupGrantExactAlarm" xml:space="preserve">
+    <value>Allow exact alarms</value>
+  </data>
+  <data name="SetupStepBattery" xml:space="preserve">
+    <value>Battery optimization</value>
+  </data>
+  <data name="SetupGrantBattery" xml:space="preserve">
+    <value>Exclude from battery saving</value>
+  </data>
+  <data name="SetupStepAutostart" xml:space="preserve">
+    <value>Auto-start (phone maker)</value>
+  </data>
+  <data name="SetupAutostartRealme" xml:space="preserve">
+    <value>Realme / OPPO: Settings → Battery → App auto-start management → allow this app, then allow background activity in Battery.</value>
+  </data>
+  <data name="SetupAutostartXiaomi" xml:space="preserve">
+    <value>Xiaomi / POCO: Settings → Apps → Manage apps → this app → Autostart on, and Battery saver → No restrictions.</value>
+  </data>
+  <data name="SetupAutostartSamsung" xml:space="preserve">
+    <value>Samsung: Settings → Battery → Background usage limits → do not put this app to sleep.</value>
+  </data>
+  <data name="SetupAutostartHuawei" xml:space="preserve">
+    <value>Huawei / HONOR: Settings → Battery → App launch → manage manually and enable all three.</value>
+  </data>
+  <data name="SetupAutostartGeneric" xml:space="preserve">
+    <value>Open this app's system settings and allow everything named Auto-start, Background activity or Battery saver.</value>
+  </data>
+  <data name="SetupOpenAppSettings" xml:space="preserve">
+    <value>Open app settings</value>
+  </data>
+  <data name="SetupTestAdhan" xml:space="preserve">
+    <value>Test the adhan now</value>
+  </data>
+  <data name="SetupReopenHint" xml:space="preserve">
+    <value>You can open this screen again from Settings.</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="SetupSkip" xml:space="preserve">
+    <value>Skip for now</value>
+  </data>
+  <data name="SetupStatusOk" xml:space="preserve">
+    <value>Granted</value>
+  </data>
+  <data name="SetupStatusNeeded" xml:space="preserve">
+    <value>Not granted yet</value>
+  </data>
+  <data name="SetupScreenButton" xml:space="preserve">
+    <value>Adhan setup screen</value>
+  </data>
 </root>

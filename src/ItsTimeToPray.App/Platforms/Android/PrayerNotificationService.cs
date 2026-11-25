@@ -27,6 +27,14 @@ public class PrayerNotificationService : Service
             if (intent is not null)
                 AndroidNotificationImpl.PostFromIntent(this, intent, "service");
         }
+        catch (Exception ex)
+        {
+            // An exception escaping OnStartCommand would crash the app at the
+            // prayer moment — logged instead; the broadcast fallback 10 s
+            // later (or the next catch-up) still gets its chance.
+            Android.Util.Log.Warn("ItspPrayer", $"service post failed: {ex.Message}");
+            DeliveryLog.Write($"service post failed: {ex.Message}");
+        }
         finally
         {
             StopSelf(startId);

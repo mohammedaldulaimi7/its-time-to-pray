@@ -338,6 +338,18 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         }
     }
 
+    private async void OnSetupScreenClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            await Shell.Current.GoToAsync("setup");
+        }
+        catch
+        {
+            // Route problems must never crash settings.
+        }
+    }
+
     // --- Alert reliability (Android) ----------------------------------------
 
     protected override void OnAppearing()
@@ -352,6 +364,7 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         {
             ExactAlarmButton.IsVisible = AndroidNotificationImpl.NeedsExactAlarmPermission();
             BatteryButton.IsVisible = AndroidNotificationImpl.NeedsBatteryExemption();
+            SetupScreenButton.IsVisible = true; // Android-only concept; hidden on Windows
         }
         catch
         {

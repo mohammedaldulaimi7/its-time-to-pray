@@ -2,6 +2,7 @@ using System.Globalization;
 using ItsTimeToPray.Core.Cities;
 using ItsTimeToPray.Core.Calculations;
 using ItsTimeToPray.Core.Models;
+using ItsTimeToPray.Core.Notifications;
 using ItsTimeToPray.App.Resources.Languages;
 
 namespace ItsTimeToPray.App.Services;
@@ -115,7 +116,10 @@ public sealed class PrayerScheduleService
     /// All notifications that should fire in the next three days (today's
     /// remaining ones + the two following days, so one day without opening
     /// the app loses nothing), already localized and converted to the device
-    /// clock. Notifications whose time has passed are left out.
+    /// clock. Prayer moments whose time has passed are kept for up to two
+    /// hours (DeliveryGuard.LateToleranceMs) so an app open right after a
+    /// missed alert can still catch up — older ones, and passed reminders,
+    /// are left out.
     /// </summary>
     public IReadOnlyList<ScheduledNotification> BuildNotifications(DaySnapshot snapshot)
     {
@@ -141,7 +145,12 @@ public sealed class PrayerScheduleService
 
                 var atLocation = day.Date.ToDateTime(TimeOnly.FromTimeSpan(time.Value));
                 var atDevice = TimeZoneInfo.ConvertTime(atLocation, snapshot.TimeZone, TimeZoneInfo.Local);
-                if (atDevice <= now)
+
+                // Keep prayer moments of the last two hours for the catch-up
+                // path (Android posts them on the next app open when they were
+                // never claimed); everything older is gone for good.
+                if (atDevice <= now
+                    && (now - atDevice).TotalMilliseconds > DeliveryGuard.LateToleranceMs)
                     continue;
 
                 // The exact time (to the second) travels with the alert: the

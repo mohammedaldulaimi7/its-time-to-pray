@@ -36,8 +36,18 @@ public class PrayerAlarmReceiver : BroadcastReceiver
 
         // Posting lives in AndroidNotificationImpl so both delivery paths
         // notify through exactly the same code (channels, sound healing,
-        // and the claim that prevents a duplicate).
-        AndroidNotificationImpl.PostFromIntent(context, intent, "receiver");
+        // and the claim that prevents a duplicate). An exception escaping
+        // here would crash the app *at the prayer moment* — logged instead:
+        // the primary path or the next catch-up still gets its chance.
+        try
+        {
+            AndroidNotificationImpl.PostFromIntent(context, intent, "receiver");
+        }
+        catch (Exception ex)
+        {
+            Android.Util.Log.Warn("ItspPrayer", $"receiver post failed: {ex.Message}");
+            DeliveryLog.Write($"receiver post failed: {ex.Message}");
+        }
     }
 }
 #endif

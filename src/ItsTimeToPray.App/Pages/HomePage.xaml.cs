@@ -69,6 +69,8 @@ public partial class HomePage : ContentPage
             PermissionHint.IsVisible = false;
         }
 
+        ShowSetupOnceIfAndroid();
+
         Refresh();
         StartTimer();
     }
@@ -193,12 +195,49 @@ public partial class HomePage : ContentPage
         {
             _notifications.RescheduleAll(_schedule.BuildNotifications(_snapshot));
         }
-        catch
+        catch (Exception ex)
         {
             // Notification scheduling must never crash the UI; it is retried
-            // on every appearing / tick boundary anyway.
+            // on every appearing / tick boundary anyway — but the failure is
+            // kept in the delivery log so it can never be silent.
+            DeliveryLog.Write($"home reschedule failed: {ex.Message}");
         }
     }
+
+#if ANDROID
+    private bool _setupShown;
+
+    /// <summary>
+    /// First launch: show the setup screen (the permissions an adhan needs to
+    /// ring while the app is closed) until the user finishes or skips it —
+    /// finishing/skipping writes Settings.SetupDone, a system-back leaves it
+    /// unset so the next launch asks again. Once per process is enough.
+    /// </summary>
+    private void ShowSetupOnceIfAndroid()
+    {
+        if (Settings.SetupDone || _setupShown)
+            return;
+
+        _setupShown = true;
+        Dispatcher.Dispatch(async () =>
+        {
+            try
+            {
+                await Shell.Current.GoToAsync("setup");
+            }
+            catch
+            {
+                // Never let the setup navigation break the home page.
+            }
+        });
+    }
+#else
+    private void ShowSetupOnceIfAndroid()
+    {
+        // The setup screen is an Android concept (its permissions are
+        // Android's); Windows has nothing to ask for.
+    }
+#endif
 
     // --- Timer --------------------------------------------------------------
 
