@@ -231,7 +231,7 @@ public partial class AdhanCatalogPage : ContentPage
         }
         catch
         {
-            ShowStatus(Localizer.Get("AdhanDownloadError"));
+            ShowStatus(Localizer.GetGendered("AdhanDownloadError", Settings.Gender));
             SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceFailed", row.Title));
         }
         finally

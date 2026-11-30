@@ -37,7 +37,8 @@ public partial class SetupPage : ContentPage
     /// Fills the name and gender controls from the saved profile. The name
     /// entry shows the stored value — on Windows the PC user name until the
     /// user stores their own — and every change is saved immediately, so
-    /// returning from a system screen never loses what was typed.
+    /// returning from a system screen never loses what was typed. The
+    /// gender controls hide in the English UI (they shape Arabic only).
     /// </summary>
     private void LoadProfileFields()
     {
@@ -53,6 +54,23 @@ public partial class SetupPage : ContentPage
             "female" => 2,
             _ => 0
         };
+
+        var arabic = Localizer.IsArabic;
+        GenderQuestionLabel.IsVisible = arabic;
+        GenderHintLabel.IsVisible = arabic;
+        GenderPicker.IsVisible = arabic;
+
+        RefreshGenderedTexts();
+    }
+
+    /// <summary>Re-resolves the setup texts that have a feminine variant.</summary>
+    private void RefreshGenderedTexts()
+    {
+        var gender = Settings.Gender;
+        IntroLabel.Text = Localizer.GetGendered("SetupIntro", gender);
+        ReopenHintLabel.Text = Localizer.GetGendered("SetupReopenHint", gender);
+        NameHintLabel.Text = Localizer.GetGendered("SetupNameHint", gender);
+        GenderHintLabel.Text = Localizer.GetGendered("SetupGenderHint", gender);
     }
 
     private void OnNameChanged(object? sender, TextChangedEventArgs e) =>
@@ -69,6 +87,8 @@ public partial class SetupPage : ContentPage
             2 => "female",
             _ => string.Empty
         };
+
+        RefreshGenderedTexts(); // hints flip to the chosen form at once
     }
 
     protected override void OnDisappearing()
@@ -121,16 +141,17 @@ public partial class SetupPage : ContentPage
     /// </summary>
     private static string AutostartGuide()
     {
+        var gender = Settings.Gender;
         var maker = Android.OS.Build.Manufacturer?.ToLowerInvariant() ?? string.Empty;
         if (maker.Contains("realme") || maker.Contains("oppo"))
-            return Localizer.Get("SetupAutostartRealme");
+            return Localizer.GetGendered("SetupAutostartRealme", gender);
         if (maker.Contains("xiaomi") || maker.Contains("redmi") || maker.Contains("poco"))
-            return Localizer.Get("SetupAutostartXiaomi");
+            return Localizer.GetGendered("SetupAutostartXiaomi", gender);
         if (maker.Contains("samsung"))
-            return Localizer.Get("SetupAutostartSamsung");
+            return Localizer.GetGendered("SetupAutostartSamsung", gender);
         if (maker.Contains("huawei") || maker.Contains("honor"))
-            return Localizer.Get("SetupAutostartHuawei");
-        return Localizer.Get("SetupAutostartGeneric");
+            return Localizer.GetGendered("SetupAutostartHuawei", gender);
+        return Localizer.GetGendered("SetupAutostartGeneric", gender);
     }
 #endif
 

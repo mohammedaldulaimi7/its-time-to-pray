@@ -60,7 +60,8 @@ public partial class CityPickerPage : ContentPage
     {
         if (total > MaxRows)
         {
-            StatusLabel.Text = Localizer.Format("ListLimited", MaxRows, total);
+            StatusLabel.Text = Localizer.FormatGendered(
+                "ListLimited", Settings.Gender, MaxRows, total);
             StatusLabel.IsVisible = true;
         }
         else if (StatusLabel.IsVisible && _lastLimit)
@@ -80,7 +81,8 @@ public partial class CityPickerPage : ContentPage
         CountryHeader.Text = level2 ? $"{country!.Name} ({country.CityCount})" : string.Empty;
 
         // The search box always describes the list it filters right now.
-        var hint = Localizer.Get(level2 ? "SearchCityHint" : "SearchCountryHint");
+        var hint = Localizer.GetGendered(
+            level2 ? "SearchCityHint" : "SearchCountryHint", Settings.Gender);
         SearchBox.Placeholder = hint;
         SemanticProperties.SetDescription(SearchBox, hint);
     }

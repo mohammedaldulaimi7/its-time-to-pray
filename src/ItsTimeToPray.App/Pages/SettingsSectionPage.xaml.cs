@@ -64,6 +64,17 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         NotifCard.IsVisible = key is "" or "alerts";
         AdhanCard.IsVisible = key is "" or "adhan";
 
+        // The gender choice shapes Arabic wording only: hidden entirely in
+        // the English UI (the stored value survives a later switch back).
+        var arabic = Localizer.IsArabic;
+        ProfileGenderHintLabel.IsVisible = arabic;
+        ProfileGenderPicker.IsVisible = arabic;
+        ProfileTitleLabel.Text = Localizer.Get(arabic ? "ProfileSection" : "ProfileName");
+
+        // Every navigation re-resolves the gendered hints — they may have
+        // changed on another screen (or in setup).
+        RefreshGenderedTexts();
+
         Title = key switch
         {
             "general" => Localizer.Get("MenuGeneral"),
@@ -73,6 +84,23 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             "adhan" => Localizer.Get("AdhanSection"),
             _ => Localizer.Get("Settings")
         };
+    }
+
+    /// <summary>
+    /// Re-resolves every label on this page that has a feminine Arabic
+    /// variant, so a gender change shows immediately — the same page holds
+    /// both the picker and, for example, the Hijri-adjustment hint.
+    /// </summary>
+    private void RefreshGenderedTexts()
+    {
+        var gender = Settings.Gender;
+        ProfileNameHintLabel.Text = Localizer.GetGendered("SetupNameHint", gender);
+        ProfileGenderHintLabel.Text = Localizer.GetGendered("SetupGenderHint", gender);
+        HijriHintLabel.Text = Localizer.GetGendered("HijriAdjustmentHint", gender);
+        ManualHintLabel.Text = Localizer.GetGendered("ManualAdjustmentsHint", gender);
+        AdhanOpenButton.Text = Localizer.GetGendered("AdhanCatalogOpen", gender);
+        SemanticProperties.SetDescription(
+            AdhanOpenButton, Localizer.GetGendered("AdhanCatalogOpen", gender));
     }
     // --- Fill the controls from the saved settings --------------------------
 
@@ -217,6 +245,8 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             2 => "female",
             _ => string.Empty
         };
+
+        RefreshGenderedTexts(); // the hints flip to the chosen form at once
     }
 
     private void OnMethodChanged(object? sender, EventArgs e)

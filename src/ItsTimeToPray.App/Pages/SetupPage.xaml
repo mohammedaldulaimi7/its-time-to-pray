@@ -19,7 +19,8 @@
             <Label Text="{lang:Translate SetupTitle}"
                    Style="{StaticResource SectionTitle}"
                    SemanticProperties.HeadingLevel="Level1" />
-            <Label Text="{lang:Translate SetupIntro}"
+            <Label x:Name="IntroLabel"
+                   Text="{lang:Translate SetupIntro}"
                    FontSize="15"
                    Margin="4,0,4,4" />
 
@@ -77,7 +78,8 @@
                     Margin="0,8,0,0"
                     SemanticProperties.Description="{lang:Translate SetupTestAdhan}" />
 
-            <Label Text="{lang:Translate SetupReopenHint}"
+            <Label x:Name="ReopenHintLabel"
+                   Text="{lang:Translate SetupReopenHint}"
                    FontSize="13"
                    TextColor="{StaticResource TextSecondary}"
                    Margin="4,4,4,8" />
@@ -88,7 +90,8 @@
                    FontAttributes="Bold"
                    Margin="4,8,4,0"
                    SemanticProperties.HeadingLevel="Level2" />
-            <Label Text="{lang:Translate SetupNameHint}"
+            <Label x:Name="NameHintLabel"
+                   Text="{lang:Translate SetupNameHint}"
                    FontSize="13"
                    TextColor="{StaticResource TextSecondary}"
                    Margin="4,0,4,0" />
@@ -97,12 +100,14 @@
                    SemanticProperties.Description="{lang:Translate SetupNameLabel}" />
 
             <!-- 6. Gender: the Arabic wording addresses you masculine/feminine -->
-            <Label Text="{lang:Translate SetupGenderQuestion}"
+            <Label x:Name="GenderQuestionLabel"
+                   Text="{lang:Translate SetupGenderQuestion}"
                    FontSize="16"
                    FontAttributes="Bold"
                    Margin="4,8,4,0"
                    SemanticProperties.HeadingLevel="Level2" />
-            <Label Text="{lang:Translate SetupGenderHint}"
+            <Label x:Name="GenderHintLabel"
+                   Text="{lang:Translate SetupGenderHint}"
                    FontSize="13"
                    TextColor="{StaticResource TextSecondary}"
                    Margin="4,0,4,0" />

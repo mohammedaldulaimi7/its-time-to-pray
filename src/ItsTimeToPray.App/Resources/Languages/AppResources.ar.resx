@@ -573,4 +573,52 @@
   <data name="Greeting_Evening_F" xml:space="preserve">
     <value>مساء الخير يا {0}، أهلاً بكِ</value>
   </data>
+  <data name="HijriAdjustmentHint_F" xml:space="preserve">
+    <value>عدّلي من −2 إلى +2 يوماً ليطابق رؤية الهلال محلياً</value>
+  </data>
+  <data name="ManualAdjustmentsHint_F" xml:space="preserve">
+    <value>أضفي أو اطرحي الدقائق من كل وقت صلاة</value>
+  </data>
+  <data name="SearchCountryHint_F" xml:space="preserve">
+    <value>ابحثي عن دولة</value>
+  </data>
+  <data name="SearchCityHint_F" xml:space="preserve">
+    <value>ابحثي عن اسم المدينة</value>
+  </data>
+  <data name="ListLimited_F" xml:space="preserve">
+    <value>عرض أول {0} من {1} نتيجة. اكتبي المزيد لتضييق البحث.</value>
+  </data>
+  <data name="AdhanCatalogOpen_F" xml:space="preserve">
+    <value>تصفّحي ونزّلي الأذانات</value>
+  </data>
+  <data name="AdhanDownloadError_F" xml:space="preserve">
+    <value>فشل التنزيل — حاولي مجددًا</value>
+  </data>
+  <data name="SetupIntro_F" xml:space="preserve">
+    <value>امنحي هذه الأذونات مرة واحدة ليُؤذن التطبيق حتى وهو مغلق.</value>
+  </data>
+  <data name="SetupNameHint_F" xml:space="preserve">
+    <value>أدخلي اسمك ليذكرك به التطبيق — أو اتركي الحقل فارغًا لعدم ذكر اسمك.</value>
+  </data>
+  <data name="SetupGenderHint_F" xml:space="preserve">
+    <value>ليخاطبكِ التطبيق بالصيغة المناسبة — ويمكنكِ تغيير ذلك لاحقًا من الإعدادات.</value>
+  </data>
+  <data name="SetupReopenHint_F" xml:space="preserve">
+    <value>يمكنكِ فتح هذه الشاشة مجددًا من الإعدادات.</value>
+  </data>
+  <data name="SetupAutostartRealme_F" xml:space="preserve">
+    <value>ريالمي/أوبو: الإعدادات ← البطارية ← إدارة التشغيل التلقائي للتطبيقات ← اسمحي لهذا التطبيق، ثم اسمحي بنشاطه في الخلفية.</value>
+  </data>
+  <data name="SetupAutostartXiaomi_F" xml:space="preserve">
+    <value>شاومي/POCO: الإعدادات ← التطبيقات ← إدارة التطبيقات ← هذا التطبيق ← فعّلي «التشغيل التلقائي»، ثم «موفّر البطارية» ← بدون قيود.</value>
+  </data>
+  <data name="SetupAutostartSamsung_F" xml:space="preserve">
+    <value>سامسونج: الإعدادات ← البطارية ← حدود استخدام الخلفية ← لا تدعِ هذا التطبيق يدخل السكون.</value>
+  </data>
+  <data name="SetupAutostartHuawei_F" xml:space="preserve">
+    <value>هواوي/هونر: الإعدادات ← البطارية ← تشغيل التطبيقات ← يدوي وفعّلي الخيارات الثلاثة.</value>
+  </data>
+  <data name="SetupAutostartGeneric_F" xml:space="preserve">
+    <value>افتحي إعدادات التطبيق في النظام واسمحي بكل ما يحمل اسم «التشغيل التلقائي» أو «نشاط الخلفية» أو «موفّر البطارية».</value>
+  </data>
 </root>

@@ -31,6 +31,29 @@ public static class Localizer
         string.Format(CurrentCulture, Get(key), args);
 
     /// <summary>
+    /// Localized string in the profile's gender form. Arabic only: when
+    /// the saved gender is female and the key has a "&lt;key&gt;_F" variant
+    /// in the Arabic resources, that variant wins — otherwise (English,
+    /// male, unset, or no variant) the base key is used. The English
+    /// resources never carry "_F" keys, so a missing variant can never
+    /// fall back to English text.
+    /// </summary>
+    public static string GetGendered(string key, string gender)
+    {
+        if (gender == "female" && IsArabic)
+        {
+            var variant = Manager.GetString($"{key}_F", CurrentCulture);
+            if (variant is not null)
+                return variant;
+        }
+
+        return Get(key);
+    }
+
+    public static string FormatGendered(string key, string gender, params object?[] args) =>
+        string.Format(CurrentCulture, GetGendered(key, gender), args);
+
+    /// <summary>
     /// Localized phrase for a number of minutes ("5 minutes" / "5 دقائق",
     /// "دقيقتين" …) using the correct plural rules of the active language.
     /// </summary>

@@ -33,17 +33,20 @@
             <!-- Name + gender: how the app addresses you -->
             <Border x:Name="ProfileCard" Style="{StaticResource SectionCard}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="{lang:Translate ProfileSection}"
+                    <Label x:Name="ProfileTitleLabel"
+                           Text="{lang:Translate ProfileSection}"
                            Style="{StaticResource SectionTitle}"
                            Margin="4,2,4,4"
                            SemanticProperties.HeadingLevel="Level1" />
-                    <Label Text="{lang:Translate SetupNameHint}"
+                    <Label x:Name="ProfileNameHintLabel"
+                           Text="{lang:Translate SetupNameHint}"
                            FontSize="13"
                            TextColor="{StaticResource TextSecondary}" />
                     <Entry x:Name="ProfileNameEntry"
                            TextChanged="OnProfileNameChanged"
                            SemanticProperties.Description="{lang:Translate ProfileName}" />
-                    <Label Text="{lang:Translate SetupGenderHint}"
+                    <Label x:Name="ProfileGenderHintLabel"
+                           Text="{lang:Translate SetupGenderHint}"
                            FontSize="13"
                            TextColor="{StaticResource TextSecondary}" />
                     <Picker x:Name="ProfileGenderPicker"
@@ -82,7 +85,8 @@
                            Style="{StaticResource SectionTitle}"
                            Margin="4,2,4,4"
                            SemanticProperties.HeadingLevel="Level1" />
-                    <Label Text="{lang:Translate HijriAdjustmentHint}"
+                    <Label x:Name="HijriHintLabel"
+                           Text="{lang:Translate HijriAdjustmentHint}"
                            FontSize="13"
                            TextColor="{StaticResource TextSecondary}" />
                     <Grid ColumnDefinitions="60,*" ColumnSpacing="12">
@@ -122,7 +126,8 @@
                            Style="{StaticResource SectionTitle}"
                            Margin="4,2,4,4"
                            SemanticProperties.HeadingLevel="Level1" />
-                    <Label Text="{lang:Translate ManualAdjustmentsHint}"
+                    <Label x:Name="ManualHintLabel"
+                           Text="{lang:Translate ManualAdjustmentsHint}"
                            FontSize="13"
                            TextColor="{StaticResource TextSecondary}" />
 
@@ -323,7 +328,8 @@
                            FontSize="13"
                            TextColor="{StaticResource TextSecondary}"
                            Text="{lang:Translate AdhanWindowsNote}" />
-                    <Button Text="{lang:Translate AdhanCatalogOpen}"
+                    <Button x:Name="AdhanOpenButton"
+                            Text="{lang:Translate AdhanCatalogOpen}"
                             Clicked="OnAdhanCatalogClicked"
                             SemanticProperties.Description="{lang:Translate AdhanCatalogOpen}" />
                 </VerticalStackLayout>
