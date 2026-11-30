@@ -25,6 +25,15 @@ public static class Addressing
     }
 
     /// <summary>
+    /// The greeting's own part of day — deliberately independent of the
+    /// athkar window: "صباح الخير" runs from midnight (00:00) to noon
+    /// (12:00), "مساء الخير" from noon to midnight (the clock rule the
+    /// user chose: it must read "morning" at 00:00–02:00, and "evening"
+    /// from the afternoon onwards). Morning athkar stay Fajr → Dhuhr.
+    /// </summary>
+    public static bool IsGreetingMorning(DateTime localNow) => localNow.Hour < 12;
+
+    /// <summary>
     /// Puts the user's name in front of <paramref name="body"/> ("يا محمد، "
     /// in Arabic, "Mohamed, " in English) and — when
     /// <paramref name="remindToday"/> and a gender is known — appends the

@@ -41,6 +41,22 @@ public class AddressingTests
         Assert.Equal("Greeting_Evening", Addressing.GreetingKey(false, Addressing.Male, "en"));
     }
 
+    // --- IsGreetingMorning -------------------------------------------------
+
+    [Theory]
+    [InlineData(0, 0, true)]   // 00:00 — the greeting switches to morning here
+    [InlineData(2, 30, true)]  // the small hours are still "good morning"
+    [InlineData(11, 59, true)]  // the last minute before noon
+    [InlineData(12, 0, false)]  // noon flips to "good evening"
+    [InlineData(14, 0, false)]  // the afternoon example the user gave
+    [InlineData(23, 59, false)] // the last minute of the day
+    public void IsGreetingMorning_UsesTheNoonClock(int hour, int minute, bool expected)
+    {
+        var localNow = new DateTime(2026, 12, 1, hour, minute, 0);
+
+        Assert.Equal(expected, Addressing.IsGreetingMorning(localNow));
+    }
+
     // --- Personalize -------------------------------------------------------
 
     [Fact]

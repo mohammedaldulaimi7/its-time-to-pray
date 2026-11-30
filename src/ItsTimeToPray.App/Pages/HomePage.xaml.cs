@@ -31,6 +31,8 @@ public partial class HomePage : ContentPage
     private Dhikr? _dhikr;
     private DateOnly _dhikrDay;
     private bool _dhikrIsMorning;
+    private bool _athkarIsMorning;
+    private bool _greetingMorning;
 
     public HomePage(INotificationService notifications)
     {
@@ -228,16 +230,31 @@ public partial class HomePage : ContentPage
             _dhikrIsMorning = morning;
         }
 
-        // With a stored name the caption becomes a greeting ("صباح الخير
-        // يا محمد" — gendered in Arabic); without one it stays the plain
-        // period caption.
-        var name = Settings.UserName;
-        _dhikrRow.InfoTitle = name.Length > 0
-            ? Localizer.Format(Addressing.GreetingKey(morning, Settings.Gender, lang), name)
-            : Localizer.Get(morning ? "DhikrMorning" : "DhikrEvening");
+        _athkarIsMorning = morning;
+        UpdateGreeting(snapshot.LocalNow, lang);
+
         _dhikrRow.InfoBody = lang == "ar"
             ? _dhikr.Arabic
             : $"{_dhikr.Arabic}\n{_dhikr.English}";
+    }
+
+    /// <summary>
+    /// The greeting line. With a stored name it follows the greeting's
+    /// own clock — "صباح الخير" from midnight to noon, "مساء الخير" from
+    /// noon to midnight (the user's rule; deliberately NOT the athkar
+    /// window, which ends at Dhuhr) — without one it stays the caption of
+    /// the athkar set being shown. Called from the render and whenever
+    /// the clock crosses noon, which no prayer moment marks.
+    /// </summary>
+    private void UpdateGreeting(DateTime localNow, string lang)
+    {
+        var morning = Addressing.IsGreetingMorning(localNow);
+        _greetingMorning = morning;
+
+        var name = Settings.UserName;
+        _dhikrRow.InfoTitle = name.Length > 0
+            ? Localizer.Format(Addressing.GreetingKey(morning, Settings.Gender, lang), name)
+            : Localizer.Get(_athkarIsMorning ? "DhikrMorning" : "DhikrEvening");
     }
 
     /// <summary>
@@ -398,7 +415,14 @@ public partial class HomePage : ContentPage
         if (_snapshot.Next is { } upcoming)
             _nextRow.CountdownText = FormatCountdown(upcoming.Time - now);
 
-        RenderCounters(now, Localizer.IsArabic ? "ar" : "en");
+        var lang = Localizer.IsArabic ? "ar" : "en";
+
+        // The greeting flips on the clock at noon — no prayer moment
+        // marks that boundary, so the tick checks it itself.
+        if (Addressing.IsGreetingMorning(now) != _greetingMorning)
+            UpdateGreeting(now, lang);
+
+        RenderCounters(now, lang);
     }
 
     // --- Navigation ---------------------------------------------------------
