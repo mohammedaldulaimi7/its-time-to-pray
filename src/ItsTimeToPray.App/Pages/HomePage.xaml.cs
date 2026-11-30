@@ -153,7 +153,7 @@ public partial class HomePage : ContentPage
         var lang = Localizer.IsArabic ? "ar" : "en";
 
         var city = _schedule.GetPlaceName(snap.Location, lang);
-        CityLabel.Text = Localizer.Format("CurrentCity",
+        CityButton.Text = Localizer.Format("CurrentCity",
             string.IsNullOrEmpty(city) ? "—" : city);
 
         _datesRow.Gregorian = FormatGregorian(snap.LocalNow, lang);
@@ -405,6 +405,13 @@ public partial class HomePage : ContentPage
 
     private async void OnSettingsClicked(object? sender, EventArgs e) =>
         await Shell.Current.GoToAsync("settings");
+
+    // The city line doubles as the entry point to city selection: NVDA
+    // reaches Buttons with Tab and speaks their text, while a plain Label
+    // outside the list is silent — so pressing Enter here lands on the
+    // city card of Settings, where selection lives.
+    private async void OnCityClicked(object? sender, EventArgs e) =>
+        await Shell.Current.GoToAsync("settingssection?s=city");
 
     // --- Formatting ---------------------------------------------------------
 

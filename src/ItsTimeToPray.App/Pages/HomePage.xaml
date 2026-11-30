@@ -120,17 +120,25 @@
           RowSpacing="0">
 
         <!-- Header: current city (info only — selection lives in Settings)
-             + settings button -->
+             + settings button. The city line is a Button rather than a Label
+             on purpose: NVDA cannot reach static text outside the list by
+             Tab (labels had become silent after v18), while a Button is
+             announced with its full text and opens the city section. -->
         <Grid Grid.Row="0"
               ColumnDefinitions="*,Auto"
               ColumnSpacing="8"
               Margin="0,0,0,10">
-            <Label Grid.Column="0"
-                   x:Name="CityLabel"
-                   FontSize="15"
-                   TextColor="{StaticResource TextPrimary}"
-                   VerticalOptions="Center"
-                   LineBreakMode="TailTruncation" />
+            <Button Grid.Column="0"
+                    x:Name="CityButton"
+                    Clicked="OnCityClicked"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Center"
+                    FontSize="15"
+                    Padding="0"
+                    BackgroundColor="Transparent"
+                    BorderColor="Transparent"
+                    BorderWidth="0"
+                    TextColor="{StaticResource TextPrimary}" />
             <Button Grid.Column="1"
                     x:Name="SettingsButton"
                     Text="{lang:Translate Settings}"
