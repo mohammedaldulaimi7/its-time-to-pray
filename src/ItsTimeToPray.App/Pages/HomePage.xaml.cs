@@ -2,9 +2,11 @@ using System.Globalization;
 using Microsoft.Maui.Controls;
 using ItsTimeToPray.App.Resources.Languages;
 using ItsTimeToPray.App.Services;
+using ItsTimeToPray.Core.Athkar;
 using ItsTimeToPray.Core.Calculations;
 using ItsTimeToPray.Core.Hijri;
 using ItsTimeToPray.Core.Models;
+using ItsTimeToPray.Core.Occasions;
 
 namespace ItsTimeToPray.App.Pages;
 
@@ -14,11 +16,20 @@ public partial class HomePage : ContentPage
     private readonly INotificationService _notifications;
     private readonly HijriDateConverter _hijri = new();
     private readonly HomeRow _datesRow = new(HomeRowKind.Dates);
+    private readonly HomeRow _dhikrRow = new(HomeRowKind.Dhikr);
     private readonly HomeRow _nextRow = new(HomeRowKind.NextPrayer);
+    private readonly HomeRow _countersSectionRow = new(HomeRowKind.Section);
+    private readonly HomeRow _ramadanRow = new(HomeRowKind.Occasion);
+    private readonly HomeRow _gregYearRow = new(HomeRowKind.Occasion);
+    private readonly HomeRow _hijriYearRow = new(HomeRowKind.Occasion);
+    private readonly HomeRow _fastingRow = new(HomeRowKind.Occasion);
     private readonly HomeRow _sectionRow = new(HomeRowKind.Section);
     private readonly Dictionary<Prayer, HomeRow> _timeRows;
     private DaySnapshot? _snapshot;
     private IDispatcherTimer? _timer;
+    private Dhikr? _dhikr;
+    private DateOnly _dhikrDay;
+    private bool _dhikrIsMorning;
 
     public HomePage(INotificationService notifications)
     {
@@ -35,11 +46,19 @@ public partial class HomePage : ContentPage
             [Prayer.Isha] = new(HomeRowKind.Time, Prayer.Isha),
         };
 
-        // Row order matches the visual order of the old static layout.
+        // Row order matches the visual order of the old static layout,
+        // with the new cards folded in: date → dhikr → next prayer →
+        // counters/occasions → prayer times.
         HomeList.ItemsSource = new List<HomeRow>
         {
             _datesRow,
+            _dhikrRow,
             _nextRow,
+            _countersSectionRow,
+            _ramadanRow,
+            _gregYearRow,
+            _hijriYearRow,
+            _fastingRow,
             _sectionRow,
             _timeRows[Prayer.Fajr],
             _timeRows[Prayer.Sunrise],
@@ -101,6 +120,7 @@ public partial class HomePage : ContentPage
     private void ApplyStaticTexts()
     {
         _sectionRow.SectionText = Localizer.Get("A11y_TimesList");
+        _countersSectionRow.SectionText = Localizer.Get("CountersSection");
         foreach (var (prayer, row) in _timeRows)
             row.Title = Localizer.Get(prayer.ToString());
     }
@@ -138,6 +158,9 @@ public partial class HomePage : ContentPage
         _datesRow.Gregorian = FormatGregorian(snap.LocalNow, lang);
         _datesRow.Hijri = _hijri.Format(snap.LocalNow, lang);
         ApplyStaticTexts();
+
+        RenderDhikr(snap, lang);
+        RenderCounters(snap.LocalNow, lang);
 
         var nextPrayer = snap.Next?.Prayer;
         var nextIsToday = snap.Next is { } n && n.Time.Date == snap.LocalNow.Date;
@@ -183,6 +206,96 @@ public partial class HomePage : ContentPage
         else
         {
             _nextRow.CurrentLineVisible = false;
+        }
+    }
+
+    /// <summary>
+    /// One random dhikr for the part of the day: picked on the first
+    /// render of the session, on a new day, and whenever the period flips
+    /// (Fajr → Dhuhr), so the text never contradicts its caption.
+    /// </summary>
+    private void RenderDhikr(DaySnapshot snapshot, string lang)
+    {
+        var morning = AthkarCatalog.IsMorning(
+            snapshot.LocalNow, snapshot.Today[Prayer.Fajr], snapshot.Today[Prayer.Dhuhr]);
+        var today = DateOnly.FromDateTime(snapshot.LocalNow);
+
+        if (_dhikr is null || _dhikrDay != today || _dhikrIsMorning != morning)
+        {
+            _dhikr = AthkarCatalog.Pick(morning);
+            _dhikrDay = today;
+            _dhikrIsMorning = morning;
+        }
+
+        _dhikrRow.InfoTitle = Localizer.Get(morning ? "DhikrMorning" : "DhikrEvening");
+        _dhikrRow.InfoBody = lang == "ar"
+            ? _dhikr.Arabic
+            : $"{_dhikr.Arabic}\n{_dhikr.English}";
+    }
+
+    /// <summary>
+    /// The four counters: the Ramadan → Eid al-Fitr → Eid al-Adha chain,
+    /// the Gregorian year, the Hijri year and the next sunnah fast.
+    /// Re-rendered every second — only the "remaining" lines change.
+    /// </summary>
+    private void RenderCounters(DateTime now, string lang)
+    {
+        var adjustment = Settings.HijriAdjustment;
+
+        // --- Ramadan → Eid al-Fitr → Eid al-Adha → next Ramadan ---
+        var occasion = OccasionCalculator.Next(now, adjustment);
+        var (titleKey, lineKey) = occasion.Kind switch
+        {
+            OccasionKind.Ramadan => ("Occasion_RamadanTitle", "Occasion_RamadanStarts"),
+            OccasionKind.EidAlFitr => ("Occasion_EidFitrTitle", "Occasion_EidFitrFalls"),
+            _ => ("Occasion_EidAdhaTitle", "Occasion_EidAdhaFalls"),
+        };
+        var occasionDay = occasion.Date.ToDateTime(TimeOnly.MinValue);
+        _ramadanRow.InfoTitle = Localizer.Get(titleKey);
+        _ramadanRow.InfoBody = string.Join('\n',
+            Localizer.Format(lineKey, FormatGregorian(occasionDay, lang)),
+            Localizer.Format("Occasion_Remaining",
+                CountdownBreakdown.From(now, occasionDay, hijriMonths: true, hijriAdjustment: adjustment).Format(lang)),
+            Localizer.Get("Occasion_AllahKnows"));
+
+        // --- Gregorian year ---
+        var gregorianEnd = new DateTime(now.Year + 1, 1, 1);
+        _gregYearRow.InfoTitle = Localizer.Get("GregorianYearTitle");
+        _gregYearRow.InfoBody = string.Join('\n',
+            Localizer.Format("GregorianYearEnds", FormatGregorian(gregorianEnd.AddDays(-1), lang)),
+            Localizer.Format("Occasion_Remaining", CountdownBreakdown.From(now, gregorianEnd).Format(lang)));
+
+        // --- Hijri year ---
+        var converter = new HijriDateConverter(adjustment);
+        var (hijriYear, _, _) = converter.Convert(now);
+        var hijriEnd = converter.ToGregorian(hijriYear + 1, 1, 1);
+        _hijriYearRow.InfoTitle = Localizer.Get("HijriYearTitle");
+        _hijriYearRow.InfoBody = string.Join('\n',
+            Localizer.Format("HijriYearEnds", converter.Format(hijriEnd, lang)),
+            Localizer.Format("Occasion_Remaining",
+                CountdownBreakdown.From(now, hijriEnd, hijriMonths: true, hijriAdjustment: adjustment).Format(lang)));
+
+        // --- Next sunnah fast ---
+        var today = DateOnly.FromDateTime(now);
+        var fast = SunnahFasting.FindNext(today, adjustment);
+        _fastingRow.InfoTitle = Localizer.Get("FastingTitle");
+        if (fast is { } next)
+        {
+            var name = Localizer.Get(next.Key);
+            var days = next.Date.DayNumber - today.DayNumber;
+            _fastingRow.InfoBody = days switch
+            {
+                0 => Localizer.Format("FastingToday", name),
+                1 => Localizer.Format("FastingTomorrow", name),
+                _ => Localizer.Format("FastingNext", name,
+                    Localizer.Format("AfterDays", CountdownBreakdown.FormatDays(days, lang))),
+            };
+        }
+        else
+        {
+            // Unreachable in practice (Monday/Thursday guarantee a hit
+            // within four days) — kept so the row can never crash the tick.
+            _fastingRow.InfoBody = string.Empty;
         }
     }
 
@@ -272,6 +385,8 @@ public partial class HomePage : ContentPage
 
         if (_snapshot.Next is { } upcoming)
             _nextRow.CountdownText = FormatCountdown(upcoming.Time - now);
+
+        RenderCounters(now, Localizer.IsArabic ? "ar" : "en");
     }
 
     // --- Navigation ---------------------------------------------------------

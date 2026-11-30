@@ -9,9 +9,11 @@ namespace ItsTimeToPray.App.Pages;
 public enum HomeRowKind
 {
     Dates,
+    Dhikr,
     NextPrayer,
     Section,
     Time,
+    Occasion,
 }
 
 /// <summary>
@@ -31,6 +33,8 @@ public sealed class HomeRow : INotifyPropertyChanged
     private bool _currentLineVisible;
     private string _sectionText = string.Empty;
     private string _title = string.Empty;
+    private string _infoTitle = string.Empty;
+    private string _infoBody = string.Empty;
     private string _timeText = string.Empty;
     private string _badgeText = string.Empty;
     private bool _badgeVisible;
@@ -63,6 +67,10 @@ public sealed class HomeRow : INotifyPropertyChanged
     // --- Section title ---
     public string SectionText { get => _sectionText; set => Set(ref _sectionText, value); }
 
+    // --- Info card (dhikr + counters/occasions) ---
+    public string InfoTitle { get => _infoTitle; set => Set(ref _infoTitle, value); }
+    public string InfoBody { get => _infoBody; set => Set(ref _infoBody, value); }
+
     // --- Prayer-time rows ---
     public string Title { get => _title; set => Set(ref _title, value); }
     public string TimeText { get => _timeText; set => Set(ref _timeText, value); }
@@ -81,10 +89,12 @@ public sealed class HomeRow : INotifyPropertyChanged
     public string SemanticText => Kind switch
     {
         HomeRowKind.Dates => $"{Gregorian} — {Hijri}",
+        HomeRowKind.Dhikr => $"{InfoTitle} {InfoBody}",
         HomeRowKind.NextPrayer when CurrentLineVisible =>
             $"{NextCaption} {NextName} {CountdownText} {CurrentLine}",
         HomeRowKind.NextPrayer => $"{NextCaption} {NextName} {CountdownText}",
         HomeRowKind.Section => SectionText,
+        HomeRowKind.Occasion => $"{InfoTitle} {InfoBody}",
         _ => BadgeVisible ? $"{Title} {BadgeText} {TimeText}" : $"{Title} {TimeText}",
     };
 
@@ -107,12 +117,14 @@ public sealed class HomeRow : INotifyPropertyChanged
 }
 
 /// <summary>
-/// Picks the visual template for each home row kind (dates card, green
-/// next-prayer card, section title, prayer-time row).
+/// Picks the visual template for each home row kind (dates card, dhikr /
+/// counters info card, green next-prayer card, section title,
+/// prayer-time row).
 /// </summary>
 public sealed class HomeRowTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? DatesTemplate { get; set; }
+    public DataTemplate? InfoTemplate { get; set; }
     public DataTemplate? NextPrayerTemplate { get; set; }
     public DataTemplate? SectionTemplate { get; set; }
     public DataTemplate? TimeRowTemplate { get; set; }
@@ -122,6 +134,8 @@ public sealed class HomeRowTemplateSelector : DataTemplateSelector
             ? row.Kind switch
             {
                 HomeRowKind.Dates => DatesTemplate,
+                HomeRowKind.Dhikr => InfoTemplate,
+                HomeRowKind.Occasion => InfoTemplate,
                 HomeRowKind.NextPrayer => NextPrayerTemplate,
                 HomeRowKind.Section => SectionTemplate,
                 _ => TimeRowTemplate,

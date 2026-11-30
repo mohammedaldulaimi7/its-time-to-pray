@@ -444,4 +444,79 @@
   <data name="SetupScreenButton" xml:space="preserve">
     <value>Adhan setup screen</value>
   </data>
+  <data name="CountersSection" xml:space="preserve">
+    <value>Counters and occasions</value>
+  </data>
+  <data name="Occasion_RamadanTitle" xml:space="preserve">
+    <value>Ramadan</value>
+  </data>
+  <data name="Occasion_EidFitrTitle" xml:space="preserve">
+    <value>Eid al-Fitr</value>
+  </data>
+  <data name="Occasion_EidAdhaTitle" xml:space="preserve">
+    <value>Eid al-Adha</value>
+  </data>
+  <data name="Occasion_RamadanStarts" xml:space="preserve">
+    <value>Ramadan starts on {0}</value>
+  </data>
+  <data name="Occasion_EidFitrFalls" xml:space="preserve">
+    <value>Eid al-Fitr falls on {0}</value>
+  </data>
+  <data name="Occasion_EidAdhaFalls" xml:space="preserve">
+    <value>Eid al-Adha falls on {0}</value>
+  </data>
+  <data name="Occasion_Remaining" xml:space="preserve">
+    <value>Remaining: {0}</value>
+  </data>
+  <data name="Occasion_AllahKnows" xml:space="preserve">
+    <value>Allah knows best</value>
+  </data>
+  <data name="GregorianYearTitle" xml:space="preserve">
+    <value>Gregorian year</value>
+  </data>
+  <data name="GregorianYearEnds" xml:space="preserve">
+    <value>Ends on {0}</value>
+  </data>
+  <data name="HijriYearTitle" xml:space="preserve">
+    <value>Hijri year</value>
+  </data>
+  <data name="HijriYearEnds" xml:space="preserve">
+    <value>Ends on {0}</value>
+  </data>
+  <data name="FastingTitle" xml:space="preserve">
+    <value>Sunnah fasting</value>
+  </data>
+  <data name="FastingToday" xml:space="preserve">
+    <value>Today's fast: {0}</value>
+  </data>
+  <data name="FastingTomorrow" xml:space="preserve">
+    <value>Tomorrow: {0}</value>
+  </data>
+  <data name="FastingNext" xml:space="preserve">
+    <value>Next fast: {0} ({1})</value>
+  </data>
+  <data name="AfterDays" xml:space="preserve">
+    <value>in {0}</value>
+  </data>
+  <data name="FastingMonThu" xml:space="preserve">
+    <value>Sunnah fast of Monday and Thursday</value>
+  </data>
+  <data name="FastingBidh" xml:space="preserve">
+    <value>The white days (13-15 of the month)</value>
+  </data>
+  <data name="FastingAshura" xml:space="preserve">
+    <value>Ashura (10 Muharram)</value>
+  </data>
+  <data name="FastingArafah" xml:space="preserve">
+    <value>Day of Arafah (9 Dhul-Hijjah)</value>
+  </data>
+  <data name="FastingRamadan" xml:space="preserve">
+    <value>Ramadan - every day is a fast</value>
+  </data>
+  <data name="DhikrMorning" xml:space="preserve">
+    <value>Morning dhikr</value>
+  </data>
+  <data name="DhikrEvening" xml:space="preserve">
+    <value>Evening dhikr</value>
+  </data>
 </root>

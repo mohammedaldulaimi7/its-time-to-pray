@@ -29,6 +29,26 @@
             </Border>
         </DataTemplate>
 
+        <!-- Info card: random dhikr + counters/occasions -->
+        <DataTemplate x:Key="InfoTemplate">
+            <Border BackgroundColor="{StaticResource CardBackground}"
+                    Stroke="{StaticResource Divider}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="16,12"
+                    Margin="0,0,0,10"
+                    SemanticProperties.Description="{OnPlatform WinUI={Binding SemanticText}}">
+                <VerticalStackLayout Spacing="4">
+                    <Label FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}"
+                           Text="{Binding InfoTitle}" />
+                    <Label FontSize="14"
+                           TextColor="{StaticResource TextSecondary}"
+                           Text="{Binding InfoBody}" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
         <!-- Next prayer + countdown -->
         <DataTemplate x:Key="NextPrayerTemplate">
             <Border BackgroundColor="{StaticResource PrayerGreen}"
@@ -137,6 +157,7 @@
                         SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <pages:HomeRowTemplateSelector DatesTemplate="{StaticResource DatesTemplate}"
+                                                InfoTemplate="{StaticResource InfoTemplate}"
                                                 NextPrayerTemplate="{StaticResource NextPrayerTemplate}"
                                                 SectionTemplate="{StaticResource SectionTemplate}"
                                                 TimeRowTemplate="{StaticResource TimeRowTemplate}" />

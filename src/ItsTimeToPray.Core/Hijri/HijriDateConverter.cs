@@ -3,14 +3,19 @@ using System.Globalization;
 namespace ItsTimeToPray.Core.Hijri;
 
 /// <summary>
-/// Converts Gregorian dates to Hijri dates using the platform calendar
-/// (astronomical calculation, same as the system clock) with a user-adjustable
-/// correction of a few days.
+/// Converts Gregorian dates to Hijri dates using the Umm al-Qura calendar —
+/// the official Saudi table, the same one Al-awail shows
+/// (android.icu.util.IslamicCalendar ISLAMIC_UMALQURA) — with a
+/// user-adjustable correction of a few days.
+/// The adjustment behaves like HijriCalendar.HijriAdjustment: +1 makes the
+/// displayed Hijri date run one day ahead (the date of tomorrow).
 /// </summary>
 public sealed class HijriDateConverter
 {
     public const int MinAdjustment = -2;
     public const int MaxAdjustment = 2;
+
+    private static readonly UmAlQuraCalendar UmmAlQura = new();
 
     private int _adjustmentDays;
 
@@ -29,8 +34,36 @@ public sealed class HijriDateConverter
     /// <summary>Hijri year / month / day of the given Gregorian date.</summary>
     public (int Year, int Month, int Day) Convert(DateTime gregorian)
     {
-        var calendar = CreateCalendar();
-        return (calendar.GetYear(gregorian), calendar.GetMonth(gregorian), calendar.GetDayOfMonth(gregorian));
+        var shifted = gregorian.AddDays(_adjustmentDays);
+        try
+        {
+            return (UmmAlQura.GetYear(shifted), UmmAlQura.GetMonth(shifted), UmmAlQura.GetDayOfMonth(shifted));
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // Outside the Umm al-qura table (before 1356 AH): fall back to
+            // the astronomical calendar instead of crashing the date line.
+            var fallback = new HijriCalendar { HijriAdjustment = _adjustmentDays };
+            return (fallback.GetYear(gregorian), fallback.GetMonth(gregorian), fallback.GetDayOfMonth(gregorian));
+        }
+    }
+
+    /// <summary>
+    /// Gregorian date (midnight) of a Hijri day — the inverse of Convert,
+    /// honouring the current adjustment: with +1 the displayed day 1 of a
+    /// month starts one day earlier.
+    /// </summary>
+    public DateTime ToGregorian(int year, int month, int day)
+    {
+        try
+        {
+            return UmmAlQura.ToDateTime(year, month, day, 0, 0, 0, 0).AddDays(-_adjustmentDays);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return new HijriCalendar { HijriAdjustment = _adjustmentDays }
+                .ToDateTime(year, month, day, 0, 0, 0, 0);
+        }
     }
 
     /// <summary>
@@ -57,6 +90,4 @@ public sealed class HijriDateConverter
         "محرم", "صفر", "ربيع الأول", "ربيع الثاني", "جمادى الأولى", "جمادى الثانية",
         "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
     };
-
-    private HijriCalendar CreateCalendar() => new() { HijriAdjustment = AdjustmentDays };
 }

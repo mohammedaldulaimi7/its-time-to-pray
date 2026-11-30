@@ -75,4 +75,27 @@ public class HijriDateConverterTests
         var shifted = new HijriDateConverter(1).Format(date, "en");
         Assert.NotEqual(plain, shifted);
     }
+
+    [Fact]
+    public void Convert_UsesTheUmmAlQuraTable()
+    {
+        // The same calendar Al-awail shows (ISLAMIC_UMALQURA): the day
+        // Al-awail and the user's own note call 1 Ramadan 1448.
+        var converter = new HijriDateConverter();
+
+        Assert.Equal((1448, 9, 1), converter.Convert(new DateTime(2027, 2, 8)));
+        Assert.Equal((1448, 6, 20), converter.Convert(new DateTime(2026, 11, 30)));
+    }
+
+    [Fact]
+    public void ToGregorian_IsTheInverseOfConvert()
+    {
+        var converter = new HijriDateConverter();
+
+        Assert.Equal(new DateTime(2027, 2, 8), converter.ToGregorian(1448, 9, 1));
+
+        var shifted = new HijriDateConverter(1);
+        Assert.Equal(new DateTime(2027, 2, 7), shifted.ToGregorian(1448, 9, 1));
+        Assert.Equal((1448, 9, 1), shifted.Convert(new DateTime(2027, 2, 7)));
+    }
 }
