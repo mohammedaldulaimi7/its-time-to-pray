@@ -40,7 +40,7 @@ public sealed record CalculationMethod
     /// <summary>
     /// Safety minutes the method's official authority adds on top of the
     /// astronomical times (e.g. Iraq's Diwan: Sunrise −2, Dhuhr +5, Asr +3,
-    /// Maghrib +4). Applied before the user's manual offsets.
+    /// Maghrib +5). Applied before the user's manual offsets.
     /// </summary>
     public PrayerOffsets DefaultOffsets { get; init; } = PrayerOffsets.Zero;
 
@@ -99,8 +99,10 @@ public static class CalculationMethods
     /// <summary>
     /// Iraq – Diwan of Sunni Awqaf (ديوان الوقف السني – العراق): the same
     /// angles as MWL (18°/17°) plus the safety minutes of the official Iraqi
-    /// calendar (Dhuhr +5, Asr +3, Maghrib +4, Sunrise −2), matching the times
+    /// calendar (Dhuhr +5, Asr +3, Maghrib +5, Sunrise −2), matching the times
     /// published by the Diwan to within a minute.
+    /// Maghrib is +5 (not +4): verified against Al-awail's official Mosul
+    /// table (city 1146031, raw sunset + 5) and the user's mosque clock.
     /// </summary>
     public static readonly CalculationMethod Iraq =
         new()
@@ -108,7 +110,7 @@ public static class CalculationMethods
             Id = "iraq",
             FajrAngle = 18,
             IshaAngle = 17,
-            DefaultOffsets = new PrayerOffsets { Sunrise = -2, Dhuhr = 5, Asr = 3, Maghrib = 4 }
+            DefaultOffsets = new PrayerOffsets { Sunrise = -2, Dhuhr = 5, Asr = 3, Maghrib = 5 }
         };
 
     /// <summary>Default method: Muslim World League.</summary>

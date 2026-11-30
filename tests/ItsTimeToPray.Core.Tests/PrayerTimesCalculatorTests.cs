@@ -120,7 +120,7 @@ public class PrayerTimesCalculatorTests
         Assert.Equal(5, method.DefaultOffsets.Dhuhr);
         Assert.Equal(-2, method.DefaultOffsets.Sunrise);
         Assert.Equal(3, method.DefaultOffsets.Asr);
-        Assert.Equal(4, method.DefaultOffsets.Maghrib);
+        Assert.Equal(5, method.DefaultOffsets.Maghrib);
         Assert.Equal(0, method.DefaultOffsets.Fajr);
         Assert.Equal(0, method.DefaultOffsets.Isha);
 
@@ -131,13 +131,14 @@ public class PrayerTimesCalculatorTests
             new CalculationParameters { Method = CalculationMethods.Iraq });
 
         // Same angles: Fajr and Isha are identical; only the safety minutes
-        // shift Sunrise (−2), Dhuhr (+5), Asr (+3) and Maghrib (+4).
+        // shift Sunrise (−2), Dhuhr (+5), Asr (+3) and Maghrib (+5).
+        // Maghrib +5 matches Al-awail's official Mosul table (raw + 5).
         Assert.Equal(plain.Fajr, iraq.Fajr);
         Assert.Equal(plain.Isha, iraq.Isha);
         Assert.Equal(plain.Sunrise!.Value.TotalMinutes - 2, iraq.Sunrise!.Value.TotalMinutes);
         Assert.Equal(plain.Dhuhr!.Value.TotalMinutes + 5, iraq.Dhuhr!.Value.TotalMinutes);
         Assert.Equal(plain.Asr!.Value.TotalMinutes + 3, iraq.Asr!.Value.TotalMinutes);
-        Assert.Equal(plain.Maghrib!.Value.TotalMinutes + 4, iraq.Maghrib!.Value.TotalMinutes);
+        Assert.Equal(plain.Maghrib!.Value.TotalMinutes + 5, iraq.Maghrib!.Value.TotalMinutes);
     }
 
     [Fact]
