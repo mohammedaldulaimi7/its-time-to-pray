@@ -56,6 +56,7 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         // Unknown/empty key keeps everything visible (safe fallback); the
         // menu always sends one of the five known keys.
         LanguageCard.IsVisible = key is "" or "general";
+        ProfileCard.IsVisible = key is "" or "general";
         HijriCard.IsVisible = key is "" or "general";
         CalculationCard.IsVisible = key is "" or "times";
         OffsetsCard.IsVisible = key is "" or "times";
@@ -87,6 +88,20 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         {
             "ar" => 1,
             "en" => 2,
+            _ => 0
+        };
+
+        // Name + gender (the name shows the stored value; on Windows that
+        // is the PC user name until the user stores their own).
+        ProfileNameEntry.Text = Settings.UserName;
+        ProfileGenderPicker.Items.Clear();
+        ProfileGenderPicker.Items.Add(Localizer.Get("ProfileGenderUnset"));
+        ProfileGenderPicker.Items.Add(Localizer.Get("ProfileGenderMale"));
+        ProfileGenderPicker.Items.Add(Localizer.Get("ProfileGenderFemale"));
+        ProfileGenderPicker.SelectedIndex = Settings.Gender switch
+        {
+            "male" => 1,
+            "female" => 2,
             _ => 0
         };
 
@@ -181,6 +196,27 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         };
         Localizer.ApplyLanguage(Settings.Language); // App rebuilds the shell
         Reschedule();
+    }
+
+    private void OnProfileNameChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_loading)
+            return;
+
+        Settings.UserName = e.NewTextValue ?? string.Empty;
+    }
+
+    private void OnProfileGenderChanged(object? sender, EventArgs e)
+    {
+        if (_loading || ProfileGenderPicker.SelectedIndex < 0)
+            return;
+
+        Settings.Gender = ProfileGenderPicker.SelectedIndex switch
+        {
+            1 => "male",
+            2 => "female",
+            _ => string.Empty
+        };
     }
 
     private void OnMethodChanged(object? sender, EventArgs e)

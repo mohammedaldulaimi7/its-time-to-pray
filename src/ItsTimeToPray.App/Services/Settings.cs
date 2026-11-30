@@ -211,4 +211,46 @@ public static class Settings
         get => Preferences.Default.Get("setup_done", false);
         set => Preferences.Default.Set("setup_done", value);
     }
+
+    // --- Profile: name + gender --------------------------------------------
+
+    /// <summary>Sentinel: the preference was never written.</summary>
+    private const string NameUnset = "\u0001";
+
+    /// <summary>
+    /// Name to address the user by. Empty = never mention a name. Until it
+    /// is stored for the first time, Windows offers the PC user name as a
+    /// suggestion (the user can edit or clear it in the settings); Android
+    /// stays empty until the setup asks.
+    /// </summary>
+    public static string UserName
+    {
+        get
+        {
+            var stored = Preferences.Default.Get("user_name", NameUnset);
+            if (stored != NameUnset)
+                return stored;
+
+            if (OperatingSystem.IsWindows())
+            {
+                var pcName = Environment.UserName;
+                return string.IsNullOrWhiteSpace(pcName) ? string.Empty : pcName.Trim();
+            }
+
+            return string.Empty;
+        }
+        set => Preferences.Default.Set("user_name", value?.Trim() ?? string.Empty);
+    }
+
+    /// <summary>"male", "female" or empty = not specified (neutral wording).</summary>
+    public static string Gender
+    {
+        get
+        {
+            var stored = Preferences.Default.Get("gender", string.Empty);
+            return stored is "male" or "female" ? stored : string.Empty;
+        }
+        set => Preferences.Default.Set(
+            "gender", value is "male" or "female" ? value : string.Empty);
+    }
 }

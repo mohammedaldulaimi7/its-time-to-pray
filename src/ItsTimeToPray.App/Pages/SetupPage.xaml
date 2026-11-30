@@ -82,6 +82,35 @@
                    TextColor="{StaticResource TextSecondary}"
                    Margin="4,4,4,8" />
 
+            <!-- 5. Name (optional): so the app can address you by it -->
+            <Label Text="{lang:Translate SetupNameLabel}"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   Margin="4,8,4,0"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="{lang:Translate SetupNameHint}"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}"
+                   Margin="4,0,4,0" />
+            <Entry x:Name="NameEntry"
+                   TextChanged="OnNameChanged"
+                   SemanticProperties.Description="{lang:Translate SetupNameLabel}" />
+
+            <!-- 6. Gender: the Arabic wording addresses you masculine/feminine -->
+            <Label Text="{lang:Translate SetupGenderQuestion}"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   Margin="4,8,4,0"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="{lang:Translate SetupGenderHint}"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}"
+                   Margin="4,0,4,0" />
+            <Picker x:Name="GenderPicker"
+                    Title="{lang:Translate SetupGenderQuestion}"
+                    SelectedIndexChanged="OnGenderChanged"
+                    SemanticProperties.Description="{lang:Translate SetupGenderQuestion}" />
+
             <Button Text="{lang:Translate SetupFinish}"
                     Clicked="OnFinishClicked"
                     SemanticProperties.Description="{lang:Translate SetupFinish}" />

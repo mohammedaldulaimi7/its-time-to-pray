@@ -493,30 +493,66 @@
     <value>Tomorrow: {0}</value>
   </data>
   <data name="FastingNext" xml:space="preserve">
-    <value>Next fast: {0} ({1})</value>
+    <value>{1}: {0}</value>
   </data>
   <data name="AfterDays" xml:space="preserve">
     <value>in {0}</value>
   </data>
   <data name="FastingMonThu" xml:space="preserve">
-    <value>Sunnah fast of Monday and Thursday</value>
+    <value>Monday and Thursday</value>
   </data>
   <data name="FastingBidh" xml:space="preserve">
-    <value>The white days (13-15 of the month)</value>
+    <value>the white days, 13-15 of the month</value>
   </data>
   <data name="FastingAshura" xml:space="preserve">
-    <value>Ashura (10 Muharram)</value>
+    <value>Ashura, 10 Muharram</value>
   </data>
   <data name="FastingArafah" xml:space="preserve">
-    <value>Day of Arafah (9 Dhul-Hijjah)</value>
+    <value>Arafah, 9 Dhul-Hijjah</value>
   </data>
   <data name="FastingRamadan" xml:space="preserve">
-    <value>Ramadan - every day is a fast</value>
+    <value>all of Ramadan</value>
   </data>
   <data name="DhikrMorning" xml:space="preserve">
     <value>Morning dhikr</value>
   </data>
   <data name="DhikrEvening" xml:space="preserve">
     <value>Evening dhikr</value>
+  </data>
+  <data name="SetupNameLabel" xml:space="preserve">
+    <value>Your name (optional)</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>Enter your name so the app can address you by it — or leave the field empty to keep it out.</value>
+  </data>
+  <data name="SetupGenderQuestion" xml:space="preserve">
+    <value>Male or female?</value>
+  </data>
+  <data name="SetupGenderHint" xml:space="preserve">
+    <value>So the app addresses you in the right form. You can change both later in Settings.</value>
+  </data>
+  <data name="ProfileSection" xml:space="preserve">
+    <value>Name and gender</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ProfileGender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="ProfileGenderUnset" xml:space="preserve">
+    <value>Not specified</value>
+  </data>
+  <data name="ProfileGenderMale" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="ProfileGenderFemale" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="Greeting_Morning" xml:space="preserve">
+    <value>Good morning, {0}</value>
+  </data>
+  <data name="Greeting_Evening" xml:space="preserve">
+    <value>Good evening, {0}</value>
   </data>
 </root>

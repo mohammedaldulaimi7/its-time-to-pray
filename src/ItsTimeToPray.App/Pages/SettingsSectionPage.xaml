@@ -30,6 +30,29 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Name + gender: how the app addresses you -->
+            <Border x:Name="ProfileCard" Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate ProfileSection}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{lang:Translate SetupNameHint}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Entry x:Name="ProfileNameEntry"
+                           TextChanged="OnProfileNameChanged"
+                           SemanticProperties.Description="{lang:Translate ProfileName}" />
+                    <Label Text="{lang:Translate SetupGenderHint}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Picker x:Name="ProfileGenderPicker"
+                            Title="{lang:Translate ProfileGender}"
+                            SelectedIndexChanged="OnProfileGenderChanged"
+                            SemanticProperties.Description="{lang:Translate ProfileGender}" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Calculation -->
             <Border x:Name="CalculationCard" Style="{StaticResource SectionCard}">
                 <VerticalStackLayout Spacing="8">

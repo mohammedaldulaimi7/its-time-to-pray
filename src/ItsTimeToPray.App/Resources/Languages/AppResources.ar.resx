@@ -493,36 +493,84 @@
     <value>السنن والصيام</value>
   </data>
   <data name="FastingToday" xml:space="preserve">
-    <value>صيام اليوم: {0}</value>
+    <value>اليوم {0}</value>
   </data>
   <data name="FastingTomorrow" xml:space="preserve">
-    <value>غدًا: {0}</value>
+    <value>غدًا {0}</value>
   </data>
   <data name="FastingNext" xml:space="preserve">
-    <value>أقرب صيام: {0} ({1})</value>
+    <value>{1}: {0}</value>
   </data>
   <data name="AfterDays" xml:space="preserve">
     <value>بعد {0}</value>
   </data>
   <data name="FastingMonThu" xml:space="preserve">
-    <value>صيام سنة الاثنين والخميس</value>
+    <value>صيام الاثنين والخميس</value>
   </data>
   <data name="FastingBidh" xml:space="preserve">
-    <value>أيام البيض (13-15 من الشهر)</value>
+    <value>صيام أيام البيض 13-15 من الشهر</value>
   </data>
   <data name="FastingAshura" xml:space="preserve">
-    <value>عاشوراء (10 محرم)</value>
+    <value>صيام عاشوراء 10 محرم</value>
   </data>
   <data name="FastingArafah" xml:space="preserve">
-    <value>يوم عرفة (9 ذو الحجة)</value>
+    <value>صيام عرفة 9 ذو الحجة</value>
   </data>
   <data name="FastingRamadan" xml:space="preserve">
-    <value>شهر رمضان — كل يوم فيه صيام</value>
+    <value>صيام رمضان المبارك</value>
   </data>
   <data name="DhikrMorning" xml:space="preserve">
     <value>ذكر الصباح</value>
   </data>
   <data name="DhikrEvening" xml:space="preserve">
     <value>ذكر المساء</value>
+  </data>
+  <data name="SetupNameLabel" xml:space="preserve">
+    <value>اسمك (اختياري)</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>أدخل اسمك ليذكرك به التطبيق — أو اترك الحقل فارغًا لعدم ذكر اسمك.</value>
+  </data>
+  <data name="SetupGenderQuestion" xml:space="preserve">
+    <value>ذكر أم أنثى؟</value>
+  </data>
+  <data name="SetupGenderHint" xml:space="preserve">
+    <value>ليخاطبك التطبيق بالصيغة المناسبة — ويمكنك تغيير ذلك لاحقًا من الإعدادات.</value>
+  </data>
+  <data name="ProfileSection" xml:space="preserve">
+    <value>الاسم والجنس</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="ProfileGender" xml:space="preserve">
+    <value>الجنس</value>
+  </data>
+  <data name="ProfileGenderUnset" xml:space="preserve">
+    <value>غير محدَّد</value>
+  </data>
+  <data name="ProfileGenderMale" xml:space="preserve">
+    <value>ذكر</value>
+  </data>
+  <data name="ProfileGenderFemale" xml:space="preserve">
+    <value>أنثى</value>
+  </data>
+  <data name="Greeting_Morning" xml:space="preserve">
+    <value>صباح الخير يا {0}</value>
+  </data>
+  <data name="Greeting_Morning_M" xml:space="preserve">
+    <value>صباح الخير يا {0}، أهلاً بك</value>
+  </data>
+  <data name="Greeting_Morning_F" xml:space="preserve">
+    <value>صباح الخير يا {0}، أهلاً بكِ</value>
+  </data>
+  <data name="Greeting_Evening" xml:space="preserve">
+    <value>مساء الخير يا {0}</value>
+  </data>
+  <data name="Greeting_Evening_M" xml:space="preserve">
+    <value>مساء الخير يا {0}، أهلاً بك</value>
+  </data>
+  <data name="Greeting_Evening_F" xml:space="preserve">
+    <value>مساء الخير يا {0}، أهلاً بكِ</value>
   </data>
 </root>

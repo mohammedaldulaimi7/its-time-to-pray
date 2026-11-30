@@ -7,6 +7,7 @@ using ItsTimeToPray.Core.Calculations;
 using ItsTimeToPray.Core.Hijri;
 using ItsTimeToPray.Core.Models;
 using ItsTimeToPray.Core.Occasions;
+using ItsTimeToPray.Core.Personalization;
 
 namespace ItsTimeToPray.App.Pages;
 
@@ -227,7 +228,13 @@ public partial class HomePage : ContentPage
             _dhikrIsMorning = morning;
         }
 
-        _dhikrRow.InfoTitle = Localizer.Get(morning ? "DhikrMorning" : "DhikrEvening");
+        // With a stored name the caption becomes a greeting ("صباح الخير
+        // يا محمد" — gendered in Arabic); without one it stays the plain
+        // period caption.
+        var name = Settings.UserName;
+        _dhikrRow.InfoTitle = name.Length > 0
+            ? Localizer.Format(Addressing.GreetingKey(morning, Settings.Gender, lang), name)
+            : Localizer.Get(morning ? "DhikrMorning" : "DhikrEvening");
         _dhikrRow.InfoBody = lang == "ar"
             ? _dhikr.Arabic
             : $"{_dhikr.Arabic}\n{_dhikr.English}";
@@ -281,15 +288,20 @@ public partial class HomePage : ContentPage
         _fastingRow.InfoTitle = Localizer.Get("FastingTitle");
         if (fast is { } next)
         {
-            var name = Localizer.Get(next.Key);
+            var fastName = Localizer.Get(next.Key);
             var days = next.Date.DayNumber - today.DayNumber;
-            _fastingRow.InfoBody = days switch
+            var body = days switch
             {
-                0 => Localizer.Format("FastingToday", name),
-                1 => Localizer.Format("FastingTomorrow", name),
-                _ => Localizer.Format("FastingNext", name,
+                0 => Localizer.Format("FastingToday", fastName),
+                1 => Localizer.Format("FastingTomorrow", fastName),
+                _ => Localizer.Format("FastingNext", fastName,
                     Localizer.Format("AfterDays", CountdownBreakdown.FormatDays(days, lang))),
             };
+
+            // "يا محمد، اليوم صيام الاثنين والخميس — لا تنسَ" — the name
+            // and the gendered tail appear only when they are known.
+            _fastingRow.InfoBody = Addressing.Personalize(
+                body, Settings.UserName, Settings.Gender, lang, remindToday: days == 0);
         }
         else
         {

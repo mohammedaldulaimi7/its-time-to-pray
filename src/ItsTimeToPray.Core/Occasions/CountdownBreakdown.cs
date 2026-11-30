@@ -50,8 +50,18 @@ public sealed record CountdownBreakdown(int Months, int Weeks, int Days, int Hou
             rest.Seconds);
     }
 
-    /// <summary>Localized "3 days" / "3 أيام" phrase (also "in 3 days").</summary>
-    public static string FormatDays(int days, string language) => Unit("Day", days, language);
+    /// <summary>
+    /// Localized "3 days" / "3 أيام" phrase for use after "بعد" / "in":
+    /// the dual takes the accusative there — "بعد يومين", never the
+    /// nominative "بعد يومان".
+    /// </summary>
+    public static string FormatDays(int days, string language)
+    {
+        if (language == "ar" && Math.Abs(days) == 2)
+            return "يومين";
+
+        return Unit("Day", days, language);
+    }
 
     /// <summary>Joins the non-zero units: "شهر و11 يومًا و3 ساعات…".</summary>
     public string Format(string language)

@@ -143,7 +143,7 @@ public class OccasionTests
 
     [Theory]
     [InlineData(1, "ar", "يوم")]
-    [InlineData(2, "ar", "يومان")]
+    [InlineData(2, "ar", "يومين")] // after "بعد": accusative dual, not "يومان"
     [InlineData(3, "ar", "3 أيام")]
     [InlineData(11, "ar", "11 يومًا")]
     [InlineData(1, "en", "1 day")]

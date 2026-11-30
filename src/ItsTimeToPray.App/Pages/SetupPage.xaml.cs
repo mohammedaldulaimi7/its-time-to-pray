@@ -14,6 +14,7 @@ public partial class SetupPage : ContentPage
     {
         base.OnAppearing();
         RefreshStatus();
+        LoadProfileFields();
 
         // Returning from a system settings screen does not re-navigate, so
         // the statuses are re-checked every second while the page is visible
@@ -30,6 +31,44 @@ public partial class SetupPage : ContentPage
                 return true;
             });
         }
+    }
+
+    /// <summary>
+    /// Fills the name and gender controls from the saved profile. The name
+    /// entry shows the stored value — on Windows the PC user name until the
+    /// user stores their own — and every change is saved immediately, so
+    /// returning from a system screen never loses what was typed.
+    /// </summary>
+    private void LoadProfileFields()
+    {
+        NameEntry.Text = Settings.UserName;
+
+        GenderPicker.Items.Clear();
+        GenderPicker.Items.Add(Localizer.Get("ProfileGenderUnset"));
+        GenderPicker.Items.Add(Localizer.Get("ProfileGenderMale"));
+        GenderPicker.Items.Add(Localizer.Get("ProfileGenderFemale"));
+        GenderPicker.SelectedIndex = Settings.Gender switch
+        {
+            "male" => 1,
+            "female" => 2,
+            _ => 0
+        };
+    }
+
+    private void OnNameChanged(object? sender, TextChangedEventArgs e) =>
+        Settings.UserName = e.NewTextValue ?? string.Empty;
+
+    private void OnGenderChanged(object? sender, EventArgs e)
+    {
+        if (GenderPicker.SelectedIndex < 0)
+            return;
+
+        Settings.Gender = GenderPicker.SelectedIndex switch
+        {
+            1 => "male",
+            2 => "female",
+            _ => string.Empty
+        };
     }
 
     protected override void OnDisappearing()
