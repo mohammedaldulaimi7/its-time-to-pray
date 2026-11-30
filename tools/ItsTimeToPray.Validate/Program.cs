@@ -33,14 +33,15 @@ var cases = new (string Label, DateOnly Date, double Lat, double Lon, double Off
     ("Mosul   2026-11-30 Iraq    ", new DateOnly(2026, 11, 30), 36.345, 43.145, 3,
         CalculationMethods.Iraq, "05:28 06:57 12:01 14:37 16:57 18:19"),
     // What the app shows for the saved city: cities.json coords
-    // (36.3350/43.1180). Maghrib 17:03 = raw +5 (v23, matches Al-awail's
-    // Mosul table and the mosque clock). The 2026-11-17 reference is the
-    // user's own check of the official calendar: Dhuhr 11:57, Sunrise 06:44
-    // — the anchor of the +5/−2 rule above.
+    // (36.3350/43.1180). Maghrib = raw +5 min +19 s (v24: MaghribDelaySeconds
+    // keeps the minute aligned with Al-awail's engine, which runs ~18 s later
+    // than ours — e.g. 2026-11-30 both show 4:58). The 2026-11-17 reference is
+    // the user's own check of the official calendar: Dhuhr 11:57, Sunrise
+    // 06:44 — the anchor of the +5/−2 rule above.
     ("MosulApp 2026-11-17 Iraq   ", new DateOnly(2026, 11, 17), 36.335, 43.118, 3,
         CalculationMethods.Iraq, "05:17 06:44 11:57 14:41 17:03 18:22"),
     ("MosulApp 2026-11-16 Iraq   ", new DateOnly(2026, 11, 16), 36.335, 43.118, 3,
-        CalculationMethods.Iraq, "05:16 06:43 11:57 14:41 17:03 18:22"),
+        CalculationMethods.Iraq, "05:16 06:43 11:57 14:41 17:04 18:22"),
 };
 
 Console.WriteLine("case                          | ours (Fajr Sunrise Dhuhr Asr Maghrib Isha)   | reference                | max Δ");

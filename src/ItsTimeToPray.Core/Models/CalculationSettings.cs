@@ -38,6 +38,18 @@ public sealed record CalculationMethod
     public double? MaghribAngle { get; init; }
 
     /// <summary>
+    /// Extra seconds added to the raw sunset when deriving Maghrib, to keep
+    /// the displayed minute aligned with reference engines whose solar model
+    /// runs slightly later than ours. Measured against Al-awail's published
+    /// Mosul table (2021): its raw sunset is +14..+23 s after ours, so on days
+    /// where our raw lands in the last ~19 s before a full minute (e.g.
+    /// 2026-11-30: 16:52:49) the displayed minute would otherwise flip one
+    /// minute earlier than Al-awail's (4:57 vs 4:58). Zero for every method
+    /// except Iraq.
+    /// </summary>
+    public int MaghribDelaySeconds { get; init; }
+
+    /// <summary>
     /// Safety minutes the method's official authority adds on top of the
     /// astronomical times (e.g. Iraq's Diwan: Sunrise −2, Dhuhr +5, Asr +3,
     /// Maghrib +5). Applied before the user's manual offsets.
@@ -103,6 +115,8 @@ public static class CalculationMethods
     /// published by the Diwan to within a minute.
     /// Maghrib is +5 (not +4): verified against Al-awail's official Mosul
     /// table (city 1146031, raw sunset + 5) and the user's mosque clock.
+    /// <see cref="CalculationMethod.MaghribDelaySeconds"/> = 19 s keeps the
+    /// displayed minute identical to Al-awail's on minute-boundary days.
     /// </summary>
     public static readonly CalculationMethod Iraq =
         new()
@@ -110,6 +124,7 @@ public static class CalculationMethods
             Id = "iraq",
             FajrAngle = 18,
             IshaAngle = 17,
+            MaghribDelaySeconds = 19,
             DefaultOffsets = new PrayerOffsets { Sunrise = -2, Dhuhr = 5, Asr = 3, Maghrib = 5 }
         };
 

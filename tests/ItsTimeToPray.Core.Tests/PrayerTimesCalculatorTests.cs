@@ -121,6 +121,7 @@ public class PrayerTimesCalculatorTests
         Assert.Equal(-2, method.DefaultOffsets.Sunrise);
         Assert.Equal(3, method.DefaultOffsets.Asr);
         Assert.Equal(5, method.DefaultOffsets.Maghrib);
+        Assert.Equal(19, method.MaghribDelaySeconds);
         Assert.Equal(0, method.DefaultOffsets.Fajr);
         Assert.Equal(0, method.DefaultOffsets.Isha);
 
@@ -131,14 +132,36 @@ public class PrayerTimesCalculatorTests
             new CalculationParameters { Method = CalculationMethods.Iraq });
 
         // Same angles: Fajr and Isha are identical; only the safety minutes
-        // shift Sunrise (−2), Dhuhr (+5), Asr (+3) and Maghrib (+5).
-        // Maghrib +5 matches Al-awail's official Mosul table (raw + 5).
+        // shift Sunrise (−2), Dhuhr (+5), Asr (+3) and Maghrib (+5 + 19 s).
+        // The 19 s (MaghribDelaySeconds) keeps the displayed minute aligned
+        // with Al-awail's official Mosul table on minute-boundary days.
         Assert.Equal(plain.Fajr, iraq.Fajr);
         Assert.Equal(plain.Isha, iraq.Isha);
         Assert.Equal(plain.Sunrise!.Value.TotalMinutes - 2, iraq.Sunrise!.Value.TotalMinutes);
         Assert.Equal(plain.Dhuhr!.Value.TotalMinutes + 5, iraq.Dhuhr!.Value.TotalMinutes);
         Assert.Equal(plain.Asr!.Value.TotalMinutes + 3, iraq.Asr!.Value.TotalMinutes);
-        Assert.Equal(plain.Maghrib!.Value.TotalMinutes + 5, iraq.Maghrib!.Value.TotalMinutes);
+        Assert.Equal(
+            plain.Maghrib!.Value.TotalMinutes + 5 + 19.0 / 60.0,
+            iraq.Maghrib!.Value.TotalMinutes,
+            2);
+    }
+
+    [Fact]
+    public void IraqMethod_MaghribMinute_MatchesAwailOnBoundaryDay()
+    {
+        // Mosul 2026-11-30: the raw sunset 16:52:49 sits 11 seconds before the
+        // next full minute. Al-awail's engine runs ~18 s later, so it shows
+        // 4:58; without MaghribDelaySeconds ours would show 4:57:49 (the exact
+        // "missing one minute" the user reported).
+        var times = PrayerTimesCalculator.Calculate(
+            DateOnly.Parse("2026-11-30"),
+            new GeoCoordinates(36.335, 43.118),
+            3.0,
+            new CalculationParameters { Method = CalculationMethods.Iraq });
+
+        Assert.NotNull(times.Maghrib);
+        var totalMinutes = (int)times.Maghrib!.Value.TotalMinutes;
+        Assert.Equal(16 * 60 + 58, totalMinutes); // 16:58:08
     }
 
     [Fact]

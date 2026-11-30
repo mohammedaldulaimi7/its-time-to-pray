@@ -73,6 +73,12 @@ public static class PrayerTimesCalculator
             maghrib = sunset;
         }
 
+        // Some reference engines (Al-awail) derive sunset ~19 s later than we
+        // do; without this the displayed minute flips one earlier than theirs
+        // whenever the raw sunset lands in the last seconds before a minute.
+        if (maghrib is not null && method.MaghribDelaySeconds != 0)
+            maghrib += method.MaghribDelaySeconds / 3600.0;
+
         // --- Isha --------------------------------------------------------------
         double? isha;
         if (method.IshaIntervalMinutes is { } intervalMinutes)
