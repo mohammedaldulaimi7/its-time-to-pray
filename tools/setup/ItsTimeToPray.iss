@@ -17,9 +17,11 @@
 #define SrcRoot "..\.."
 #define PkgVersion "1.0.0.30"
 #define PkgName "com.itstimetopray.app"
-#define PkgDir SrcRoot + "\src\ItsTimeToPray.App\AppPackages\ItsTimeToPray.App_1.0.0.29_Test"
-#define MsixFile "ItsTimeToPray.App_1.0.0.29_x64.msix"
-#define CertFile "ItsTimeToPray.App_1.0.0.29_x64.cer"
+// The package folder and file names are derived from PkgVersion so a
+// version bump can never ship an older MSIX inside a newer-named setup.
+#define PkgDir SrcRoot + "\src\ItsTimeToPray.App\AppPackages\ItsTimeToPray.App_" + PkgVersion + "_Test"
+#define MsixFile "ItsTimeToPray.App_" + PkgVersion + "_x64.msix"
+#define CertFile "ItsTimeToPray.App_" + PkgVersion + "_x64.cer"
 #define DepFile PkgDir + "\Dependencies\x64\Microsoft.WindowsAppRuntime.1.8.msix"
 #define AppInstallDir "C:\Program Files\WindowsApps\com.itstimetopray.app_" + PkgVersion + "_x64__x7pa98qz33akr"
 #define AppExe AppInstallDir + "\ItsTimeToPray.App.exe"
