@@ -354,6 +354,21 @@
   <data name="AdhanInUse" xml:space="preserve">
     <value>مستخدم حاليًا</value>
   </data>
+  <data name="AdhanFajrLabel" xml:space="preserve">
+    <value>أذان الفجر</value>
+  </data>
+  <data name="AdhanFajrUse" xml:space="preserve">
+    <value>ضبط كأذان فجر</value>
+  </data>
+  <data name="AdhanFajrInUse" xml:space="preserve">
+    <value>أذان فجر حالي</value>
+  </data>
+  <data name="AdhanFajrCurrent" xml:space="preserve">
+    <value>أذان الفجر: {0}</value>
+  </data>
+  <data name="AdhanFajrChannelName" xml:space="preserve">
+    <value>أذان الفجر</value>
+  </data>
   <data name="AdhanDelete" xml:space="preserve">
     <value>حذف</value>
   </data>
@@ -364,7 +379,7 @@
     <value>صباح فخري (المدمج)</value>
   </data>
   <data name="AdhanCatalogSource" xml:space="preserve">
-    <value>المصدر: alfurqan.online (Assabile) — للاستخدام الشخصي</value>
+    <value>المصادر: alfurqan.online (Assabile) للأذانات · archive.org لأذانات الفجر — للاستخدام الشخصي</value>
   </data>
   <data name="AdhanLoading" xml:space="preserve">
     <value>جارٍ جلب القائمة…</value>

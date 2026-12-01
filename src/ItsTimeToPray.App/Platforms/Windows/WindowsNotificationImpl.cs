@@ -3,6 +3,7 @@ using System.IO;
 using Windows.Data.Xml.Dom;
 using Windows.UI.Notifications;
 using ItsTimeToPray.App.Resources.Languages;
+using ItsTimeToPray.Core.Models;
 
 namespace ItsTimeToPray.App.Services;
 
@@ -21,9 +22,13 @@ internal static class WindowsNotificationImpl
                 continue;
 
             var adhan = n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled;
+            // Only the Fajr moment may take the Fajr adhan — a recording
+            // that says "prayer is better than sleep" would be wrong here.
+            var fajr = adhan && n.Prayer == Prayer.Fajr && Settings.FajrAdhanFile.Length > 0;
             notifier.AddToSchedule(
-                new ScheduledToastNotification(BuildToast(n.Title, n.Body, n.Sound, adhan), when));
-            entries.Add($"{when:yyyy-MM-dd HH:mm:ss} id={n.Id} adhan={adhan} {n.Body}");
+                new ScheduledToastNotification(BuildToast(n.Title, n.Body, n.Sound, adhan, fajr), when));
+            entries.Add(
+                $"{when:yyyy-MM-dd HH:mm:ss} id={n.Id} adhan={adhan}{(fajr ? " fajr" : "")} {n.Body}");
         }
 
         LogSchedule(entries);
@@ -79,10 +84,11 @@ internal static class WindowsNotificationImpl
     // scenario="reminder" keeps the toast on screen until the user acts on it.
     // With the adhan toggle on, the toast plays the adhan file itself instead
     // of the default Windows notification sound.
-    private static XmlDocument BuildToast(string title, string body, bool sound, bool adhan)
+    private static XmlDocument BuildToast(
+        string title, string body, bool sound, bool adhan, bool fajr = false)
     {
         var audio = adhan
-            ? $"""<audio src="{AdhanAudioSrc()}" />"""
+            ? $"""<audio src="{AdhanAudioSrc(fajr)}" />"""
             : $"""<audio silent="{(sound ? "false" : "true")}" />""";
 
         var xml = $"""
@@ -113,18 +119,24 @@ internal static class WindowsNotificationImpl
     /// platform was seen never to open such a file, both for Show() and for
     /// the scheduled (AddToSchedule) path that real prayers use.
     ///
-    /// A selection is therefore toasted *from the package*: every catalog
-    /// adhan ships as Platforms\Windows\adhans\&lt;id&gt;.mp3 and is addressed
+    /// A selection is therefore toasted *from the package*: the Fajr adhans
+    /// and every catalog adhan ships as Platforms\Windows\adhans\&lt;id&gt;.mp3 and is addressed
     /// as ms-appx:///adhans/&lt;id&gt;.mp3, so the adhan chosen in Settings is
     /// what really sounds at prayer time. Anything the package does not carry
     /// (a hand-placed file, the test tone, an adhan added to the catalog after
     /// this build) falls back to the bundled one, and the settings page says
-    /// so next to the current-adhan line.
+    /// so next to the current-adhan line. On the Fajr moment the chosen Fajr
+    /// adhan wins over the general selection.
     /// </summary>
-    private static string AdhanAudioSrc() =>
-        PackagedAdhan(Settings.CustomAdhanFile) is { } name
+    private static string AdhanAudioSrc(bool fajr)
+    {
+        if (fajr && PackagedAdhan(Settings.FajrAdhanFile) is { } fajrName)
+            return "ms-appx:///adhans/" + fajrName;
+
+        return PackagedAdhan(Settings.CustomAdhanFile) is { } name
             ? "ms-appx:///adhans/" + name
             : "ms-appx:///adhan.mp3";
+    }
 
     /// <summary>
     /// File name of the selected adhan when it ships inside the package

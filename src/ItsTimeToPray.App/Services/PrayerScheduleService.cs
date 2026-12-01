@@ -29,7 +29,8 @@ public sealed record ScheduledNotification(
     string Body,
     bool Sound,
     bool Vibrate,
-    bool IsPrayerMoment);   // true at prayer time, false for lead-time reminders
+    bool IsPrayerMoment,    // true at prayer time, false for lead-time reminders
+    Prayer Prayer);         // which prayer — Fajr alone can pick its own adhan
 
 /// <summary>
 /// Turns the saved settings (manual city or GPS) into concrete prayer times
@@ -160,7 +161,7 @@ public sealed class PrayerScheduleService
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 0), atDevice, title,
                     $"{Localizer.Get($"NotifyNow_{prayer}")} — {timeText}", sound, vibrate,
-                    IsPrayerMoment: true));
+                    IsPrayerMoment: true, Prayer: prayer));
 
                 if (lead <= 0)
                     continue;
@@ -173,7 +174,7 @@ public sealed class PrayerScheduleService
                 var body = Localizer.Format("ReminderLead", prayerName, Localizer.MinutesPhrase(lead));
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 1), remindAt, title, body, sound, vibrate,
-                    IsPrayerMoment: false));
+                    IsPrayerMoment: false, Prayer: prayer));
             }
         }
 

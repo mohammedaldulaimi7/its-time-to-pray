@@ -348,6 +348,21 @@
   <data name="AdhanInUse" xml:space="preserve">
     <value>In use</value>
   </data>
+  <data name="AdhanFajrLabel" xml:space="preserve">
+    <value>Fajr adhan</value>
+  </data>
+  <data name="AdhanFajrUse" xml:space="preserve">
+    <value>Set as Fajr adhan</value>
+  </data>
+  <data name="AdhanFajrInUse" xml:space="preserve">
+    <value>Fajr adhan in use</value>
+  </data>
+  <data name="AdhanFajrCurrent" xml:space="preserve">
+    <value>Fajr adhan: {0}</value>
+  </data>
+  <data name="AdhanFajrChannelName" xml:space="preserve">
+    <value>Fajr adhan</value>
+  </data>
   <data name="AdhanDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -358,7 +373,7 @@
     <value>Sabah Fakhri (bundled)</value>
   </data>
   <data name="AdhanCatalogSource" xml:space="preserve">
-    <value>Source: alfurqan.online (Assabile) — personal use</value>
+    <value>Sources: alfurqan.online (Assabile) for the adhans · archive.org for the Fajr adhans — personal use</value>
   </data>
   <data name="AdhanLoading" xml:space="preserve">
     <value>Loading the list…</value>

@@ -171,6 +171,8 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         VibrateSwitch.IsToggled = Settings.VibrationEnabled;
         AdhanSwitch.IsToggled = Settings.AdhanEnabled;
         CurrentAdhanLabel.Text = Localizer.Format("AdhanCurrent", CurrentAdhanName());
+        CurrentFajrAdhanLabel.Text = Localizer.Format("AdhanFajrCurrent", CurrentFajrAdhanName());
+        CurrentFajrAdhanLabel.IsVisible = Settings.FajrAdhanFile.Length > 0;
         foreach (var (sw, prayer) in _notifySwitches)
             sw.IsToggled = Settings.GetNotify(prayer);
 
@@ -205,6 +207,27 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         }
 
         return Settings.CustomAdhanName;
+    }
+
+    /// <summary>
+    /// Display name of the Fajr adhan (or the note that none is chosen —
+    /// the general adhan then plays at dawn as it did before 1.0.0.30).
+    /// Arabized exactly like <see cref="CurrentAdhanName"/>, from the
+    /// fixed Fajr table instead of the API id table.
+    /// </summary>
+    private static string CurrentFajrAdhanName()
+    {
+        if (Settings.FajrAdhanFile.Length == 0 || Settings.FajrAdhanName.Length == 0)
+            return Localizer.Get("AdhanBundled");
+
+        if (Localizer.IsArabic)
+        {
+            var id = Path.GetFileNameWithoutExtension(Settings.FajrAdhanFile);
+            if (FajrAdhanCatalog.TryGet(id, out var fajr) && fajr.NameAr.Length > 0)
+                return fajr.NameAr;
+        }
+
+        return Settings.FajrAdhanName;
     }
 
     private static string FormatSigned(int value) => $"{value:+0;-0;0}";
@@ -446,8 +469,10 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         // than letting the choice look like it took effect. Refreshed on every
         // appearance, so it also tracks a change made in the catalogue.
         WindowsAdhanNoteLabel.IsVisible =
-            Settings.CustomAdhanFile.Length > 0 &&
-            WindowsNotificationImpl.PackagedAdhan(Settings.CustomAdhanFile) is null;
+            (Settings.CustomAdhanFile.Length > 0 &&
+             WindowsNotificationImpl.PackagedAdhan(Settings.CustomAdhanFile) is null) ||
+            (Settings.FajrAdhanFile.Length > 0 &&
+             WindowsNotificationImpl.PackagedAdhan(Settings.FajrAdhanFile) is null);
 #endif
     }
 

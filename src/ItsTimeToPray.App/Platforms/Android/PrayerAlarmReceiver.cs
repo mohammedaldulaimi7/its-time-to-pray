@@ -23,6 +23,13 @@ public class PrayerAlarmReceiver : BroadcastReceiver
     public const string ExtraAdhan = "adhan";
 
     /// <summary>
+    /// True when this alert is the Fajr moment with its own adhan chosen —
+    /// the dawn call is the only one saying "الصلاة خير من النوم", so it
+    /// needs its own channel and must not leak into the other prayers.
+    /// </summary>
+    public const string ExtraAdhanFajr = "adhanFajr";
+
+    /// <summary>
     /// The prayer moment as unix milliseconds. Without it a delivery cannot
     /// be judged at all — the 2026-11-21 incident rang prayers whose time was
     /// still days away, because the receiver only ever saw id + text.

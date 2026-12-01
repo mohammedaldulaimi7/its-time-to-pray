@@ -319,6 +319,14 @@
                     <Label x:Name="CurrentAdhanLabel"
                            FontSize="14"
                            TextColor="{StaticResource TextSecondary}" />
+                    <!-- The Fajr adhan is chosen apart from the other prayers
+                         (it is the one carrying "الصلاة خير من النوم"), so the
+                         settings say which one is standing, not only the
+                         general adhan. Shown from code-behind when set. -->
+                    <Label x:Name="CurrentFajrAdhanLabel"
+                           IsVisible="False"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
                     <!-- Windows can only play package audio in notifications, so a
                          downloaded adhan is never heard at prayer time: say so under
                          the line that names the active adhan. Shown from code-behind

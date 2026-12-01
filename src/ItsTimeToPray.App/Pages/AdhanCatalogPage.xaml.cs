@@ -20,19 +20,32 @@ public sealed class AdhanRow : INotifyPropertyChanged
 
     public string FileName => AdhanCatalogService.FileName(Entry.Id);
 
+    /// <summary>
+    /// True for the Fajr adhans of the fixed table: they are labeled and
+    /// activated apart from the ordinary catalog (the dawn call is the one
+    /// that carries "الصلاة خير من النوم").
+    /// </summary>
+    public bool IsFajr => FajrAdhanCatalog.IsFajr(Entry.Id);
+
     public bool Downloaded { get; set; }
 
     public bool Busy { get; set; }
 
     public double Progress { get; set; }
 
-    public bool InUse =>
-        Settings.CustomAdhanFile.Length > 0 && Settings.CustomAdhanFile == FileName;
+    public bool InUse => IsFajr
+        ? Settings.FajrAdhanFile.Length > 0 && Settings.FajrAdhanFile == FileName
+        : Settings.CustomAdhanFile.Length > 0 && Settings.CustomAdhanFile == FileName;
 
     public string Title
     {
         get
         {
+            if (IsFajr)
+                return FajrAdhanCatalog.TryGet(Entry.Id, out var fajr)
+                    ? fajr.Name(Localizer.IsArabic)
+                    : Entry.Name;
+
             if (Localizer.IsArabic && AdhanNamesAr.TryGet(Entry.Id, out var name, out _))
                 return name;
             return string.IsNullOrWhiteSpace(Entry.Name) ? Entry.Muezzin : Entry.Name;
@@ -45,6 +58,17 @@ public sealed class AdhanRow : INotifyPropertyChanged
         {
             var muezzin = Entry.Muezzin ?? string.Empty;
             var location = Entry.Location ?? string.Empty;
+
+            if (IsFajr)
+            {
+                // The name on the row is the muezzin himself; the line under
+                // it says what he is doing here: "أذان الفجر — مكة المكرمة".
+                location = FajrAdhanCatalog.TryGet(Entry.Id, out var fajr)
+                    ? fajr.Location(Localizer.IsArabic)
+                    : location;
+                var label = Localizer.Get("AdhanFajrLabel");
+                return location.Length == 0 ? label : $"{label} — {location}";
+            }
 
             if (Localizer.IsArabic)
             {
@@ -75,8 +99,8 @@ public sealed class AdhanRow : INotifyPropertyChanged
     public string ActionText => Busy
         ? Localizer.Format("AdhanDownloading", (int)Math.Round(Progress * 100))
         : !Downloaded ? Localizer.Get("AdhanDownload")
-        : InUse ? Localizer.Get("AdhanInUse")
-        : Localizer.Get("AdhanUse");
+        : InUse ? Localizer.Get(IsFajr ? "AdhanFajrInUse" : "AdhanInUse")
+        : Localizer.Get(IsFajr ? "AdhanFajrUse" : "AdhanUse");
 
     public bool ActionEnabled => !Busy && !InUse;
 
@@ -139,6 +163,7 @@ public partial class AdhanCatalogPage : ContentPage
         {
             var (list, fromCache) = await _service.LoadAsync(forceRefresh);
             _rows.Clear();
+            AddFajrRows();
             foreach (var entry in list)
                 _rows.Add(new AdhanRow(entry));
             List.ItemsSource = _rows;
@@ -150,7 +175,11 @@ public partial class AdhanCatalogPage : ContentPage
         }
         catch
         {
+            // The online list is gone — the Fajr muezzins still are not:
+            // they ship with the app, so the section the user opens this
+            // page for (the dawn adhan) stays reachable while offline.
             _rows.Clear();
+            AddFajrRows();
             List.ItemsSource = _rows;
             ShowStatus(Localizer.Get("AdhanCatalogError"));
         }
@@ -164,15 +193,36 @@ public partial class AdhanCatalogPage : ContentPage
     private async void OnRefreshClicked(object? sender, EventArgs e) =>
         await LoadAsync(forceRefresh: true);
 
+    /// <summary>
+    /// The Fajr muezzins, always first in the list: the dawn adhan is what
+    /// the user opens this page to find, and its rows must not depend on
+    /// the network — this table lives in the app.
+    /// </summary>
+    private void AddFajrRows()
+    {
+        foreach (var fajr in FajrAdhanCatalog.All)
+            _rows.Add(new AdhanRow(
+                new AdhanEntry(fajr.Id, fajr.NameEn, fajr.NameEn, fajr.LocationEn)));
+    }
+
     private void OnUseBundledClicked(object? sender, EventArgs e)
     {
-        if (Settings.CustomAdhanFile.Length == 0)
+        if (Settings.CustomAdhanFile.Length == 0 && Settings.FajrAdhanFile.Length == 0)
             return;
 
         AdhanSound.Unpublish(Settings.CustomAdhanUri);
         Settings.CustomAdhanFile = string.Empty;
         Settings.CustomAdhanUri = string.Empty;
         Settings.CustomAdhanName = string.Empty;
+
+        // Reverting means "the bundled adhan for everything", the default
+        // for every prayer including Fajr — otherwise a Fajr choice would
+        // have no way back.
+        AdhanSound.Unpublish(Settings.FajrAdhanUri);
+        Settings.FajrAdhanFile = string.Empty;
+        Settings.FajrAdhanUri = string.Empty;
+        Settings.FajrAdhanName = string.Empty;
+
         RefreshRows();
         Reschedule();
     }
@@ -243,6 +293,12 @@ public partial class AdhanCatalogPage : ContentPage
 
     private void UseRow(AdhanRow row)
     {
+        if (row.IsFajr)
+        {
+            UseFajrRow(row);
+            return;
+        }
+
         // Publish first: if the platform refuses, the previous adhan stays active.
         var uri = AdhanSound.Publish(AdhanCatalogService.PathFor(row.Entry.Id));
         if (uri is null)
@@ -266,6 +322,35 @@ public partial class AdhanCatalogPage : ContentPage
         HideStatus();
     }
 
+    /// <summary>
+    /// The Fajr slot, filled on its own: the dawn adhan is chosen apart
+    /// from the others so the five daytime prayers keep the adhan they
+    /// already had (the behaviour before 1.0.0.30 was one adhan for all).
+    /// </summary>
+    private void UseFajrRow(AdhanRow row)
+    {
+        var uri = AdhanSound.Publish(AdhanCatalogService.PathFor(row.Entry.Id));
+        if (uri is null)
+        {
+            ShowStatus(Localizer.Get("AdhanUseError"));
+            return;
+        }
+
+        if (Settings.FajrAdhanUri.Length > 0 && Settings.FajrAdhanUri != uri)
+            AdhanSound.Unpublish(Settings.FajrAdhanUri);
+
+        Settings.FajrAdhanFile = row.FileName;
+        Settings.FajrAdhanUri = uri;
+        Settings.FajrAdhanName = string.IsNullOrWhiteSpace(row.Entry.Muezzin)
+            ? row.Entry.Name
+            : row.Entry.Muezzin;
+        Settings.AdhanEnabled = true;
+
+        RefreshRows();
+        Reschedule();
+        HideStatus();
+    }
+
     private void OnRowDeleteClicked(object? sender, EventArgs e)
     {
         if (sender is not BindableObject { BindingContext: AdhanRow row })
@@ -273,10 +358,20 @@ public partial class AdhanCatalogPage : ContentPage
 
         if (row.InUse)
         {
-            AdhanSound.Unpublish(Settings.CustomAdhanUri);
-            Settings.CustomAdhanFile = string.Empty;
-            Settings.CustomAdhanUri = string.Empty;
-            Settings.CustomAdhanName = string.Empty;
+            if (row.IsFajr)
+            {
+                AdhanSound.Unpublish(Settings.FajrAdhanUri);
+                Settings.FajrAdhanFile = string.Empty;
+                Settings.FajrAdhanUri = string.Empty;
+                Settings.FajrAdhanName = string.Empty;
+            }
+            else
+            {
+                AdhanSound.Unpublish(Settings.CustomAdhanUri);
+                Settings.CustomAdhanFile = string.Empty;
+                Settings.CustomAdhanUri = string.Empty;
+                Settings.CustomAdhanName = string.Empty;
+            }
         }
 
         AdhanCatalogService.Delete(row.Entry.Id);

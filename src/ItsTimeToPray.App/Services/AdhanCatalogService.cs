@@ -26,6 +26,17 @@ public sealed class AdhanCatalogService
     /// <summary>Absolute path of a downloaded adhan (may not exist yet).</summary>
     public static string PathFor(string id) => Path.Combine(Dir, FileName(id));
 
+    /// <summary>
+    /// Where a given id's MP3 is fetched from: the Fajr adhans come from
+    /// their own table (the online catalog has no Fajr entries), the rest
+    /// from the serving API. Only used by an explicit download tap.
+    /// </summary>
+    public static string AudioUrlFor(string id)
+    {
+        var fajr = FajrAdhanCatalog.AudioUrl(id);
+        return fajr.Length > 0 ? fajr : BaseUrl + "/api/v1/athan/" + id;
+    }
+
     public static bool IsDownloaded(string id) => File.Exists(PathFor(id));
 
     /// <summary>
@@ -93,7 +104,7 @@ public sealed class AdhanCatalogService
         try
         {
             using var response = await Http.GetAsync(
-                $"{BaseUrl}/api/v1/athan/{entry.Id}", HttpCompletionOption.ResponseHeadersRead);
+                AudioUrlFor(entry.Id), HttpCompletionOption.ResponseHeadersRead);
             response.EnsureSuccessStatusCode();
 
             var total = response.Content.Headers.ContentLength ?? -1;

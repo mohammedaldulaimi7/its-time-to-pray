@@ -34,5 +34,8 @@ packages/
 *.log
 *.tmp
 
+# Setup build output (the deliverable goes to Downloads, not to git)
+dist/
+
 # The user's own dated report file — kept on disk, never versioned
 تقرير-كامل.md

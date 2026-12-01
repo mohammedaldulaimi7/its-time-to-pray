@@ -199,6 +199,35 @@ public static class Settings
         set => Preferences.Default.Set("adhan_name", value);
     }
 
+    // --- Fajr adhan (a second slot: the dawn call alone carries
+    //     "الصلاة خير من النوم", so it is chosen apart from the adhan of
+    //     the other five prayers; empty = the Fajr adhan follows the line
+    //     above, which is also the pre-30 behaviour).
+
+    /// <summary>
+    /// File name of the downloaded Fajr adhan in use
+    /// (in AppDataDirectory/adhans/); empty = no separate Fajr adhan.
+    /// </summary>
+    public static string FajrAdhanFile
+    {
+        get => Preferences.Default.Get("fajr_adhan_file", string.Empty);
+        set => Preferences.Default.Set("fajr_adhan_file", value);
+    }
+
+    /// <summary>Platform URI of the Fajr adhan (Android publish; empty on Windows).</summary>
+    public static string FajrAdhanUri
+    {
+        get => Preferences.Default.Get("fajr_adhan_uri", string.Empty);
+        set => Preferences.Default.Set("fajr_adhan_uri", value);
+    }
+
+    /// <summary>Display name of the Fajr adhan (muezzin) for the settings line.</summary>
+    public static string FajrAdhanName
+    {
+        get => Preferences.Default.Get("fajr_adhan_name", string.Empty);
+        set => Preferences.Default.Set("fajr_adhan_name", value);
+    }
+
     // --- First-run setup ----------------------------------------------------
 
     /// <summary>
