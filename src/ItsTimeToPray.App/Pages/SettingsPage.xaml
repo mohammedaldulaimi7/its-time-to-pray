@@ -35,6 +35,23 @@
                     Clicked="OnShortcutsClicked"
                     IsVisible="{OnPlatform WinUI=True, Android=False}"
                     SemanticProperties.Description="{lang:Translate MenuShortcuts}" />
+
+            <!--
+                Updates. The version label carries the number the build really
+                ships (1.0.42) rather than the display version every build
+                shares, and the button is the check the user asks for: no
+                daily gate, and an answer spoken either way — "up to date" is
+                a result too, not the absence of one.
+            -->
+            <Label x:Name="VersionLabel"
+                   HorizontalOptions="Center"
+                   SemanticProperties.Description="{lang:Translate CurrentVersion}" />
+            <Button x:Name="CheckUpdateButton"
+                    Text="{lang:Translate UpdateCheckNow}"
+                    Clicked="OnCheckUpdateClicked"
+                    SemanticProperties.Description="{lang:Translate UpdateCheckNow}" />
+            <Label x:Name="UpdateStatusLabel"
+                   HorizontalOptions="Center" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

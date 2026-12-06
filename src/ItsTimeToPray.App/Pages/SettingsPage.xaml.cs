@@ -1,3 +1,5 @@
+using ItsTimeToPray.App.Resources.Languages;
+using ItsTimeToPray.App.Services;
 using Microsoft.Maui.Controls;
 
 namespace ItsTimeToPray.App.Pages;
@@ -25,4 +27,53 @@ public partial class SettingsPage : ContentPage
 
     private async void OnShortcutsClicked(object? sender, EventArgs e) =>
         await OpenSection("shortcuts");
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Re-read on every appearance: the language may have been changed on
+        // another page since this one was last shown.
+        VersionLabel.Text = Localizer.Format(
+            "CurrentVersion", UpdateService.CurrentVersionLabel());
+        UpdateStatusLabel.Text = string.Empty;
+    }
+
+    /// <summary>
+    /// The check the user asks for. Nothing here is throttled — a tap is
+    /// the one thing allowed to spend the request at once — and every path
+    /// ends in words, because "no update" is a result worth saying out loud
+    /// rather than silence the user has to interpret.
+    /// </summary>
+    private async void OnCheckUpdateClicked(object? sender, EventArgs e)
+    {
+        CheckUpdateButton.IsEnabled = false;
+        UpdateStatusLabel.Text = Localizer.Get("UpdateChecking");
+
+        UpdateService.UpdateCheckOutcome outcome;
+        try
+        {
+            outcome = await UpdateService.CheckNowAsync();
+        }
+        finally
+        {
+            CheckUpdateButton.IsEnabled = true;
+        }
+
+        var message = outcome switch
+        {
+            UpdateService.UpdateCheckOutcome.UpToDate => Localizer.Get("UpdateUpToDate"),
+            UpdateService.UpdateCheckOutcome.UpdateAvailable => Localizer.Get("UpdateFound"),
+            _ => Localizer.Get("UpdateCheckFailed"),
+        };
+
+        UpdateStatusLabel.Text = message;
+
+        // An update already spoke for itself through the offer dialog, so
+        // only the quiet outcomes need repeating — and a dialog is the one
+        // announcement every screen reader on every platform makes.
+        if (outcome != UpdateService.UpdateCheckOutcome.UpdateAvailable)
+            await Shell.Current.DisplayAlertAsync(
+                Localizer.Get("UpdateCheckNow"), message, Localizer.Get("UpdateOk"));
+    }
 }

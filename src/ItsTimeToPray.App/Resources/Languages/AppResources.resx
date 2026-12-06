@@ -231,6 +231,24 @@
   <data name="UpdateOk" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="UpdateCheckNow" xml:space="preserve">
+    <value>Check for updates now</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>You are up to date.</value>
+  </data>
+  <data name="UpdateFound" xml:space="preserve">
+    <value>A newer version is available.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates. Check your connection and try again.</value>
+  </data>
+  <data name="CurrentVersion" xml:space="preserve">
+    <value>Current version: {0}</value>
+  </data>
 
   <!-- Notifications -->
   <data name="NotificationsPermissionNeeded" xml:space="preserve">

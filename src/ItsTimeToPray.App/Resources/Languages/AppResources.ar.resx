@@ -231,6 +231,24 @@
   <data name="UpdateOk" xml:space="preserve">
     <value>حسناً</value>
   </data>
+  <data name="UpdateCheckNow" xml:space="preserve">
+    <value>فحص التحديث الآن</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>جارٍ الفحص عن تحديثات…</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>أنت على أحدث إصدار.</value>
+  </data>
+  <data name="UpdateFound" xml:space="preserve">
+    <value>يتوفر إصدار أحدث.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>تعذّر الفحص عن تحديثات. تحقق من اتصالك بالإنترنت وحاول مجدداً.</value>
+  </data>
+  <data name="CurrentVersion" xml:space="preserve">
+    <value>الإصدار الحالي: {0}</value>
+  </data>
 
   <!-- الإشعارات -->
   <data name="NotificationsPermissionNeeded" xml:space="preserve">

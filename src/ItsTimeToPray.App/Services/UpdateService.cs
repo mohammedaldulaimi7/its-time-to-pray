@@ -56,6 +56,13 @@ public static class UpdateService
         [JsonPropertyName("apkUrl")]
         public string ApkUrl { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Where Windows finds its own package. May be absolute (GitHub
+        /// Releases lives on another host) or a bare name on the site.
+        /// </summary>
+        [JsonPropertyName("msixUrl")]
+        public string MsixUrl { get; set; } = string.Empty;
+
         [JsonPropertyName("mandatory")]
         public bool Mandatory { get; set; }
 
@@ -99,18 +106,23 @@ public static class UpdateService
         }
     }
 
-    private static async Task CheckCoreAsync()
+    /// <summary>
+    /// Fetches update.json and stamps the daily clock. The stamp is written
+    /// whatever the answer says, so a dismissed prompt returns tomorrow
+    /// instead of at the very next launch.
+    /// </summary>
+    private static async Task<UpdateManifest?> FetchManifestAsync()
     {
         var json = await Http.GetStringAsync(SiteBase.TrimEnd('/') + "/update.json");
         var manifest = JsonSerializer.Deserialize<UpdateManifest>(json);
 
-        // The server answered: remember the check whatever it said, so a
-        // dismissed prompt returns tomorrow instead of at the next launch.
         Settings.LastUpdateCheckTicks = DateTime.UtcNow.Ticks;
+        return manifest;
+    }
 
-        if (manifest is null || manifest.VersionCode <= CurrentVersionCode())
-            return;
-
+    /// <summary>Asks the user and, on a yes, downloads and installs.</summary>
+    private static async Task OfferAsync(UpdateManifest manifest)
+    {
         var shell = Shell.Current;
         if (shell is null)
             return;
@@ -138,6 +150,15 @@ public static class UpdateService
 
         if (go)
             await DownloadAndInstallAsync(manifest);
+    }
+
+    private static async Task CheckCoreAsync()
+    {
+        var manifest = await FetchManifestAsync();
+        if (manifest is null || manifest.VersionCode <= CurrentVersionCode())
+            return;
+
+        await OfferAsync(manifest);
     }
 
     /// <summary>Release notes in the active language, falling back to the other one.</summary>
@@ -173,7 +194,14 @@ public static class UpdateService
 
         var directory = Path.Combine(FileSystem.CacheDirectory, "updates");
         Directory.CreateDirectory(directory);
-        var apk = Path.Combine(directory, "app.apk");
+
+#if WINDOWS
+        var target = Path.Combine(directory, "update.msix");
+        var url = ResolveMsixUrl(manifest.MsixUrl);
+#else
+        var target = Path.Combine(directory, "app.apk");
+        var url = ResolveApkUrl(manifest.ApkUrl);
+#endif
 
         var bar = new ProgressBar { Progress = 0 };
         var modal = new ContentPage
@@ -204,7 +232,7 @@ public static class UpdateService
             pushed = true;
 
             await DownloadAsync(
-                ResolveApkUrl(manifest.ApkUrl), apk,
+                url, target,
                 new Progress<double>(progress => bar.Progress = progress),
                 CancellationToken.None);
         }
@@ -223,7 +251,11 @@ public static class UpdateService
 
         try
         {
-            InstallApk(apk);
+#if WINDOWS
+            LaunchMsix(target);
+#else
+            InstallApk(target);
+#endif
         }
         catch
         {
@@ -257,6 +289,17 @@ public static class UpdateService
 
     private static Uri ResolveApkUrl(string apkUrl) =>
         new(new Uri(SiteBase.TrimEnd('/') + "/"), apkUrl);
+
+    /// <summary>
+    /// msixUrl may be absolute — GitHub Releases lives on another host —
+    /// or a bare file name sitting on the site itself. An empty value
+    /// degrades to the site root, which is not a zip, so the download
+    /// guard rejects it before anything can be installed.
+    /// </summary>
+    private static Uri ResolveMsixUrl(string msixUrl) =>
+        msixUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? new Uri(msixUrl)
+            : new Uri(new Uri(SiteBase.TrimEnd('/') + "/"), msixUrl);
 
     /// <summary>
     /// Streams the APK to disk, verifies it really is a zip (an HTML error
@@ -316,7 +359,7 @@ public static class UpdateService
 
             token.ThrowIfCancellationRequested();
 
-            if (!LooksLikeApk(temp))
+            if (!LooksLikeZip(temp))
                 throw new InvalidDataException("not a zip");
 
             File.Move(temp, target, overwrite: true);
@@ -337,7 +380,7 @@ public static class UpdateService
     }
 
     /// <summary>The first two bytes of every zip/APK: "PK".</summary>
-    private static bool LooksLikeApk(string path)
+    private static bool LooksLikeZip(string path)
     {
         try
         {
@@ -351,7 +394,12 @@ public static class UpdateService
         }
     }
 
-    /// <summary>versionCode of the installed build — the gate for "is anything newer".</summary>
+    /// <summary>
+    /// versionCode of the installed build — the gate for "is anything newer".
+    /// Android calls the number versionCode; Windows keeps the very same
+    /// number in the revision of its package version (1.0.0.42), so one
+    /// comparison answers for both platforms.
+    /// </summary>
     private static long CurrentVersionCode()
     {
 #if ANDROID
@@ -367,9 +415,76 @@ public static class UpdateService
 #pragma warning disable CS0618 // versionCode: the only option below API 28
         return info.VersionCode;
 #pragma warning restore CS0618
+#elif WINDOWS
+        return Windows.ApplicationModel.Package.Current.Id.Version.Revision;
 #else
-        return 0; // unreachable: the caller is Android-only.
+        return 0;
 #endif
+    }
+
+    /// <summary>
+    /// The installed version in the site's own words — 1.0.42 — so the
+    /// settings page can show a number the user can hold against a release.
+    /// </summary>
+    public static string CurrentVersionLabel() =>
+        $"{AppInfo.Current.VersionString}.{CurrentVersionCode()}";
+
+    /// <summary>What a manual check found, so the page can say it in words.</summary>
+    public enum UpdateCheckOutcome
+    {
+        /// <summary>The site is not configured yet — there is nothing to ask.</summary>
+        NotConfigured,
+
+        /// <summary>Another check is still in flight.</summary>
+        Busy,
+
+        /// <summary>The installed build is the newest one published.</summary>
+        UpToDate,
+
+        /// <summary>A newer build exists; the offer dialog has been shown.</summary>
+        UpdateAvailable,
+
+        /// <summary>No answer — offline, or the site did not reply.</summary>
+        Failed,
+    }
+
+    /// <summary>
+    /// The check the user asks for: no daily gate, both platforms, and a
+    /// spoken answer either way. The launch hook keeps its own throttle —
+    /// a deliberate tap is the one thing allowed to spend the request at
+    /// once, which is the whole point of having a button.
+    /// </summary>
+    public static async Task<UpdateCheckOutcome> CheckNowAsync()
+    {
+        if (!IsConfigured)
+            return UpdateCheckOutcome.NotConfigured;
+
+        if (_busy)
+            return UpdateCheckOutcome.Busy;
+
+        _busy = true;
+        try
+        {
+            var manifest = await FetchManifestAsync();
+            if (manifest is null)
+                return UpdateCheckOutcome.Failed;
+
+            if (manifest.VersionCode <= CurrentVersionCode())
+                return UpdateCheckOutcome.UpToDate;
+
+            await OfferAsync(manifest);
+            return UpdateCheckOutcome.UpdateAvailable;
+        }
+        catch
+        {
+            // Offline, TLS, a hostile proxy, an HTML error page: all of them
+            // are "could not check", never "no update".
+            return UpdateCheckOutcome.Failed;
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
 #if ANDROID
@@ -396,4 +511,17 @@ public static class UpdateService
         context.StartActivity(intent);
 #endif
     }
+
+#if WINDOWS
+    /// <summary>
+    /// Hands the downloaded package to App Installer, which shows the real
+    /// consent dialog and does the registering — the same path a double
+    /// click in Explorer takes, so nothing has to run elevated.
+    /// </summary>
+    private static void LaunchMsix(string path) =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path)
+        {
+            UseShellExecute = true,
+        });
+#endif
 }
