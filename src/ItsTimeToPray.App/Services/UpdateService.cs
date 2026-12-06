@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ItsTimeToPray.App.Resources.Languages;
@@ -34,9 +36,25 @@ public static class UpdateService
     /// <summary>
     /// The same silent-line rule as the adhan catalog: every read restarts
     /// this clock, so a link that crawls but moves may take as long as it
-    /// needs while one that stops moving fails in seconds.
+    /// needs while one that stops moving gives up. A minute, not twenty
+    /// seconds — a poor line pauses without meaning it has died, and the
+    /// old figure threw away an hour of downloading over one such pause.
     /// </summary>
-    private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Pieces the package is fetched in. One patient stream measured about
+    /// 30 KB/s on a slow line, which is over an hour for 124 MB; the same
+    /// line answers several ranged requests at once, and a range that dies
+    /// only holds up its own slice of the file.
+    /// </summary>
+    private const int DownloadChunks = 6;
+
+    /// <summary>
+    /// Attempts per range. A range resumes from the bytes it already has,
+    /// so retrying costs the tail of that slice rather than the whole file.
+    /// </summary>
+    private const int RangeAttempts = 4;
 
     /// <summary>One check at a time — OnAppearing can fire again mid-fetch.</summary>
     private static bool _busy;
@@ -302,9 +320,14 @@ public static class UpdateService
             : new Uri(new Uri(SiteBase.TrimEnd('/') + "/"), msixUrl);
 
     /// <summary>
-    /// Streams the APK to disk, verifies it really is a zip (an HTML error
-    /// page must never reach the installer), then atomically replaces the
-    /// previous download.
+    /// Fetches the package to disk, verifies it really is a zip (an HTML
+    /// error page must never reach the installer), then atomically replaces
+    /// the previous download.
+    ///
+    /// The work is split into ranged requests over one pre-sized file: a
+    /// single stream on a poor line took over an hour, and one silent
+    /// stretch used to discard everything already read. Here a range that
+    /// dies resumes from its own offset, so a retry costs seconds.
     /// </summary>
     private static async Task DownloadAsync(
         Uri url, string target, IProgress<double>? progress, CancellationToken token)
@@ -313,48 +336,31 @@ public static class UpdateService
 
         try
         {
-            using var response = await Http.GetAsync(
-                url, HttpCompletionOption.ResponseHeadersRead, token);
-            response.EnsureSuccessStatusCode();
+            var (total, ranges) = await ProbeAsync(url, token);
 
-            var total = response.Content.Headers.ContentLength ?? -1;
-            await using (var input = await response.Content.ReadAsStreamAsync(token))
-            await using (var output = File.Create(temp))
+            // Split first — the fast path. If it cannot finish (a range
+            // that will not heal, a server that stopped honoring them),
+            // the single patient stream takes over rather than throwing
+            // the whole attempt away.
+            if (total > 0 && ranges)
             {
-                // One clock per read, restarted by every byte that arrives:
-                // it bounds silence, not transfer time.
-                using var stall = CancellationTokenSource.CreateLinkedTokenSource(token);
-
-                var buffer = new byte[81920];
-                long sent = 0;
-                while (true)
+                try
                 {
-                    stall.CancelAfter(StallTimeout);
-
-                    int read;
-                    try
-                    {
-                        read = await input.ReadAsync(
-                            buffer.AsMemory(0, buffer.Length), stall.Token);
-                    }
-                    catch (OperationCanceledException) when (!token.IsCancellationRequested)
-                    {
-                        // Our clock, not the caller's: the line stopped talking.
-                        throw new TimeoutException(
-                            $"no data for {StallTimeout.TotalSeconds:0} seconds");
-                    }
-
-                    if (read <= 0)
-                        break;
-
-                    await output.WriteAsync(buffer.AsMemory(0, read), token);
-                    sent += read;
-                    if (total > 0)
-                        progress?.Report(Math.Min(1.0, (double)sent / total));
+                    await DownloadRangedAsync(url, temp, total, progress, token);
                 }
-
-                if (sent < 10_000)
-                    throw new InvalidDataException("file too small to be an APK");
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    // The user pressed cancel — not a failure to recover from.
+                    throw;
+                }
+                catch
+                {
+                    await DownloadSingleAsync(url, temp, progress, token);
+                }
+            }
+            else
+            {
+                await DownloadSingleAsync(url, temp, progress, token);
             }
 
             token.ThrowIfCancellationRequested();
@@ -377,6 +383,242 @@ public static class UpdateService
                 // A leftover .tmp is harmless.
             }
         }
+    }
+
+    /// <summary>
+    /// Asks the server how big the package is and whether it serves byte
+    /// ranges. The redirect is followed for the answer — the real length
+    /// and the Accept-Ranges header live at the end of it — but the final
+    /// URL is thrown away: it is a signed link that dies in an hour, and a
+    /// poor line can outlive that. Every actual request goes to the
+    /// original URL instead, and the server hands each one a fresh signed
+    /// link of its own.
+    /// </summary>
+    private static async Task<(long Total, bool Ranges)> ProbeAsync(
+        Uri url, CancellationToken token)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Head, url);
+            using var response = await Http.SendAsync(
+                request, HttpCompletionOption.ResponseHeadersRead, token);
+
+            var total = response.Content.Headers.ContentLength ?? -1;
+            var ranges = response.Headers.AcceptRanges.Contains("bytes");
+
+            return (total, ranges);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            // No probe, no ranges: the plain stream still has a chance.
+            return (-1, false);
+        }
+    }
+
+    /// <summary>One file, six writers, each owning a fixed slice of it.</summary>
+    private static async Task DownloadRangedAsync(
+        Uri url, string path, long total, IProgress<double>? progress, CancellationToken token)
+    {
+        var chunkSize = (total + DownloadChunks - 1) / DownloadChunks;
+        var done = new long[DownloadChunks];
+
+        using var output = new FileStream(
+            path, FileMode.Create, FileAccess.Write, FileShare.None, 81920);
+        output.SetLength(total);
+
+        var slices = new List<Task>(DownloadChunks);
+        for (var i = 0; i < DownloadChunks; i++)
+        {
+            var index = i;
+            var start = index * chunkSize;
+            var end = Math.Min(total - 1, start + chunkSize - 1);
+            slices.Add(Task.Run(
+                () => FetchSliceAsync(url, output, start, end, index, done, total, progress, token),
+                token));
+        }
+
+        await Task.WhenAll(slices);
+    }
+
+    /// <summary>
+    /// One range, retried until it is whole. Every attempt picks up from
+    /// the bytes already written for this range, so a connection that drops
+    /// at 90% costs the last few megabytes rather than the whole file.
+    /// </summary>
+    private static async Task FetchSliceAsync(
+        Uri url, FileStream output, long start, long end, int index, long[] done,
+        long total, IProgress<double>? progress, CancellationToken token)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await FetchSliceOnceAsync(url, output, start, end, index, done, total, progress, token);
+                return;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch when (attempt < RangeAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt), token);
+            }
+        }
+    }
+
+    private static async Task FetchSliceOnceAsync(
+        Uri url, FileStream output, long start, long end, int index, long[] done,
+        long total, IProgress<double>? progress, CancellationToken token)
+    {
+        var position = start + Interlocked.Read(ref done[index]);
+        if (position > end)
+            return;
+
+        var remaining = end - position + 1;
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Range = new RangeHeaderValue(position, end);
+
+        using var response = await Http.SendAsync(
+            request, HttpCompletionOption.ResponseHeadersRead, token);
+
+        // A 200 here means the range was quietly ignored — writing it at
+        // this offset would corrupt the package, so refuse instead.
+        if (response.StatusCode != HttpStatusCode.PartialContent)
+            throw new InvalidOperationException(
+                $"range {position}-{end} answered {(int)response.StatusCode}");
+
+        await using var input = await response.Content.ReadAsStreamAsync(token);
+
+        var buffer = new byte[81920];
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+        while (remaining > 0)
+        {
+            // One clock per read, restarted by every byte that arrives:
+            // it bounds silence, not transfer time.
+            stall.CancelAfter(StallTimeout);
+
+            int read;
+            try
+            {
+                read = await input.ReadAsync(
+                    buffer.AsMemory(0, buffer.Length), stall.Token);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                // Our clock, not the caller's: the line stopped talking.
+                throw new TimeoutException(
+                    $"no data for {StallTimeout.TotalSeconds:0} seconds");
+            }
+
+            if (read <= 0)
+                break;
+
+            // The server answers with exactly the range asked for; clamping
+            // keeps a misbehaving one from spilling into the next slice.
+            var take = (int)Math.Min(read, remaining);
+
+            lock (output)
+            {
+                output.Position = position;
+                output.Write(buffer, 0, take);
+            }
+
+            position += take;
+            remaining -= take;
+            Interlocked.Add(ref done[index], take);
+            progress?.Report(ProgressOf(done, total));
+        }
+
+        if (remaining > 0)
+            throw new IOException($"range {start}-{end} stopped short by {remaining} bytes");
+    }
+
+    /// <summary>Bytes fetched across all slices, as a fraction of the file.</summary>
+    private static double ProgressOf(long[] done, long total)
+    {
+        long sum = 0;
+        for (var i = 0; i < done.Length; i++)
+            sum += Interlocked.Read(ref done[i]);
+
+        return Math.Min(1.0, (double)sum / total);
+    }
+
+    /// <summary>
+    /// The patient single stream, kept for servers that will not split the
+    /// file. It restarts from zero on each try — the ranged path is the one
+    /// expected to carry a large package over a poor line.
+    /// </summary>
+    private static async Task DownloadSingleAsync(
+        Uri url, string path, IProgress<double>? progress, CancellationToken token)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await DownloadSingleOnceAsync(url, path, progress, token);
+                return;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch when (attempt < RangeAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt), token);
+            }
+        }
+    }
+
+    private static async Task DownloadSingleOnceAsync(
+        Uri url, string path, IProgress<double>? progress, CancellationToken token)
+    {
+        using var response = await Http.GetAsync(
+            url, HttpCompletionOption.ResponseHeadersRead, token);
+        response.EnsureSuccessStatusCode();
+
+        var total = response.Content.Headers.ContentLength ?? -1;
+        await using var input = await response.Content.ReadAsStreamAsync(token);
+        await using var output = File.Create(path);
+
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+        var buffer = new byte[81920];
+        long sent = 0;
+        while (true)
+        {
+            stall.CancelAfter(StallTimeout);
+
+            int read;
+            try
+            {
+                read = await input.ReadAsync(
+                    buffer.AsMemory(0, buffer.Length), stall.Token);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                // Our clock, not the caller's: the line stopped talking.
+                throw new TimeoutException(
+                    $"no data for {StallTimeout.TotalSeconds:0} seconds");
+            }
+
+            if (read <= 0)
+                break;
+
+            await output.WriteAsync(buffer.AsMemory(0, read), token);
+            sent += read;
+            if (total > 0)
+                progress?.Report(Math.Min(1.0, (double)sent / total));
+        }
+
+        if (sent < 10_000)
+            throw new InvalidDataException("file too small to be an APK");
     }
 
     /// <summary>The first two bytes of every zip/APK: "PK".</summary>

@@ -4,7 +4,8 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  xmlns:desktop7="http://schemas.microsoft.com/appx/manifest/desktop/windows10/7"
+  IgnorableNamespaces="uap rescap desktop7">
 
   <Identity Name="maui-package-name-placeholder" Publisher="CN=ItsTimeToPray Dev" Version="0.0.0.0" />
 
@@ -36,6 +37,20 @@
         <uap:DefaultTile Square71x71Logo="$placeholder$.png" Wide310x150Logo="$placeholder$.png" Square310x310Logo="$placeholder$.png" />
         <uap:SplashScreen Image="$placeholder$.png" />
       </uap:VisualElements>
+
+      <!--
+        A desktop shortcut the package owns: Windows creates it at install
+        and rewrites it on every upgrade, so it can never point at a stale
+        version folder the way a hand-made .lnk would.
+      -->
+      <Extensions>
+        <desktop7:Extension Category="windows.shortcut">
+          <desktop7:Shortcut
+            File="$(Desktop)\It's Time to Pray.lnk"
+            Icon="[{Package}]\appicon.ico"
+            Description="It's Time to Pray" />
+        </desktop7:Extension>
+      </Extensions>
     </Application>
   </Applications>
 
