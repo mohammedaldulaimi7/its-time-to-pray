@@ -38,14 +38,19 @@
 
             <!--
                 Updates. The version label carries the number the build really
-                ships (1.0.42) rather than the display version every build
+                ships (1.0.43) rather than the display version every build
                 shares, and the button is the check the user asks for: no
                 daily gate, and an answer spoken either way — "up to date" is
                 a result too, not the absence of one.
+
+                The label deliberately has no SemanticProperties.Description:
+                a description is read in preference to the text, and the
+                resource still holds the literal "{0}", so a screen reader
+                would announce the placeholder instead of the version. Code
+                points the description at the formatted sentence instead.
             -->
             <Label x:Name="VersionLabel"
-                   HorizontalOptions="Center"
-                   SemanticProperties.Description="{lang:Translate CurrentVersion}" />
+                   HorizontalOptions="Center" />
             <Button x:Name="CheckUpdateButton"
                     Text="{lang:Translate UpdateCheckNow}"
                     Clicked="OnCheckUpdateClicked"

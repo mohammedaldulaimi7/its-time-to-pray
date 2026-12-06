@@ -423,11 +423,19 @@ public static class UpdateService
     }
 
     /// <summary>
-    /// The installed version in the site's own words — 1.0.42 — so the
+    /// The installed version in the site's own words — 1.0.43 — so the
     /// settings page can show a number the user can hold against a release.
+    /// Android reports the display version ("1.0") and Windows the whole
+    /// package version ("1.0.0.43"), so the first two parts are taken and
+    /// the revision appended: doing it blindly would print 1.0.0.43.43.
     /// </summary>
-    public static string CurrentVersionLabel() =>
-        $"{AppInfo.Current.VersionString}.{CurrentVersionCode()}";
+    public static string CurrentVersionLabel()
+    {
+        var code = CurrentVersionCode();
+        var parts = AppInfo.Current.VersionString.Split('.');
+        var head = parts.Length >= 2 ? $"{parts[0]}.{parts[1]}" : AppInfo.Current.VersionString;
+        return $"{head}.{code}";
+    }
 
     /// <summary>What a manual check found, so the page can say it in words.</summary>
     public enum UpdateCheckOutcome

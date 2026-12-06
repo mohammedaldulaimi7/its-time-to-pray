@@ -34,8 +34,16 @@ public partial class SettingsPage : ContentPage
 
         // Re-read on every appearance: the language may have been changed on
         // another page since this one was last shown.
-        VersionLabel.Text = Localizer.Format(
+        var version = Localizer.Format(
             "CurrentVersion", UpdateService.CurrentVersionLabel());
+
+        VersionLabel.Text = version;
+
+        // A screen reader prefers the description over the text, so pointing
+        // it at the same formatted sentence is what makes the number audible
+        // — the resource on its own still contains the literal "{0}".
+        SemanticProperties.SetDescription(VersionLabel, version);
+
         UpdateStatusLabel.Text = string.Empty;
     }
 
