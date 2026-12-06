@@ -633,7 +633,7 @@
     <value>شعبان مبارك — استعد لرمضان بالصيام والذكر، بارك الله فيك</value>
   </data>
   <data name="Occasion_Greeting_Shaban_F" xml:space="preserve">
-    <value>شعبان مبارك — استعد لرمضان بالصيام والذكر، بارك الله فيكِ</value>
+    <value>شعبان مبارك — استعدي لرمضان بالصيام والذكر، بارك الله فيكِ</value>
   </data>
   <data name="Occasion_Greeting_Ramadan" xml:space="preserve">
     <value>أهلًا بك في رمضان كريم — شهر الصيام والقرآن</value>
@@ -820,5 +820,20 @@
   </data>
   <data name="ShortcutTaken_F" xml:space="preserve">
     <value>أحد الاختصارات مستخدم في برنامج آخر — اختاري مفاتيح أخرى</value>
+  </data>
+  <data name="SearchHint_F" xml:space="preserve">
+    <value>ابحثي عن مدينة أو دولة</value>
+  </data>
+  <data name="UpdateUpToDate_F" xml:space="preserve">
+    <value>أنتِ على أحدث إصدار.</value>
+  </data>
+  <data name="UpdateAvailableBody_F" xml:space="preserve">
+    <value>الإصدار {0} جاهز. هل تريدين تنزيله وتثبيته الآن؟</value>
+  </data>
+  <data name="UpdateFailed_F" xml:space="preserve">
+    <value>تعذّر تنزيل التحديث. تحقّقي من اتصالك بالإنترنت وحاولي مجدداً.</value>
+  </data>
+  <data name="UpdateCheckFailed_F" xml:space="preserve">
+    <value>تعذّر الفحص عن تحديثات. تحقّقي من اتصالك بالإنترنت وحاولي مجدداً.</value>
   </data>
 </root>

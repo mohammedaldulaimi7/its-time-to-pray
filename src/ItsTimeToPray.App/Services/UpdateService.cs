@@ -145,7 +145,8 @@ public static class UpdateService
         if (shell is null)
             return;
 
-        var body = Localizer.Format("UpdateAvailableBody", manifest.VersionName);
+        var body = Localizer.FormatGendered(
+            "UpdateAvailableBody", Settings.Gender, manifest.VersionName);
         var note = NoteFor(manifest.Notes);
         if (!string.IsNullOrWhiteSpace(note))
             body += "\n\n" + note;
@@ -260,7 +261,7 @@ public static class UpdateService
             Settings.LastUpdateCheckTicks = 0;
             await shell.DisplayAlertAsync(
                 Localizer.Get("AppTitle"),
-                Localizer.Get("UpdateFailed"),
+                Localizer.GetGendered("UpdateFailed", Settings.Gender),
                 Localizer.Get("UpdateOk"));
             return;
         }

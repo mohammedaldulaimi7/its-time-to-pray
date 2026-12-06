@@ -767,7 +767,8 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
                 return;
             }
 
-            ShortcutStatusLabel.Text = Localizer.Get("ShortcutTaken");
+            ShortcutStatusLabel.Text = Localizer.GetGendered(
+                "ShortcutTaken", Settings.Gender);
             ShortcutStatusLabel.IsVisible = true;
         });
 #endif
@@ -799,7 +800,7 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         _capturingButton = button;
         _captureAssign = assign;
         _captureOriginal = button.Text;
-        button.Text = Localizer.Get("ShortcutPress");
+        button.Text = Localizer.GetGendered("ShortcutPress", Settings.Gender);
         ShortcutStatusLabel.IsVisible = false;
 
 #if WINDOWS

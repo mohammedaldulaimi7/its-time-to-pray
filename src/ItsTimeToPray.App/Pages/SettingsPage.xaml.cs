@@ -70,9 +70,11 @@ public partial class SettingsPage : ContentPage
 
         var message = outcome switch
         {
-            UpdateService.UpdateCheckOutcome.UpToDate => Localizer.Get("UpdateUpToDate"),
-            UpdateService.UpdateCheckOutcome.UpdateAvailable => Localizer.Get("UpdateFound"),
-            _ => Localizer.Get("UpdateCheckFailed"),
+            UpdateService.UpdateCheckOutcome.UpToDate =>
+                Localizer.GetGendered("UpdateUpToDate", Settings.Gender),
+            UpdateService.UpdateCheckOutcome.UpdateAvailable =>
+                Localizer.GetGendered("UpdateFound", Settings.Gender),
+            _ => Localizer.GetGendered("UpdateCheckFailed", Settings.Gender),
         };
 
         UpdateStatusLabel.Text = message;
