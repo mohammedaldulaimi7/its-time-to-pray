@@ -125,34 +125,31 @@ internal static class AndroidNotificationImpl
     }
 
     /// <summary>
-    /// The channel a notification with these settings must use. The settings are
-    /// encoded in the id itself: because Android ignores changes to a channel's
-    /// sound and vibration after its first creation, every distinct combination
-    /// gets its own id and is created — with the right settings — the first time
-    /// that combination is needed.
+    /// The channel a notification with these settings must use. The settings
+    /// are encoded in the id itself: because Android ignores changes to a
+    /// channel's sound and vibration after its first creation, every distinct
+    /// combination gets its own id and is created — with the right settings —
+    /// the first time that combination is needed.
     /// </summary>
-    public static string ChannelIdFor(bool sound, bool vibrate, bool adhan, bool fajr = false)
+    /// <param name="slot">
+    /// The sound slot ringing ("Fajr" … "Isha", "Friday"), or null for the
+    /// general slot (the test alert, and every prayer with no recording of
+    /// its own — those all sound the same, so they are one channel). What an
+    /// id has to freeze is the *sound*, not the prayer: two slots choosing
+    /// the same recording correctly share a channel, and choosing a new one
+    /// always yields a fresh channel.
+    /// </param>
+    public static string ChannelIdFor(bool sound, bool vibrate, bool adhan, string? slot = null)
     {
         if (!adhan)
             return $"prayer_{(sound ? "beep" : "silent")}_{(vibrate ? "vib" : "novib")}";
 
-        // The Fajr moment with a separate dawn adhan gets its own channel,
-        // keyed exactly like the general one (file name + URI token), so the
-        // two selections cannot freeze each other's sound. No published Fajr
-        // copy (below) means the general adhan plays — never silence.
-        if (UseFajrSlot(fajr))
-        {
-            var fajrFile = Settings.FajrAdhanFile;
-            return $"prayer_fajr_{Path.GetFileNameWithoutExtension(fajrFile)}" +
-                   $"_{SoundToken(Settings.FajrAdhanUri)}_{(vibrate ? "vib" : "novib")}";
-        }
-
         // A downloaded adhan changes the channel's sound — and Android freezes
         // a channel's sound at first creation — so the selection is part of
         // the id: a new adhan gets a new channel with the right sound.
-        var custom = Settings.CustomAdhanFile;
-        var uri = Settings.CustomAdhanUri;
-        if (custom.Length == 0 || uri.Length == 0)
+        var file = AdhanFileFor(slot);
+        var uri = AdhanUriFor(slot);
+        if (file.Length == 0 || uri.Length == 0)
             return $"prayer_adhan_{(vibrate ? "vib" : "novib")}"; // bundled
 
         // ... and so does the published URI itself. The copy lives in the
@@ -160,16 +157,52 @@ internal static class AndroidNotificationImpl
         // re-publish produces a *new* URI: folding that URI's identity into
         // the id gives the fresh copy a fresh channel instead of inheriting
         // the dead URI frozen into the old one.
-        return $"prayer_adhan_{Path.GetFileNameWithoutExtension(custom)}_{SoundToken(uri)}_{(vibrate ? "vib" : "novib")}";
+        return $"prayer_adhan_{Path.GetFileNameWithoutExtension(file)}_{SoundToken(uri)}_{(vibrate ? "vib" : "novib")}";
+    }
+
+    /// <summary>The file this notification sounds — its slot's own recording, else the general adhan (null slot = the general slot).</summary>
+    private static string AdhanFileFor(string? slot) =>
+        slot is { } s ? Settings.AdhanFileFor(s) : Settings.CustomAdhanFile;
+
+    /// <summary>The URI that file was published under ("" = the bundled adhan).</summary>
+    private static string AdhanUriFor(string? slot) =>
+        slot is { } s ? Settings.AdhanUriFor(s) : Settings.CustomAdhanUri;
+
+    /// <summary>
+    /// What this channel is called in the system settings: the recording's
+    /// own name when it has one, so two channels playing different muezzins
+    /// are told apart there, and "الأذان" for the bundled one — which has no
+    /// name of its own, and for an id no table knows (a hand-placed file)
+    /// rather than showing a hash. Re-created on every pass, so a new choice
+    /// renames the channel instead of leaving a stale label behind.
+    /// </summary>
+    private static string AdhanChannelNameFor(string? slot)
+    {
+        var name = AdhanCatalogService.DisplayName(AdhanFileFor(slot));
+        return name.Length > 0 ? name : Localizer.Get("AdhanChannelName");
     }
 
     /// <summary>
-    /// True when the alert must sound the separate Fajr adhan: asked for it
-    /// *and* a file chosen *and* its copy published where the system can
-    /// read it (a dead publish falls back to the general adhan instead).
+    /// The sound slot an alert intent names, or null when it names none:
+    /// the general slot. The value is a slot name rather than an enum
+    /// member because the Friday prayer is not one of the five prayers —
+    /// "Friday" travels as itself. Alarms armed before every prayer had a
+    /// slot carry only the old Fajr flag, and those still read as Fajr so a
+    /// dawn adhan is not lost across an update.
     /// </summary>
-    private static bool UseFajrSlot(bool fajr) =>
-        fajr && Settings.FajrAdhanFile.Length > 0 && Settings.FajrAdhanUri.Length > 0;
+    private static string? SlotFromExtra(Android.Content.Intent intent)
+    {
+        var name = intent.GetStringExtra(PrayerAlarmReceiver.ExtraAdhanPrayer);
+        if (name is null)
+            return intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraAdhanFajr, false)
+                ? "Fajr"
+                : null;
+
+        if (name == Settings.FridaySlot)
+            return name;
+
+        return System.Enum.TryParse<Prayer>(name, out _) ? name : null;
+    }
 
     /// <summary>
     /// The part of a published URI that changes when the sound is
@@ -185,7 +218,7 @@ internal static class AndroidNotificationImpl
     }
 
     /// <summary>
-    /// Makes sure the selected adhan still has a sound the system can read.
+    /// Makes sure every selected adhan still has a sound the system can read.
     /// The published copy lives in the shared Notifications folder, where it
     /// can disappear behind our back — and because Android freezes a channel's
     /// sound at first creation, a dead URI leaves that channel permanently
@@ -194,30 +227,33 @@ internal static class AndroidNotificationImpl
     /// to the bundled adhan rather than staying silent. Cheap when healthy
     /// (one stream open), so it is safe to call before every schedule, test
     /// and alarm.
+    ///
+    /// The general slot heals first: it is the sound every slot without a
+    /// recording of its own falls back to, so a dead copy there would take
+    /// most of the day with it. Each of the six slots then heals on its own
+    /// — a recording chosen for Dhuhr must never be repaired under Fajr,
+    /// nor Friday's under any of the five.
     /// </summary>
-    public static void EnsureAdhanSound() =>
+    public static void EnsureAdhanSound()
+    {
         EnsureSlotSound(
             Settings.CustomAdhanFile,
             Settings.CustomAdhanUri,
             uri => Settings.CustomAdhanUri = uri,
             "adhan");
 
-    /// <summary>
-    /// The Fajr slot's own copy of that healing: the dawn adhan lives in
-    /// its own settings, so a dead published URI there must be replaced too
-    /// — the Fajr channel would otherwise keep a sound that is gone.
-    /// No separate Fajr adhan chosen: nothing to do.
-    /// </summary>
-    public static void EnsureFajrAdhanSound()
-    {
-        if (Settings.FajrAdhanFile.Length == 0)
-            return;
+        foreach (var slot in Settings.AdhanSlots)
+        {
+            var file = Settings.GetAdhanFile(slot);
+            if (file.Length == 0)
+                continue; // nothing of its own: the general slot above covers it
 
-        EnsureSlotSound(
-            Settings.FajrAdhanFile,
-            Settings.FajrAdhanUri,
-            uri => Settings.FajrAdhanUri = uri,
-            "fajr adhan");
+            EnsureSlotSound(
+                file,
+                Settings.GetAdhanUri(slot),
+                uri => Settings.SetAdhanUri(slot, uri),
+                $"{slot} adhan");
+        }
     }
 
     /// <summary>
@@ -275,10 +311,11 @@ internal static class AndroidNotificationImpl
         var sound = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraSound, true);
         var vibrate = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraVibrate, true);
         var adhan = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraAdhan, false);
-        var fajr = intent.GetBooleanExtra(PrayerAlarmReceiver.ExtraAdhanFajr, false);
+        var slot = SlotFromExtra(intent);
 
         LogInfo(
-            $"fired id={id} adhan={adhan} fajr={fajr} via={via} at={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            $"fired id={id} adhan={adhan} slot={slot ?? "none"} " +
+            $"via={via} at={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
         // Rings only inside its own window (DeliveryGuard in Core: shared
         // with the unit tests). A clock that jumps makes every pending alarm
@@ -324,19 +361,18 @@ internal static class AndroidNotificationImpl
 
         // Statement style instead of a fluent chain: the AndroidX binding
         // leaves the builder methods' return values unannotated (nullable).
-        // The adhan channel plays the selected adhan; everything else uses
-        // the main channel's default beep. The id encodes the settings
-        // above, and the channel must exist before posting — a settings
-        // change after this alarm was set may have created a different one,
-        // so make sure this exact channel is there. Its sound must exist
-        // too: the published copy lives in the shared Notifications folder
-        // and can be removed while this alarm waits, and a channel keeps a
-        // dead URI frozen in — re-publish first (bundled adhan as the
-        // fallback) so a prayer alert is never silent.
-        EnsureAdhanSound();
-        EnsureFajrAdhanSound(); // the Fajr slot may be the one ringing now
-        EnsureChannel(context, sound, vibrate, adhan, fajr);
-        var builder = new NotificationCompat.Builder(context, ChannelIdFor(sound, vibrate, adhan, fajr));
+        // The adhan channel plays *this prayer's* selected adhan; everything
+        // else uses the main channel's default beep. The id encodes the
+        // settings above, and the channel must exist before posting — a
+        // settings change after this alarm was set may have created a
+        // different one, so make sure this exact channel is there. Its sound
+        // must exist too: the published copy lives in the shared
+        // Notifications folder and can be removed while this alarm waits, and
+        // a channel keeps a dead URI frozen in — re-publish first (bundled
+        // adhan as the fallback) so a prayer alert is never silent.
+        EnsureAdhanSound(); // any slot may hold the recording ringing now
+        EnsureChannel(context, sound, vibrate, adhan, slot);
+        var builder = new NotificationCompat.Builder(context, ChannelIdFor(sound, vibrate, adhan, slot));
         builder.SetSmallIcon(Resource.Drawable.notification_icon);
         builder.SetContentTitle(title);
         builder.SetContentText(body);
@@ -435,13 +471,18 @@ internal static class AndroidNotificationImpl
         intent.PutExtra(PrayerAlarmReceiver.ExtraBody, n.Body);
         intent.PutExtra(PrayerAlarmReceiver.ExtraSound, n.Sound);
         intent.PutExtra(PrayerAlarmReceiver.ExtraVibrate, n.Vibrate);
-        intent.PutExtra(PrayerAlarmReceiver.ExtraAdhan, n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled);
-        // The Fajr moment travels separately: only it may sound the dawn adhan
-        // (the recording that says "الصلاة خير من النوم").
+        var adhan = n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled;
+        intent.PutExtra(PrayerAlarmReceiver.ExtraAdhan, adhan);
+        // Which slot is ringing travels with the alert: each of the six
+        // slots (the five prayers + Friday) may carry a recording of its
+        // own, so the player has to know whose to sound — the dawn call says
+        // "الصلاة خير من النوم" and must not leak into the other slots, nor
+        // a recording chosen for Dhuhr ring at Asr, nor a weekday Dhuhr take
+        // Friday's sound. Empty when no adhan sounds, which reads as the
+        // general slot.
         intent.PutExtra(
-            PrayerAlarmReceiver.ExtraAdhanFajr,
-            n.Sound && n.IsPrayerMoment && Settings.AdhanEnabled
-            && n.Prayer == Prayer.Fajr && Settings.FajrAdhanFile.Length > 0);
+            PrayerAlarmReceiver.ExtraAdhanPrayer,
+            adhan ? Settings.SlotFor(n.Prayer, n.Friday) : string.Empty);
         intent.PutExtra(PrayerAlarmReceiver.ExtraFireAt, fireAtMs);
     }
 
@@ -458,7 +499,6 @@ internal static class AndroidNotificationImpl
         try
         {
             EnsureAdhanSound(); // a dead published adhan must be replaced before the channels are built
-            EnsureFajrAdhanSound();
             EnsureCurrentChannels(context);
         }
         catch (Exception ex)
@@ -775,25 +815,36 @@ internal static class AndroidNotificationImpl
         var sound = Settings.SoundEnabled;
         var vibrate = Settings.VibrationEnabled;
         var adhan = sound && Settings.AdhanEnabled;
-        var fajr = adhan && UseFajrSlot(fajr: true);
 
         EnsureChannel(context, sound, vibrate, adhan: false);
+
+        // Every channel an adhan alert could land on: the general slot (the
+        // test, and each slot with no recording of its own) plus one per
+        // slot that has one — the five prayers and Friday's Dhuhr alike.
+        // The id collapses two slots that chose the same recording into a
+        // single channel, which is exactly right — they sound identically,
+        // and only the sound is frozen.
+        var keep = new HashSet<string> { ChannelIdFor(sound, vibrate, adhan: false) };
         if (adhan)
+        {
             EnsureChannel(context, sound, vibrate, adhan: true);
-        if (fajr)
-            EnsureChannel(context, sound, vibrate, adhan: true, fajr: true);
+            keep.Add(ChannelIdFor(sound, vibrate, adhan: true));
+
+            foreach (var slot in Settings.AdhanSlots)
+            {
+                if (Settings.GetAdhanFile(slot).Length == 0)
+                    continue; // sounds the general slot, already kept above
+
+                EnsureChannel(context, sound, vibrate, adhan: true, slot);
+                keep.Add(ChannelIdFor(sound, vibrate, adhan: true, slot));
+            }
+        }
 
         // Remove the ids of abandoned settings and the legacy ids. The receiver
         // re-creates its own channel on demand before every post, so nothing
         // pending breaks; this only keeps the system settings free of duplicate
         // entries (same name, different frozen sound) and of the stale legacy
         // channels that would keep playing the default beep instead of the adhan.
-        var keep = new HashSet<string> { ChannelIdFor(sound, vibrate, adhan: false) };
-        if (adhan)
-            keep.Add(ChannelIdFor(sound, vibrate, adhan: true));
-        if (fajr)
-            keep.Add(ChannelIdFor(sound, vibrate, adhan: true, fajr: true));
-
         var manager = NotificationManagerCompat.From(context)!;
         foreach (var s in new[] { true, false })
         foreach (var v in new[] { true, false })
@@ -824,13 +875,13 @@ internal static class AndroidNotificationImpl
     /// settings. The id encodes the settings, so re-creating it with the same
     /// arguments is always a no-op sound-wise and safe to call at any time.
     /// </summary>
-    public static void EnsureChannel(Context context, bool sound, bool vibrate, bool adhan, bool fajr = false)
+    public static void EnsureChannel(
+        Context context, bool sound, bool vibrate, bool adhan, string? slot = null)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(26))
             return;
 
         var manager = NotificationManagerCompat.From(context)!;
-        var fajrSlot = UseFajrSlot(fajr);
 
         // Statement style instead of a fluent chain: the Android binding
         // leaves the builder methods' return values unannotated (nullable).
@@ -840,10 +891,8 @@ internal static class AndroidNotificationImpl
         var attributes = attributeBuilder.Build()!;
 
         var channel = new NotificationChannel(
-            ChannelIdFor(sound, vibrate, adhan, fajr),
-            Localizer.Get(adhan
-                ? (fajrSlot ? "AdhanFajrChannelName" : "AdhanChannelName")
-                : "NotificationChannelName"),
+            ChannelIdFor(sound, vibrate, adhan, slot),
+            adhan ? AdhanChannelNameFor(slot) : Localizer.Get("NotificationChannelName"),
             NotificationImportance.Default)
         {
             Description = Localizer.Get("NotificationChannelDesc")
@@ -853,13 +902,15 @@ internal static class AndroidNotificationImpl
         {
             // A downloaded adhan was published to a place the system can read
             // (see AdhanSound); its URI is frozen into this channel like any
-            // other sound. The Fajr channel freezes the Fajr slot's URI — the
-            // two selections are kept apart so neither one freezes the other.
+            // other sound. Each slot's channel freezes that slot's own URI —
+            // the selections are kept apart so no two can freeze each
+            // other's sound (Friday's Dhuhr among them, ringing its own
+            // recording while the weekday noon keeps the general one).
             // Without one, the bundled full-length adhan, addressed
             // by resource *name*: numeric resource ids change on every app
             // update while the sound stored in a channel outlives updates, so
             // the string form stays valid after the app is upgraded.
-            var custom = fajrSlot ? Settings.FajrAdhanUri : Settings.CustomAdhanUri;
+            var custom = AdhanUriFor(slot);
             if (custom.Length > 0)
             {
                 channel.SetSound(Android.Net.Uri.Parse(custom), attributes);

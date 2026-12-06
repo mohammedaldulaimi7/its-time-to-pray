@@ -13,9 +13,26 @@ public sealed record AdhanEntry(string Id, string Name, string Muezzin, string L
 public static class AdhanCatalog
 {
     /// <summary>
+    /// Ids the host still lists in its payload but no longer serves. Probed
+    /// 2026-12-02: each of these three answers 404 to every audio request
+    /// while the other 29 answer 206 audio/mpeg, and none of the three ships
+    /// in the Windows package either — they are dead at the source, not on
+    /// our side, and the payload is not ours to fix. A row for one of them
+    /// could only ever fail with "تعذر التشغيل", so they are dropped here and
+    /// the list keeps showing only muezzins that actually play.
+    /// </summary>
+    private static readonly HashSet<string> DeadIds = new(StringComparer.Ordinal)
+    {
+        "cb51ad2c0c7e", // Mansour Zahrany
+        "e9bb86af0d30", // Mohamed Ramadan Saad
+        "d55c09c3357c", // Fayez AbdulSalam
+    };
+
+    /// <summary>
     /// Parses the host payload (<c>{"count":N,"athans":[{id,name,muezzin,location,…}]}</c>).
-    /// Entries without an id are skipped; malformed JSON throws <see cref="JsonException"/>
-    /// so the caller can distinguish "bad payload" from "empty list".
+    /// Entries without an id are skipped, as are the known-dead ones; malformed
+    /// JSON throws <see cref="JsonException"/> so the caller can distinguish
+    /// "bad payload" from "empty list".
     /// </summary>
     public static IReadOnlyList<AdhanEntry> Parse(string json)
     {
@@ -36,7 +53,7 @@ public static class AdhanCatalog
                 continue;
 
             var id = String(item, "id");
-            if (id.Length == 0)
+            if (id.Length == 0 || DeadIds.Contains(id))
                 continue;
 
             entries.Add(new AdhanEntry(

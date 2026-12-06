@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
 using ItsTimeToPray.App.Resources.Languages;
 using ItsTimeToPray.App.Services;
 using ItsTimeToPray.Core.Athkar;
 using ItsTimeToPray.Core.Calculations;
+using ItsTimeToPray.Core.Content;
 using ItsTimeToPray.Core.Hijri;
 using ItsTimeToPray.Core.Models;
 using ItsTimeToPray.Core.Occasions;
@@ -13,6 +15,22 @@ namespace ItsTimeToPray.App.Pages;
 
 public partial class HomePage : ContentPage
 {
+    /// <summary>
+    /// Arabic ordinals of Ramadan's days for the "اليوم الثاني من رمضان"
+    /// line — index is the day of the month; day 1 is greeted instead and
+    /// never reaches this array. English just prints the number.
+    /// </summary>
+    private static readonly string[] RamadanDayWords =
+    [
+        "", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس",
+        "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر",
+        "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر",
+        "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون",
+        "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون",
+        "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون",
+        "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"
+    ];
+
     private readonly PrayerScheduleService _schedule = new();
     private readonly INotificationService _notifications;
     private readonly HijriDateConverter _hijri = new();
@@ -20,12 +38,26 @@ public partial class HomePage : ContentPage
     private readonly HomeRow _dhikrRow = new(HomeRowKind.Dhikr);
     private readonly HomeRow _nextRow = new(HomeRowKind.NextPrayer);
     private readonly HomeRow _countersSectionRow = new(HomeRowKind.Section);
-    private readonly HomeRow _ramadanRow = new(HomeRowKind.Occasion);
+    private readonly HomeRow _occasionRow = new(HomeRowKind.Occasion);
     private readonly HomeRow _gregYearRow = new(HomeRowKind.Occasion);
     private readonly HomeRow _hijriYearRow = new(HomeRowKind.Occasion);
-    private readonly HomeRow _fastingRow = new(HomeRowKind.Occasion);
+    private readonly HomeRow _contentRow = new(HomeRowKind.Occasion);
     private readonly HomeRow _sectionRow = new(HomeRowKind.Section);
     private readonly Dictionary<Prayer, HomeRow> _timeRows;
+
+    /// <summary>
+    /// The list without the content card. The card exists only on days
+    /// that have content (Fridays, Ramadan days and nights, occasion
+    /// greeting days), so it is inserted into — or removed from — a copy
+    /// of this list whenever that changes, rather than being a row that
+    /// would sit empty the rest of the year.
+    /// </summary>
+    private readonly List<HomeRow> _baseRows;
+    private bool _contentShown;
+    private string? _contentSection;
+    private DateOnly _contentDay;
+    private bool _contentStale = true;
+
     private DaySnapshot? _snapshot;
     private IDispatcherTimer? _timer;
     private Dhikr? _dhikr;
@@ -52,16 +84,15 @@ public partial class HomePage : ContentPage
         // Row order matches the visual order of the old static layout,
         // with the new cards folded in: date → dhikr → next prayer →
         // counters/occasions → prayer times.
-        HomeList.ItemsSource = new List<HomeRow>
-        {
+        _baseRows =
+        [
             _datesRow,
             _dhikrRow,
             _nextRow,
             _countersSectionRow,
-            _ramadanRow,
+            _occasionRow,
             _gregYearRow,
             _hijriYearRow,
-            _fastingRow,
             _sectionRow,
             _timeRows[Prayer.Fajr],
             _timeRows[Prayer.Sunrise],
@@ -69,7 +100,8 @@ public partial class HomePage : ContentPage
             _timeRows[Prayer.Asr],
             _timeRows[Prayer.Maghrib],
             _timeRows[Prayer.Isha],
-        };
+        ];
+        HomeList.ItemsSource = _baseRows;
 
         ApplyStaticTexts();
         ApplyRowColors();
@@ -93,8 +125,31 @@ public partial class HomePage : ContentPage
 
         ShowSetupOnceIfAndroid();
 
+        // Every opening of the page gets fresh content — the pick below
+        // re-runs on the next render, with the recent-items history that
+        // keeps it from repeating the last texts shown.
+        _contentStale = true;
+
         Refresh();
         StartTimer();
+
+        // A stale GPS fix (or one taken by an older version of the app) is
+        // re-acquired in the background; Refresh() re-runs on the UI thread
+        // with the new coordinates so display and notifications both move.
+        _ = RefreshGpsIfStaleAsync();
+
+        // Updates are checked at most once a day, Android only; failures are
+        // swallowed inside — prayer times must never wait for the network.
+        if (Settings.SetupDone)
+            _ = UpdateService.CheckOnLaunchAsync();
+    }
+
+    private async Task RefreshGpsIfStaleAsync()
+    {
+        if (!await GpsService.RefreshIfStaleAsync())
+            return;
+
+        Dispatcher.Dispatch(Refresh);
     }
 
     protected override void OnDisappearing()
@@ -118,14 +173,16 @@ public partial class HomePage : ContentPage
     }
 
     /// <summary>
-    /// Language-dependent static texts (prayer names, section title).
+    /// Language-dependent static texts (prayer names, section titles). The
+    /// date matters: on a Friday Dhuhr is named "صلاة الجمعة" in every row
+    /// it appears in, on every other day it keeps its own name.
     /// </summary>
-    private void ApplyStaticTexts()
+    private void ApplyStaticTexts(DateOnly? date = null)
     {
         _sectionRow.SectionText = Localizer.Get("A11y_TimesList");
         _countersSectionRow.SectionText = Localizer.Get("CountersSection");
         foreach (var (prayer, row) in _timeRows)
-            row.Title = Localizer.Get(prayer.ToString());
+            row.Title = Localizer.Get(date is { } day ? prayer.NameKey(day) : $"{prayer}");
     }
 
     /// <summary>
@@ -160,7 +217,7 @@ public partial class HomePage : ContentPage
 
         _datesRow.Gregorian = FormatGregorian(snap.LocalNow, lang);
         _datesRow.Hijri = _hijri.Format(snap.LocalNow, lang);
-        ApplyStaticTexts();
+        ApplyStaticTexts(DateOnly.FromDateTime(snap.LocalNow));
 
         RenderDhikr(snap, lang);
         RenderCounters(snap.LocalNow, lang);
@@ -190,7 +247,9 @@ public partial class HomePage : ContentPage
             _nextRow.NextCaption = next.Time.Date == snap.LocalNow.Date
                 ? Localizer.Get("NextPrayer")
                 : $"{Localizer.Get("NextPrayer")} — {Localizer.Get("Tomorrow")}";
-            _nextRow.NextName = Localizer.Get(next.Prayer.ToString());
+            // The date decides the name: Dhuhr tomorrow (Saturday) reads as
+            // "الظهر" even when today is Friday.
+            _nextRow.NextName = Localizer.Get(next.Prayer.NameKey(DateOnly.FromDateTime(next.Time)));
             _nextRow.CountdownText = FormatCountdown(next.Time - snap.LocalNow);
         }
         else
@@ -204,7 +263,7 @@ public partial class HomePage : ContentPage
         {
             _nextRow.CurrentLineVisible = true;
             _nextRow.CurrentLine =
-                $"{Localizer.Get("CurrentPrayer")}: {Localizer.Get(current.Prayer.ToString())}";
+                $"{Localizer.Get("CurrentPrayer")}: {Localizer.Get(current.Prayer.NameKey(DateOnly.FromDateTime(current.Time)))}";
         }
         else
         {
@@ -258,29 +317,16 @@ public partial class HomePage : ContentPage
     }
 
     /// <summary>
-    /// The four counters: the Ramadan → Eid al-Fitr → Eid al-Adha chain,
-    /// the Gregorian year, the Hijri year and the next sunnah fast.
+    /// The occasion card, the two year counters and the content card.
     /// Re-rendered every second — only the "remaining" lines change.
     /// </summary>
     private void RenderCounters(DateTime now, string lang)
     {
         var adjustment = Settings.HijriAdjustment;
 
-        // --- Ramadan → Eid al-Fitr → Eid al-Adha → next Ramadan ---
-        var occasion = OccasionCalculator.Next(now, adjustment);
-        var (titleKey, lineKey) = occasion.Kind switch
-        {
-            OccasionKind.Ramadan => ("Occasion_RamadanTitle", "Occasion_RamadanStarts"),
-            OccasionKind.EidAlFitr => ("Occasion_EidFitrTitle", "Occasion_EidFitrFalls"),
-            _ => ("Occasion_EidAdhaTitle", "Occasion_EidAdhaFalls"),
-        };
-        var occasionDay = occasion.Date.ToDateTime(TimeOnly.MinValue);
-        _ramadanRow.InfoTitle = Localizer.Get(titleKey);
-        _ramadanRow.InfoBody = string.Join('\n',
-            Localizer.Format(lineKey, FormatGregorian(occasionDay, lang)),
-            Localizer.Format("Occasion_Remaining",
-                CountdownBreakdown.From(now, occasionDay, hijriMonths: true, hijriAdjustment: adjustment).Format(lang)),
-            Localizer.Get("Occasion_AllahKnows"));
+        // --- The occasion chain: countdown → greeting → Ramadan's daily track ---
+        var state = OccasionCalculator.StateFor(now, adjustment);
+        RenderOccasion(state, now, lang, adjustment);
 
         // --- Gregorian year ---
         var gregorianEnd = new DateTime(now.Year + 1, 1, 1);
@@ -299,34 +345,226 @@ public partial class HomePage : ContentPage
             Localizer.Format("Occasion_Remaining",
                 CountdownBreakdown.From(now, hijriEnd, hijriMonths: true, hijriAdjustment: adjustment).Format(lang)));
 
-        // --- Next sunnah fast ---
-        var today = DateOnly.FromDateTime(now);
-        var fast = SunnahFasting.FindNext(today, adjustment);
-        _fastingRow.InfoTitle = Localizer.Get("FastingTitle");
-        if (fast is { } next)
-        {
-            var fastName = Localizer.Get(next.Key);
-            var days = next.Date.DayNumber - today.DayNumber;
-            var body = days switch
-            {
-                0 => Localizer.Format("FastingToday", fastName),
-                1 => Localizer.Format("FastingTomorrow", fastName),
-                _ => Localizer.Format("FastingNext", fastName,
-                    Localizer.Format("AfterDays", CountdownBreakdown.FormatDays(days, lang))),
-            };
+        // --- Content of the day (Friday / Ramadan / occasion) ---
+        RenderContent(state, now, lang);
+    }
 
-            // "يا محمد، اليوم صيام الاثنين والخميس — لا تنسَ" — the name
-            // and the gendered tail appear only when they are known.
-            _fastingRow.InfoBody = Addressing.Personalize(
-                body, Settings.UserName, Settings.Gender, lang, remindToday: days == 0);
-        }
-        else
+    /// <summary>
+    /// The occasion row follows <see cref="OccasionPhase"/>: a plain day
+    /// counts down to the next occasion, an occasion's own window greets
+    /// for its whole length (three days for Eid al-Fitr, four for
+    /// Eid al-Adha), and Ramadan tracks its days while counting to Fitr —
+    /// day one with the greeting, every later day with its ordinal.
+    /// </summary>
+    private void RenderOccasion(OccasionState state, DateTime now, string lang, int adjustment)
+    {
+        switch (state.Phase)
         {
-            // Unreachable in practice (Monday/Thursday guarantee a hit
-            // within four days) — kept so the row can never crash the tick.
-            _fastingRow.InfoBody = string.Empty;
+            case OccasionPhase.Ramadan:
+            {
+                _occasionRow.InfoTitle = Localizer.Get(OccasionTitleKey(state.Kind));
+                var line = state.RamadanDay <= 1
+                    ? GreetingText(state.Kind, lang)
+                    : Localizer.Format("Ramadan_DayLine", DayWord(state.RamadanDay, lang));
+                var fitr = state.Next.Date.ToDateTime(TimeOnly.MinValue);
+                _occasionRow.InfoBody = string.Join('\n',
+                    line,
+                    Localizer.Format("Occasion_Remaining",
+                        CountdownBreakdown.From(now, fitr, hijriMonths: true, hijriAdjustment: adjustment).Format(lang)));
+                break;
+            }
+
+            case OccasionPhase.Greeting:
+                _occasionRow.InfoTitle = Localizer.Get(OccasionTitleKey(state.Kind));
+                _occasionRow.InfoBody = GreetingText(state.Kind, lang);
+                break;
+
+            default:
+            {
+                var target = state.Next.Date.ToDateTime(TimeOnly.MinValue);
+                _occasionRow.InfoTitle = Localizer.Get(OccasionTitleKey(state.Next.Kind));
+                _occasionRow.InfoBody = string.Join('\n',
+                    Localizer.Format("Occasion_Falls", FormatGregorian(target, lang)),
+                    Localizer.Format("Occasion_Remaining",
+                        CountdownBreakdown.From(now, target, hijriMonths: true, hijriAdjustment: adjustment).Format(lang)),
+                    Localizer.Get("Occasion_AllahKnows"));
+                break;
+            }
         }
     }
+
+    /// <summary>
+    /// The greeting of an occasion, in the profile's gender form and — when
+    /// a name is stored — addressed to the user ("يا محمد، …"). No
+    /// "don't forget" tail: a greeting is not a reminder.
+    /// </summary>
+    private static string GreetingText(OccasionKind kind, string lang)
+    {
+        var text = Localizer.GetGendered(OccasionGreetingKey(kind), Settings.Gender);
+        return Addressing.Personalize(
+            text, Settings.UserName, Settings.Gender, lang, remindToday: false);
+    }
+
+    /// <summary>
+    /// The content card: an advice suited to the day plus a hadith (or a
+    /// verse) from the same section — Friday's, a Ramadan day's or
+    /// night's, or an occasion's. Only shown on days that have such a
+    /// section; a fresh pick on each page opening, new day or new
+    /// section, never repeating the section's last four items.
+    /// </summary>
+    private void RenderContent(OccasionState state, DateTime now, string lang)
+    {
+        var sectionId = ContentSectionFor(state, now);
+        if (sectionId is null || ContentCatalog.Section(sectionId) is null)
+        {
+            _contentSection = null;
+            SetContentShown(false);
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(now);
+        if (_contentStale || sectionId != _contentSection || today != _contentDay)
+        {
+            var section = ContentCatalog.Section(sectionId)!;
+            var recent = LoadRecent(sectionId);
+            var picked = ContentPicker.Pick(section, recent);
+
+            recent.Add(picked.Tip.Id);
+            if (picked.Extra is { } extra)
+                recent.Add(extra.Id);
+            while (recent.Count > 4)
+                recent.RemoveAt(0);
+            SaveRecent(sectionId, recent);
+
+            _contentSection = sectionId;
+            _contentDay = today;
+            _contentStale = false;
+            ApplyContentText(sectionId, picked, lang);
+        }
+
+        SetContentShown(true);
+    }
+
+    /// <summary>
+    /// Which content section fits the moment, by the display priority:
+    /// Ramadan first (its guidance belongs to the day between Fajr and
+    /// Maghrib, its night's own after Maghrib), then an occasion's
+    /// greeting day, then Friday — and nothing on ordinary days.
+    /// </summary>
+    private string? ContentSectionFor(OccasionState state, DateTime now)
+    {
+        if (state.Phase == OccasionPhase.Ramadan)
+        {
+            var fajr = _snapshot?.Today[Prayer.Fajr] ?? TimeSpan.Zero;
+            var maghrib = _snapshot?.Today[Prayer.Maghrib] ?? TimeSpan.FromDays(1);
+            var time = now.TimeOfDay;
+            return time >= fajr && time < maghrib ? "ramadanDay" : "ramadanNight";
+        }
+
+        if (state.Phase == OccasionPhase.Greeting)
+            return OccasionSectionId(state.Kind);
+
+        // The weekly days that carry their own content, exactly as Friday
+        // does: a section on those days alone, and nothing at all on any
+        // other day — so an ordinary weekday shows no card.
+        return DateOnly.FromDateTime(now).DayOfWeek switch
+        {
+            DayOfWeek.Friday => "friday",
+            DayOfWeek.Monday or DayOfWeek.Thursday => "fasting",
+            _ => null,
+        };
+    }
+
+    /// <summary>Writes the picked advice and extra into the content row.</summary>
+    private void ApplyContentText(string sectionId, PickedContent picked, string lang)
+    {
+        _contentRow.InfoTitle = Localizer.Get(ContentTitleKey(sectionId));
+
+        var lines = new List<string> { ItemLine("ContentType_Tip", picked.Tip, lang) };
+        if (picked.Extra is { } extra)
+        {
+            lines.Add(ItemLine(
+                picked.ExtraKind == PickedContent.Hadith ? "ContentType_Hadith" : "ContentType_Verse",
+                extra, lang));
+            var source = extra.Source(lang);
+            if (source is not null)
+                lines.Add(source);
+        }
+
+        _contentRow.InfoBody = string.Join('\n', lines);
+
+        static string ItemLine(string labelKey, ContentItem item, string language) =>
+            $"{Localizer.Get(labelKey)}: {item.Text(language)}";
+    }
+
+    /// <summary>
+    /// Inserts the content row before the prayer-times section, or takes it
+    /// back out — the list is rebuilt only when the visibility actually
+    /// changes, so the once-a-second renders never disturb the scroll.
+    /// </summary>
+    private void SetContentShown(bool shown)
+    {
+        if (_contentShown == shown)
+            return;
+
+        _contentShown = shown;
+        var rows = new List<HomeRow>(_baseRows);
+        if (shown)
+            rows.Insert(rows.IndexOf(_sectionRow), _contentRow);
+        HomeList.ItemsSource = rows;
+    }
+
+    /// <summary>The section's last four shown ids ("", none yet).</summary>
+    private static List<string> LoadRecent(string sectionId) =>
+        Preferences.Default.Get($"content_recent_{sectionId}", string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .ToList();
+
+    private static void SaveRecent(string sectionId, List<string> ids) =>
+        Preferences.Default.Set($"content_recent_{sectionId}", string.Join(',', ids));
+
+    private static string ContentTitleKey(string sectionId) => sectionId switch
+    {
+        "friday" => "Content_Friday",
+        "fasting" => "Content_Fasting",
+        "ramadanDay" => "Content_RamadanDay",
+        "ramadanNight" => "Content_RamadanNight",
+        _ => "Content_Occasion",
+    };
+
+    /// <summary>The content section of an occasion's greeting day.</summary>
+    private static string? OccasionSectionId(OccasionKind kind) =>
+        kind == OccasionKind.Ramadan ? null
+            : LowerFirst(OccasionSuffix(kind));
+
+    /// <summary>Resource-key fragment shared by an occasion's titles, greetings and section.</summary>
+    private static string OccasionSuffix(OccasionKind kind) => kind switch
+    {
+        OccasionKind.NewYear => "NewYear",
+        OccasionKind.Ashura => "Ashura",
+        OccasionKind.Mawlid => "Mawlid",
+        OccasionKind.Isra => "Isra",
+        OccasionKind.Shaban => "Shaban",
+        OccasionKind.EidAlFitr => "EidFitr",
+        OccasionKind.Arafah => "Arafah",
+        OccasionKind.EidAlAdha => "EidAdha",
+        _ => "Ramadan",
+    };
+
+    private static string OccasionTitleKey(OccasionKind kind) =>
+        $"Occasion_{OccasionSuffix(kind)}Title";
+
+    private static string OccasionGreetingKey(OccasionKind kind) =>
+        $"Occasion_Greeting_{OccasionSuffix(kind)}";
+
+    private static string LowerFirst(string text) =>
+        char.ToLowerInvariant(text[0]) + text[1..];
+
+    /// <summary>Day of Ramadan as a word in Arabic, as a number in English.</summary>
+    private static string DayWord(int day, string lang) =>
+        lang == "ar" && day > 0 && day < RamadanDayWords.Length
+            ? RamadanDayWords[day]
+            : day.ToString(CultureInfo.InvariantCulture);
 
     private void RescheduleNotifications()
     {

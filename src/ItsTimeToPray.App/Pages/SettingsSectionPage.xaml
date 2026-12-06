@@ -56,6 +56,95 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!--
+                The sound and the times it calls to are one subject, so this
+                card leads the merged "Adhan and prayer times" section: the
+                general adhan first, then one row per prayer for the prayers
+                that want a sound of their own. A row left on "Default" keeps
+                the general adhan above it — which is exactly how Fajr behaved
+                before the other four got a slot of their own.
+            -->
+            <Border x:Name="AdhanCard" Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate AdhanSection}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label x:Name="CurrentAdhanLabel"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <!-- Windows can only play package audio in notifications, so a
+                         downloaded adhan is never heard at prayer time: say so under
+                         the line that names the active adhan. Shown from code-behind
+                         only when a downloaded adhan is selected. -->
+                    <Label x:Name="WindowsAdhanNoteLabel"
+                           IsVisible="False"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}"
+                           Text="{lang:Translate AdhanWindowsNote}" />
+
+                    <Label Text="{lang:Translate AdhanPerPrayerSection}"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource PrayerGreen}"
+                           Margin="4,8,4,0"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label x:Name="AdhanPerPrayerHintLabel"
+                           Text="{lang:Translate AdhanPerPrayerHint}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" />
+
+                    <Grid ColumnDefinitions="86,*" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Fajr}" FontSize="16" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" x:Name="AdhanFajrPicker"
+                                Title="{lang:Translate AdhanPerPrayerSection}"
+                                SemanticProperties.Description="{lang:Translate Fajr}"
+                                SelectedIndexChanged="OnPrayerAdhanChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Dhuhr}" FontSize="16" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" x:Name="AdhanDhuhrPicker"
+                                Title="{lang:Translate AdhanPerPrayerSection}"
+                                SemanticProperties.Description="{lang:Translate Dhuhr}"
+                                SelectedIndexChanged="OnPrayerAdhanChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Asr}" FontSize="16" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" x:Name="AdhanAsrPicker"
+                                Title="{lang:Translate AdhanPerPrayerSection}"
+                                SemanticProperties.Description="{lang:Translate Asr}"
+                                SelectedIndexChanged="OnPrayerAdhanChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Maghrib}" FontSize="16" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" x:Name="AdhanMaghribPicker"
+                                Title="{lang:Translate AdhanPerPrayerSection}"
+                                SemanticProperties.Description="{lang:Translate Maghrib}"
+                                SelectedIndexChanged="OnPrayerAdhanChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Isha}" FontSize="16" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" x:Name="AdhanIshaPicker"
+                                Title="{lang:Translate AdhanPerPrayerSection}"
+                                SemanticProperties.Description="{lang:Translate Isha}"
+                                SelectedIndexChanged="OnPrayerAdhanChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*" ColumnSpacing="12">
+                        <Label Grid.Column="0" Text="{lang:Translate Friday}" FontSize="16" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" x:Name="AdhanFridayPicker"
+                                Title="{lang:Translate AdhanPerPrayerSection}"
+                                SemanticProperties.Description="{lang:Translate Friday}"
+                                SelectedIndexChanged="OnPrayerAdhanChanged" />
+                    </Grid>
+
+                    <Button x:Name="AdhanOpenButton"
+                            Text="{lang:Translate AdhanCatalogOpen}"
+                            Clicked="OnAdhanCatalogClicked"
+                            Margin="0,4,0,0"
+                            SemanticProperties.Description="{lang:Translate AdhanCatalogOpen}" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Calculation -->
             <Border x:Name="CalculationCard" Style="{StaticResource SectionCard}">
                 <VerticalStackLayout Spacing="8">
@@ -309,37 +398,50 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Which adhan is active, and where to get more of them. -->
-            <Border x:Name="AdhanCard" Style="{StaticResource SectionCard}">
+            <!--
+                Keyboard shortcuts (Windows only): each row spells the action
+                out on the left and shows the keys it currently answers to on
+                the right, so the list can be read as well as changed — tap a
+                row and press the combo you want instead. The value lives in
+                the button text, never behind a tooltip or a submenu.
+            -->
+            <Border x:Name="ShortcutsCard" Style="{StaticResource SectionCard}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="{lang:Translate AdhanSection}"
+                    <Label Text="{lang:Translate MenuShortcuts}"
                            Style="{StaticResource SectionTitle}"
                            Margin="4,2,4,4"
                            SemanticProperties.HeadingLevel="Level1" />
-                    <Label x:Name="CurrentAdhanLabel"
-                           FontSize="14"
-                           TextColor="{StaticResource TextSecondary}" />
-                    <!-- The Fajr adhan is chosen apart from the other prayers
-                         (it is the one carrying "الصلاة خير من النوم"), so the
-                         settings say which one is standing, not only the
-                         general adhan. Shown from code-behind when set. -->
-                    <Label x:Name="CurrentFajrAdhanLabel"
-                           IsVisible="False"
-                           FontSize="14"
-                           TextColor="{StaticResource TextSecondary}" />
-                    <!-- Windows can only play package audio in notifications, so a
-                         downloaded adhan is never heard at prayer time: say so under
-                         the line that names the active adhan. Shown from code-behind
-                         only when a downloaded adhan is selected. -->
-                    <Label x:Name="WindowsAdhanNoteLabel"
-                           IsVisible="False"
+                    <Label Text="{lang:Translate ShortcutsHint}"
                            FontSize="13"
-                           TextColor="{StaticResource TextSecondary}"
-                           Text="{lang:Translate AdhanWindowsNote}" />
-                    <Button x:Name="AdhanOpenButton"
-                            Text="{lang:Translate AdhanCatalogOpen}"
-                            Clicked="OnAdhanCatalogClicked"
-                            SemanticProperties.Description="{lang:Translate AdhanCatalogOpen}" />
+                           TextColor="{StaticResource TextSecondary}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               x:Name="ShortcutAdhanLabel"
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                x:Name="ShortcutAdhanButton"
+                                Clicked="OnShortcutAdhanClicked"
+                                SemanticProperties.Description="{lang:Translate ShortcutStopAdhan}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               x:Name="ShortcutSoundLabel"
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                x:Name="ShortcutSoundButton"
+                                Clicked="OnShortcutSoundClicked"
+                                SemanticProperties.Description="{lang:Translate ShortcutStopSound}" />
+                    </Grid>
+
+                    <!-- Confirms a new combo, or says Windows refused it because
+                         another program already owns it. -->
+                    <Label x:Name="ShortcutStatusLabel"
+                           FontSize="13"
+                           IsVisible="False"
+                           TextColor="{StaticResource Tertiary}" />
                 </VerticalStackLayout>
             </Border>
 

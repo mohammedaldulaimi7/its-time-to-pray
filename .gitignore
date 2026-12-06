@@ -39,3 +39,5 @@ dist/
 
 # The user's own dated report file — kept on disk, never versioned
 تقرير-كامل.md
+
+site/

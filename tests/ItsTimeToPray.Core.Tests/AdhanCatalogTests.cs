@@ -61,4 +61,27 @@ public class AdhanCatalogTests
     {
         Assert.ThrowsAny<JsonException>(() => AdhanCatalog.Parse("{not json"));
     }
+
+    /// <summary>
+    /// The host still lists three muezzins whose audio answers 404 while the
+    /// rest answer 206 (probed 2026-12-02). Showing them produced rows that
+    /// could only ever say "تعذر التشغيل", so Parse drops them and keeps the
+    /// one entry that still plays.
+    /// </summary>
+    [Fact]
+    public void Parse_DropsEntriesTheHostNoLongerServes()
+    {
+        var entries = AdhanCatalog.Parse("""
+            {"athans":[
+              {"id":"cb51ad2c0c7e","name":"Mansour Zahrany"},
+              {"id":"1a014366658c","name":"Abdulbasit Abdusamad"},
+              {"id":"e9bb86af0d30","name":"Mohamed Ramadan Saad"},
+              {"id":"d55c09c3357c","name":"Fayez AbdulSalam"}
+            ]}
+            """);
+
+        Assert.Single(entries);
+        Assert.Equal("1a014366658c", entries[0].Id);
+        Assert.Equal("Abdulbasit Abdusamad", entries[0].Name);
+    }
 }

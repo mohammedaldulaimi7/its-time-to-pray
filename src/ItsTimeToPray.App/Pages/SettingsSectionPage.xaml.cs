@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
 using ItsTimeToPray.App.Resources.Languages;
 using ItsTimeToPray.App.Services;
 using ItsTimeToPray.Core.Adhans;
@@ -14,6 +15,23 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
     private readonly INotificationService _notifications;
     private readonly Dictionary<Entry, Prayer> _offsetEntries;
     private readonly Dictionary<Switch, Prayer> _notifySwitches;
+
+    /// <summary>
+    /// The six sound pickers keyed by their slot ("Fajr" … "Isha" plus
+    /// "Friday"): slots are plain strings so the Friday prayer — not one
+    /// of the five enum prayers — can carry its own recording through
+    /// exactly the same code path.
+    /// </summary>
+    private readonly Dictionary<Picker, string> _adhanPickers;
+
+    /// <summary>
+    /// Every sound the device already holds, index-aligned with the picker
+    /// items: slot 0 is empty and means "keep the general adhan", the rest
+    /// are file names in AppDataDirectory/adhans/. Rebuilt on each fill, so
+    /// a download made in the catalogue shows up on the next visit here.
+    /// </summary>
+    private readonly List<string> _adhanFiles = [];
+
     private int[] _leadValues = LeadChoices;
     private bool _loading = true;
 
@@ -38,6 +56,15 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             [NotifyMaghribSwitch] = Prayer.Maghrib,
             [NotifyIshaSwitch] = Prayer.Isha,
         };
+        _adhanPickers = new()
+        {
+            [AdhanFajrPicker] = "Fajr",
+            [AdhanDhuhrPicker] = "Dhuhr",
+            [AdhanAsrPicker] = "Asr",
+            [AdhanMaghribPicker] = "Maghrib",
+            [AdhanIshaPicker] = "Isha",
+            [AdhanFridayPicker] = Settings.FridaySlot,
+        };
 
         Populate();
         _loading = false;
@@ -53,8 +80,14 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
 
     private void ShowSection(string key)
     {
+        // The sound and the times it calls to belong on one screen, so the
+        // menu has a single entry for both — and the old "adhan" spelling
+        // still opens it rather than falling through to the fallback.
+        if (key == "adhan")
+            key = "times";
+
         // Unknown/empty key keeps everything visible (safe fallback); the
-        // menu always sends one of the five known keys.
+        // menu always sends one of the four known keys.
         LanguageCard.IsVisible = key is "" or "general";
         ProfileCard.IsVisible = key is "" or "general";
         HijriCard.IsVisible = key is "" or "general";
@@ -62,7 +95,13 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         OffsetsCard.IsVisible = key is "" or "times";
         CityCard.IsVisible = key is "" or "city";
         NotifCard.IsVisible = key is "" or "alerts";
-        AdhanCard.IsVisible = key is "" or "adhan";
+        AdhanCard.IsVisible = key is "" or "times";
+
+        // A global hotkey is a desktop affordance — an Android app cannot
+        // register one — so the card is withheld there even on the fallback
+        // key that otherwise shows every card.
+        ShortcutsCard.IsVisible =
+            OperatingSystem.IsWindows() && (key is "" or "shortcuts");
 
         // The gender choice shapes Arabic wording only: hidden entirely in
         // the English UI (the stored value survives a later switch back).
@@ -78,10 +117,9 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         Title = key switch
         {
             "general" => Localizer.Get("MenuGeneral"),
-            "times" => Localizer.Get("MenuTimes"),
+            "times" => Localizer.Get("AdhanTimesSection"),
             "city" => Localizer.Get("City"),
             "alerts" => Localizer.Get("MenuAlerts"),
-            "adhan" => Localizer.Get("AdhanSection"),
             _ => Localizer.Get("Settings")
         };
     }
@@ -101,6 +139,7 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         AdhanOpenButton.Text = Localizer.GetGendered("AdhanCatalogOpen", gender);
         SemanticProperties.SetDescription(
             AdhanOpenButton, Localizer.GetGendered("AdhanCatalogOpen", gender));
+        AdhanPerPrayerHintLabel.Text = Localizer.GetGendered("AdhanPerPrayerHint", gender);
     }
     // --- Fill the controls from the saved settings --------------------------
 
@@ -171,8 +210,8 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         VibrateSwitch.IsToggled = Settings.VibrationEnabled;
         AdhanSwitch.IsToggled = Settings.AdhanEnabled;
         CurrentAdhanLabel.Text = Localizer.Format("AdhanCurrent", CurrentAdhanName());
-        CurrentFajrAdhanLabel.Text = Localizer.Format("AdhanFajrCurrent", CurrentFajrAdhanName());
-        CurrentFajrAdhanLabel.IsVisible = Settings.FajrAdhanFile.Length > 0;
+        FillAdhanPickers();
+
         foreach (var (sw, prayer) in _notifySwitches)
             sw.IsToggled = Settings.GetNotify(prayer);
 
@@ -183,7 +222,70 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             LeadPicker.Items.Add(LeadLabel(value));
         LeadPicker.SelectedIndex = Math.Max(0, Array.IndexOf(_leadValues, lead));
 
+        // Windows keyboard shortcuts — read back from Settings and re-armed
+        RefreshShortcuts();
+
         _loading = false;
+    }
+
+    /// <summary>
+    /// Fills the six sound pickers (the five prayers + Friday): index 0 is
+    /// "Default" (keep the general adhan above it), every other index a
+    /// recording the device already holds. Called on every appearance as
+    /// well as on construction — the catalogue is one tap away, and a file
+    /// downloaded there has to be choosable on the way back without
+    /// restarting the app. Guarded by <see cref="_loading"/> either way,
+    /// so filling never reads as a change.
+    /// </summary>
+    private void FillAdhanPickers()
+    {
+        var wasLoading = _loading;
+        _loading = true;
+
+        _adhanFiles.Clear();
+        _adhanFiles.Add(string.Empty);
+        var listed = false;
+        try
+        {
+            var dir = Path.Combine(FileSystem.AppDataDirectory, "adhans");
+            if (Directory.Exists(dir))
+                _adhanFiles.AddRange(Directory.GetFiles(dir, "*.mp3")
+                    .Select(Path.GetFileName)
+                    .OfType<string>()
+                    .OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
+            listed = true;
+        }
+        catch
+        {
+            // An unreadable folder proves nothing about what is stored, so no
+            // choice is touched — only a list known to be complete may
+            // contradict the settings.
+        }
+
+        foreach (var (picker, slot) in _adhanPickers)
+        {
+            picker.Items.Clear();
+            picker.Items.Add(Localizer.Get("AdhanDefaultItem"));
+            for (var i = 1; i < _adhanFiles.Count; i++)
+                picker.Items.Add(AdhanDisplayName(_adhanFiles[i]));
+
+            var stored = Settings.GetAdhanFile(slot);
+            var index = _adhanFiles.IndexOf(stored);
+            if (index < 0 && stored.Length > 0 && listed)
+            {
+                // The recording is gone from the device: drop the choice so
+                // the row, the stored setting and what actually plays at
+                // prayer time tell the same story.
+                Settings.SetAdhanFile(slot, string.Empty);
+                Settings.SetAdhanUri(slot, string.Empty);
+                Settings.SetAdhanName(slot, string.Empty);
+                index = 0;
+            }
+
+            picker.SelectedIndex = index > 0 ? index : 0;
+        }
+
+        _loading = wasLoading;
     }
 
     private static string LeadLabel(int minutes) =>
@@ -210,25 +312,17 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
     }
 
     /// <summary>
-    /// Display name of the Fajr adhan (or the note that none is chosen —
-    /// the general adhan then plays at dawn as it did before 1.0.0.30).
-    /// Arabized exactly like <see cref="CurrentAdhanName"/>, from the
-    /// fixed Fajr table instead of the API id table.
+    /// Display name of one sound file for a picker row: the shared table
+    /// lookup (Fajr table → Arabic table → saved catalog), or the file name
+    /// itself when nothing knows it — a row must always say something the
+    /// user can read.
     /// </summary>
-    private static string CurrentFajrAdhanName()
-    {
-        if (Settings.FajrAdhanFile.Length == 0 || Settings.FajrAdhanName.Length == 0)
-            return Localizer.Get("AdhanBundled");
-
-        if (Localizer.IsArabic)
-        {
-            var id = Path.GetFileNameWithoutExtension(Settings.FajrAdhanFile);
-            if (FajrAdhanCatalog.TryGet(id, out var fajr) && fajr.NameAr.Length > 0)
-                return fajr.NameAr;
-        }
-
-        return Settings.FajrAdhanName;
-    }
+    private static string AdhanDisplayName(string file) =>
+        file.Length == 0
+            ? Localizer.Get("AdhanBundled")
+            : AdhanCatalogService.DisplayName(file) is { Length: > 0 } name
+                ? name
+                : Path.GetFileNameWithoutExtension(file);
 
     private static string FormatSigned(int value) => $"{value:+0;-0;0}";
 
@@ -403,6 +497,62 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         Reschedule();   // Windows bakes the toast audio in at schedule time.
     }
 
+    /// <summary>
+    /// A slot picked a sound of its own — or gave it back to the default.
+    /// Publish first, unpublish the old copy only once the new one stands:
+    /// the other order would leave a refused publish with nothing to fall
+    /// back on. Turning the adhan on is the catalogue's rule too — choosing
+    /// a sound means wanting to hear it.
+    /// </summary>
+    private void OnPrayerAdhanChanged(object? sender, EventArgs e)
+    {
+        if (_loading || sender is not Picker picker || !_adhanPickers.TryGetValue(picker, out var slot))
+            return;
+
+        if (picker.SelectedIndex < 1 || picker.SelectedIndex >= _adhanFiles.Count)
+        {
+            // Back to Default: this slot sounds whatever the adhan above
+            // does. Its own published copy has no reader left — each slot
+            // publishes separately, so nothing another slot holds shares
+            // this URI and the shared Notifications folder keeps no litter.
+            var dropped = Settings.GetAdhanUri(slot);
+            if (dropped.Length > 0)
+                AdhanSound.Unpublish(dropped);
+
+            Settings.SetAdhanFile(slot, string.Empty);
+            Settings.SetAdhanUri(slot, string.Empty);
+            Settings.SetAdhanName(slot, string.Empty);
+            Reschedule(); // Windows bakes the toast audio in at schedule time.
+            return;
+        }
+
+        var file = _adhanFiles[picker.SelectedIndex];
+
+        // Windows publishes nothing (it reads straight from AppData); only a
+        // genuine Android failure lands here, and it must not lose the sound
+        // already chosen — put the row back to what is still stored, with the
+        // guard up so the rollback cannot re-enter this handler.
+        var uri = AdhanSound.Publish(Path.Combine(FileSystem.AppDataDirectory, "adhans", file));
+        if (uri is null)
+        {
+            _loading = true;
+            picker.SelectedIndex = Math.Max(0, _adhanFiles.IndexOf(Settings.GetAdhanFile(slot)));
+            _loading = false;
+            return;
+        }
+
+        // The old publication has no reader left now that this one stands.
+        var previous = Settings.GetAdhanUri(slot);
+        if (previous.Length > 0 && previous != uri)
+            AdhanSound.Unpublish(previous);
+
+        Settings.SetAdhanName(slot, AdhanDisplayName(file));
+        Settings.SetAdhanFile(slot, file);
+        Settings.SetAdhanUri(slot, uri);
+        Settings.AdhanEnabled = true;
+        Reschedule();
+    }
+
     private void OnPerPrayerToggled(object? sender, ToggledEventArgs e)
     {
         if (_loading || sender is not Switch sw || !_notifySwitches.TryGetValue(sw, out var prayer))
@@ -441,9 +591,15 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
 
     // --- Alert reliability (Android) ----------------------------------------
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        // Returning from the catalogue may have brought new recordings, or
+        // changed which adhan is the general one — both lines above must not
+        // keep showing what was true when this page was built.
+        CurrentAdhanLabel.Text = Localizer.Format("AdhanCurrent", CurrentAdhanName());
+        FillAdhanPickers();
 
 #if ANDROID
         // Show the fix buttons only when the system actually blocks reliable
@@ -464,16 +620,34 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
 #if WINDOWS
         // Toast audio on Windows only resolves package files. The catalog is
         // bundled now, so the chosen adhan really does sound — only a
-        // selection the package does not carry falls back to the bundled one,
-        // and only then is a note needed under the current-adhan line rather
-        // than letting the choice look like it took effect. Refreshed on every
-        // appearance, so it also tracks a change made in the catalogue.
+        // selection the package does not carry falls back, and only then is a
+        // note needed under the current-adhan line rather than letting the
+        // choice look like it took effect. Every slot counts: the general
+        // adhan and each prayer's own recording, Friday's included.
+        // Refreshed on every appearance, so it also tracks a change made in
+        // the catalogue.
         WindowsAdhanNoteLabel.IsVisible =
             (Settings.CustomAdhanFile.Length > 0 &&
              WindowsNotificationImpl.PackagedAdhan(Settings.CustomAdhanFile) is null) ||
-            (Settings.FajrAdhanFile.Length > 0 &&
-             WindowsNotificationImpl.PackagedAdhan(Settings.FajrAdhanFile) is null);
+            Settings.AdhanSlots.Any(slot =>
+                Settings.GetAdhanFile(slot).Length > 0 &&
+                WindowsNotificationImpl.PackagedAdhan(Settings.GetAdhanFile(slot)) is null);
 #endif
+
+        // GPS mode whose permission was revoked keeps silently using the old
+        // fix — say so on this screen instead of letting it look healthy.
+        try
+        {
+            if (Settings.UseGps && !await GpsService.HasPermissionAsync())
+            {
+                GpsStatusLabel.Text = Localizer.Get("LocationDenied");
+                GpsStatusLabel.IsVisible = true;
+            }
+        }
+        catch
+        {
+            // Permission APIs can differ per platform; never block the UI.
+        }
     }
 
     private void OnExactAlarmClicked(object? sender, EventArgs e)
@@ -522,6 +696,19 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         var name = _schedule.GetPlaceName(_schedule.ResolveLocation(), language);
         CurrentCityLabel.Text = Localizer.Format("CurrentCity",
             string.IsNullOrEmpty(name) ? "—" : name);
+
+        // GPS mode: show how good the stored fix is, so "the times are off by
+        // minutes" can be read off the screen instead of guessed at.
+        var accuracy = Settings.GpsAccuracyMeters;
+        if (Settings.UseGps && Settings.HasGpsFix && !double.IsNaN(accuracy) && accuracy > 0)
+        {
+            GpsStatusLabel.Text = Localizer.Format("GpsFixInfo", Math.Round(accuracy));
+            GpsStatusLabel.IsVisible = true;
+        }
+        else if (!Settings.UseGps)
+        {
+            GpsStatusLabel.IsVisible = false;
+        }
     }
 
     private void Reschedule()
@@ -535,5 +722,129 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         {
             // Never let notification bookkeeping crash the settings UI.
         }
+    }
+
+    // --- Windows keyboard shortcuts -----------------------------------------
+
+    private Button? _capturingButton;
+    private Action<string>? _captureAssign;
+    private string? _captureOriginal;
+
+    /// <summary>
+    /// Writes both rows from Settings and re-arms the global hotkeys, so the
+    /// screen always shows what is really stored — and Windows gets another
+    /// chance to refuse a combination another program already owns.
+    /// </summary>
+    private void RefreshShortcuts()
+    {
+        ShortcutAdhanLabel.Text = Localizer.Get("ShortcutStopAdhan");
+        ShortcutSoundLabel.Text = Localizer.Get("ShortcutStopSound");
+        ShortcutAdhanButton.Text = Settings.ShortcutStopAdhan;
+        ShortcutSoundButton.Text = Settings.ShortcutStopSound;
+
+        // The buttons carry the new value themselves, so a refusal — not a
+        // success — is the only thing worth a line of its own.
+        if (_capturingButton is null)
+            ShortcutStatusLabel.IsVisible = false;
+
+        ArmShortcuts();
+    }
+
+    /// <summary>
+    /// Hands both combos to the hotkey service and says so when Windows turns
+    /// one down: a combination another program already owns cannot be
+    /// registered, and a row that displays keys which never fire would be a
+    /// lie the user has no way to see through.
+    /// </summary>
+    private void ArmShortcuts()
+    {
+#if WINDOWS
+        WindowsHotKeys.Arm((adhanArmed, soundArmed) =>
+        {
+            if (adhanArmed && soundArmed)
+            {
+                ShortcutStatusLabel.IsVisible = false;
+                return;
+            }
+
+            ShortcutStatusLabel.Text = Localizer.Get("ShortcutTaken");
+            ShortcutStatusLabel.IsVisible = true;
+        });
+#endif
+    }
+
+    private void OnShortcutAdhanClicked(object? sender, EventArgs e) =>
+        CaptureShortcut(ShortcutAdhanButton, value => Settings.ShortcutStopAdhan = value);
+
+    private void OnShortcutSoundClicked(object? sender, EventArgs e) =>
+        CaptureShortcut(ShortcutSoundButton, value => Settings.ShortcutStopSound = value);
+
+    /// <summary>
+    /// Arms capture for one row: the button takes over as the prompt, the
+    /// next modified key press becomes the new shortcut, and Escape — or a
+    /// second tap on the same row — backs out with nothing changed. Tapping
+    /// the other row simply moves the capture across.
+    /// </summary>
+    private void CaptureShortcut(Button button, Action<string> assign)
+    {
+        if (ReferenceEquals(_capturingButton, button))
+        {
+            CancelCapture();
+            return;
+        }
+
+        if (_capturingButton is not null)
+            CancelCapture();
+
+        _capturingButton = button;
+        _captureAssign = assign;
+        _captureOriginal = button.Text;
+        button.Text = Localizer.Get("ShortcutPress");
+        ShortcutStatusLabel.IsVisible = false;
+
+#if WINDOWS
+        WindowsHotKeys.Capture(OnComboCaptured);
+#else
+        // Android never shows this card; the fallback keeps the state honest.
+        OnComboCaptured(null);
+#endif
+    }
+
+    private void OnComboCaptured(string? combo)
+    {
+        var button = _capturingButton;
+        var assign = _captureAssign;
+        var original = _captureOriginal;
+        _capturingButton = null;
+        _captureAssign = null;
+        _captureOriginal = null;
+
+        if (button is not null && original is not null)
+            button.Text = original;
+
+        if (string.IsNullOrEmpty(combo) || assign is null)
+            return;                     // Escape cancelled it
+
+        assign(combo);
+        RefreshShortcuts();
+    }
+
+    private void CancelCapture()
+    {
+#if WINDOWS
+        WindowsHotKeys.CancelCapture();
+#endif
+        OnComboCaptured(null);
+    }
+
+    /// <summary>
+    /// Capture must never outlive the screen that started it: leaving the
+    /// page drops the keyboard hook rather than leaving it watching.
+    /// </summary>
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        if (_capturingButton is not null)
+            CancelCapture();
     }
 }

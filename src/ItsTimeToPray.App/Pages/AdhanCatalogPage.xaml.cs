@@ -4,6 +4,7 @@ using Microsoft.Maui.Controls;
 using ItsTimeToPray.App.Resources.Languages;
 using ItsTimeToPray.App.Services;
 using ItsTimeToPray.Core.Adhans;
+using ItsTimeToPray.Core.Models;
 
 namespace ItsTimeToPray.App.Pages;
 
@@ -37,6 +38,38 @@ public sealed class AdhanRow : INotifyPropertyChanged
         ? Settings.FajrAdhanFile.Length > 0 && Settings.FajrAdhanFile == FileName
         : Settings.CustomAdhanFile.Length > 0 && Settings.CustomAdhanFile == FileName;
 
+    /// <summary>A listen-preview download is fetching the clip right now.</summary>
+    public bool Previewing { get; set; }
+
+    /// <summary>
+    /// How far the preview has come (0–1). A silent spinner reads as "stuck";
+    /// a percentage that moves tells the line is alive, which matters because
+    /// these clips stream over the network.
+    /// </summary>
+    public double PreviewProgress { get; set; }
+
+    /// <summary>True while this row's clip is sounding.</summary>
+    public bool IsListening => AdhanPreview.IsPlaying(Entry.Id);
+
+    /// <summary>Listen button label: the offer, the fetching state, or the stop.</summary>
+    public string ListenText => Previewing
+        ? PreviewProgress > 0
+            ? Localizer.Format(
+                "AdhanListeningPct", (int)Math.Round(PreviewProgress * 100))
+            : Localizer.Get("AdhanListening")
+        : IsListening ? Localizer.Get("AdhanStop")
+        : Localizer.Get("AdhanListen");
+
+    /// <summary>
+    /// The listen button is the one control that must stay live while its own
+    /// preview is fetching — tapping again cancels it — but never alongside a
+    /// real download, which owns the row's progress line.
+    /// </summary>
+    public bool ListenEnabled => !Busy;
+
+    /// <summary>Button name: the listen action plus which adhan it applies to.</summary>
+    public string ListenDesc => $"{ListenText} {Title}";
+
     public string Title
     {
         get
@@ -58,6 +91,7 @@ public sealed class AdhanRow : INotifyPropertyChanged
         {
             var muezzin = Entry.Muezzin ?? string.Empty;
             var location = Entry.Location ?? string.Empty;
+            string text;
 
             if (IsFajr)
             {
@@ -67,18 +101,27 @@ public sealed class AdhanRow : INotifyPropertyChanged
                     ? fajr.Location(Localizer.IsArabic)
                     : location;
                 var label = Localizer.Get("AdhanFajrLabel");
-                return location.Length == 0 ? label : $"{label} — {location}";
+                text = location.Length == 0 ? label : $"{label} — {location}";
             }
-
-            if (Localizer.IsArabic)
+            else
             {
-                muezzin = AdhanNamesAr.TryGet(Entry.Id, out _, out var arMuezzin) ? arMuezzin : muezzin;
-                location = AdhanNamesAr.Location(location);
+                if (Localizer.IsArabic)
+                {
+                    muezzin = AdhanNamesAr.TryGet(Entry.Id, out _, out var arMuezzin) ? arMuezzin : muezzin;
+                    location = AdhanNamesAr.Location(location);
+                }
+
+                text = muezzin.Length == 0 || muezzin == Title
+                    ? location
+                    : location.Length == 0 ? muezzin : $"{muezzin} — {location}";
             }
 
-            if (muezzin.Length == 0 || muezzin == Title)
-                return location;
-            return location.Length == 0 ? muezzin : $"{muezzin} — {location}";
+            // The downloaded state stays visible on the row itself: hearing
+            // a clip is one thing, knowing the file sits on the device is
+            // another — and screen readers speak it aloud with the row.
+            return Downloaded
+                ? $"{text} · {Localizer.Get("AdhanOnDevice")}"
+                : text;
         }
     }
 
@@ -102,7 +145,7 @@ public sealed class AdhanRow : INotifyPropertyChanged
         : InUse ? Localizer.Get(IsFajr ? "AdhanFajrInUse" : "AdhanInUse")
         : Localizer.Get(IsFajr ? "AdhanFajrUse" : "AdhanUse");
 
-    public bool ActionEnabled => !Busy && !InUse;
+    public bool ActionEnabled => !Busy && !InUse && !Previewing;
 
     public bool DeleteVisible => Downloaded && !Busy;
 
@@ -121,6 +164,9 @@ public sealed class AdhanRow : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActionEnabled)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeleteVisible)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeleteDesc)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ListenText)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ListenEnabled)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ListenDesc)));
     }
 }
 
@@ -136,6 +182,12 @@ public partial class AdhanCatalogPage : ContentPage
     private readonly List<AdhanRow> _rows = [];
     private bool _loading;
 
+    /// <summary>
+    /// The fetch behind the row currently preparing a listen-preview. One at a
+    /// time: tapping the row again, or leaving the page, cancels it.
+    /// </summary>
+    private CancellationTokenSource? _previewCts;
+
     public AdhanCatalogPage(INotificationService notifications, PrayerScheduleService schedule)
     {
         InitializeComponent();
@@ -146,9 +198,30 @@ public partial class AdhanCatalogPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        // A clip may have ended (or been stopped elsewhere) while this page
+        // was covered: re-read every row so the buttons tell the truth.
+        AdhanPreview.StateChanged += OnPreviewStateChanged;
+        RefreshRows();
+
         if (_rows.Count == 0)
             await LoadAsync(forceRefresh: false);
     }
+
+    protected override void OnDisappearing()
+    {
+        AdhanPreview.StateChanged -= OnPreviewStateChanged;
+
+        // Sound belongs to this screen: leaving it cancels a fetch in flight
+        // and silences anything still playing.
+        _previewCts?.Cancel();
+        AdhanPreview.Stop();
+        RefreshRows();
+
+        base.OnDisappearing();
+    }
+
+    private void OnPreviewStateChanged() => RefreshRows();
 
     private async Task LoadAsync(bool forceRefresh)
     {
@@ -207,7 +280,8 @@ public partial class AdhanCatalogPage : ContentPage
 
     private void OnUseBundledClicked(object? sender, EventArgs e)
     {
-        if (Settings.CustomAdhanFile.Length == 0 && Settings.FajrAdhanFile.Length == 0)
+        if (Settings.CustomAdhanFile.Length == 0 &&
+            !Settings.AdhanSlots.Any(slot => Settings.GetAdhanFile(slot).Length > 0))
             return;
 
         AdhanSound.Unpublish(Settings.CustomAdhanUri);
@@ -215,16 +289,48 @@ public partial class AdhanCatalogPage : ContentPage
         Settings.CustomAdhanUri = string.Empty;
         Settings.CustomAdhanName = string.Empty;
 
-        // Reverting means "the bundled adhan for everything", the default
-        // for every prayer including Fajr — otherwise a Fajr choice would
-        // have no way back.
-        AdhanSound.Unpublish(Settings.FajrAdhanUri);
-        Settings.FajrAdhanFile = string.Empty;
-        Settings.FajrAdhanUri = string.Empty;
-        Settings.FajrAdhanName = string.Empty;
+        // Reverting means "the bundled adhan for everything" — the default
+        // for every slot, each of which may now carry a recording of its
+        // own (Friday's included), or a choice made for one would have no
+        // way back.
+        foreach (var slot in Settings.AdhanSlots)
+        {
+            AdhanSound.Unpublish(Settings.GetAdhanUri(slot));
+            Settings.SetAdhanFile(slot, string.Empty);
+            Settings.SetAdhanUri(slot, string.Empty);
+            Settings.SetAdhanName(slot, string.Empty);
+        }
 
         RefreshRows();
         Reschedule();
+    }
+
+    /// <summary>
+    /// Lets every slot that points at this recording go of it — the general
+    /// adhan and each of the six slots (the five prayers + Friday) — before
+    /// the file is deleted. Clearing only the slot the row happens to
+    /// display would leave the others naming a file that no longer exists.
+    /// </summary>
+    private static void ClearSlotsUsing(string file)
+    {
+        if (Settings.CustomAdhanFile == file)
+        {
+            AdhanSound.Unpublish(Settings.CustomAdhanUri);
+            Settings.CustomAdhanFile = string.Empty;
+            Settings.CustomAdhanUri = string.Empty;
+            Settings.CustomAdhanName = string.Empty;
+        }
+
+        foreach (var slot in Settings.AdhanSlots)
+        {
+            if (Settings.GetAdhanFile(slot) != file)
+                continue;
+
+            AdhanSound.Unpublish(Settings.GetAdhanUri(slot));
+            Settings.SetAdhanFile(slot, string.Empty);
+            Settings.SetAdhanUri(slot, string.Empty);
+            Settings.SetAdhanName(slot, string.Empty);
+        }
     }
 
     private async void OnRowActionClicked(object? sender, EventArgs e)
@@ -287,6 +393,97 @@ public partial class AdhanCatalogPage : ContentPage
         finally
         {
             row.Busy = false;
+            row.RaiseAll();
+        }
+    }
+
+    /// <summary>
+    /// "Hear him before you keep him": plays the row's clip without making it
+    /// the adhan. The file already on the device plays at once (the real
+    /// download, a clip heard before, or the copy the Windows build ships);
+    /// otherwise a taste is fetched into the preview cache first. Tapping the
+    /// row that is sounding stops it, and tapping the one preparing cancels
+    /// its fetch — one control, three honest states.
+    /// </summary>
+    private async void OnRowListenClicked(object? sender, EventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: AdhanRow row })
+            return;
+
+        if (row.IsListening)
+        {
+            AdhanPreview.Stop();
+            return;
+        }
+
+        if (row.Previewing)
+        {
+            _previewCts?.Cancel();
+            return;
+        }
+
+        await ListenAsync(row);
+    }
+
+    private async Task ListenAsync(AdhanRow row)
+    {
+        var id = row.Entry.Id;
+
+        // Already on the device: no network, no waiting, no state to track.
+        if (AdhanCatalogService.LocalListenPathFor(id) is { } local &&
+            AdhanPreview.Play(id, local))
+        {
+            SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceListen", row.Title));
+            return;
+        }
+
+        _previewCts?.Cancel();
+        _previewCts = new CancellationTokenSource();
+        var token = _previewCts.Token;
+
+        row.Previewing = true;
+        row.PreviewProgress = 0;
+        row.RaiseAll();
+        SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceListenStart", row.Title));
+
+        try
+        {
+            // A percent that keeps moving is what tells a slow line apart from
+            // a dead one — the exact doubt this feature ran into on device.
+            var progress = new Progress<double>(value =>
+            {
+                row.PreviewProgress = value;
+                row.RaiseAll();
+            });
+
+            await _service.DownloadPreviewAsync(row.Entry, progress, token);
+            token.ThrowIfCancellationRequested();
+
+            if (AdhanPreview.Play(id, AdhanCatalogService.PreviewPathFor(id)))
+                SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceListen", row.Title));
+            else
+                ShowStatus(Localizer.GetGendered("AdhanListenError", Settings.Gender));
+        }
+        catch (OperationCanceledException)
+        {
+            // The user tapped again or left the page: silence is the answer.
+        }
+        catch (TimeoutException)
+        {
+            // Out of patience, not out of choice: the line went quiet. Say why,
+            // or the row just snaps back to "listen" and the user never knows.
+            ShowStatus(Localizer.GetGendered("AdhanListenSlow", Settings.Gender));
+            SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceFailed", row.Title));
+        }
+        catch
+        {
+            ShowStatus(Localizer.GetGendered("AdhanListenError", Settings.Gender));
+            SemanticScreenReader.Announce(Localizer.Format("AdhanAnnounceFailed", row.Title));
+        }
+        finally
+        {
+            row.Previewing = false;
+            row.PreviewProgress = 0;
             row.RaiseAll();
         }
     }
@@ -356,23 +553,10 @@ public partial class AdhanCatalogPage : ContentPage
         if (sender is not BindableObject { BindingContext: AdhanRow row })
             return;
 
-        if (row.InUse)
-        {
-            if (row.IsFajr)
-            {
-                AdhanSound.Unpublish(Settings.FajrAdhanUri);
-                Settings.FajrAdhanFile = string.Empty;
-                Settings.FajrAdhanUri = string.Empty;
-                Settings.FajrAdhanName = string.Empty;
-            }
-            else
-            {
-                AdhanSound.Unpublish(Settings.CustomAdhanUri);
-                Settings.CustomAdhanFile = string.Empty;
-                Settings.CustomAdhanUri = string.Empty;
-                Settings.CustomAdhanName = string.Empty;
-            }
-        }
+        // Every slot pointing at this recording lets go of it, not only the
+        // one this row happens to display: a file chosen for Dhuhr would
+        // otherwise outlive its own deletion.
+        ClearSlotsUsing(row.FileName);
 
         AdhanCatalogService.Delete(row.Entry.Id);
         row.Downloaded = false;

@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\cities.json" />
+    <EmbeddedResource Include="Content\daily-content.json" />
   </ItemGroup>
 
   <ItemGroup>

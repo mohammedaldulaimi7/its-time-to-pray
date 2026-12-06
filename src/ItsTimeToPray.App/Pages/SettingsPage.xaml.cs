@@ -23,6 +23,6 @@ public partial class SettingsPage : ContentPage
     private async void OnAlertsClicked(object? sender, EventArgs e) =>
         await OpenSection("alerts");
 
-    private async void OnAdhanClicked(object? sender, EventArgs e) =>
-        await OpenSection("adhan");
+    private async void OnShortcutsClicked(object? sender, EventArgs e) =>
+        await OpenSection("shortcuts");
 }

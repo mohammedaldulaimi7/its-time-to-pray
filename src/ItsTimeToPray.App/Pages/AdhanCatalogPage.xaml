@@ -47,11 +47,13 @@
                             Padding="14,10"
                             Margin="0,0,0,6"
                             SemanticProperties.Description="{OnPlatform WinUI={Binding RowDesc}}">
-                        <Grid ColumnDefinitions="*,Auto"
-                              ColumnSpacing="10">
-                            <VerticalStackLayout Grid.Column="0"
-                                                 Spacing="2"
-                                                 VerticalOptions="Center">
+                        <!-- Title/sub first, buttons on their own line under
+                             them: three action buttons beside the name would
+                             squeeze it to an ellipsis on a phone, and screen
+                             readers walk the row in this reading order anyway. -->
+                        <Grid RowDefinitions="Auto,Auto"
+                              RowSpacing="8">
+                            <VerticalStackLayout Spacing="2">
                                 <Label Text="{Binding Title}"
                                        FontSize="16"
                                        TextColor="{StaticResource TextPrimary}"
@@ -61,9 +63,14 @@
                                        TextColor="{StaticResource TextSecondary}"
                                        LineBreakMode="TailTruncation" />
                             </VerticalStackLayout>
-                            <HorizontalStackLayout Grid.Column="1"
-                                                   Spacing="6"
-                                                   VerticalOptions="Center">
+                            <HorizontalStackLayout Grid.Row="1"
+                                                   Spacing="6">
+                                <Button Text="{Binding ListenText}"
+                                        IsEnabled="{Binding ListenEnabled}"
+                                        Clicked="OnRowListenClicked"
+                                        FontSize="14"
+                                        Padding="10,6"
+                                        SemanticProperties.Description="{Binding ListenDesc}" />
                                 <Button Text="{Binding ActionText}"
                                         IsEnabled="{Binding ActionEnabled}"
                                         Clicked="OnRowActionClicked"

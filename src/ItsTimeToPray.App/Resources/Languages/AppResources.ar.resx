@@ -68,11 +68,26 @@
   <data name="MenuGeneral" xml:space="preserve">
     <value>عام</value>
   </data>
-  <data name="MenuTimes" xml:space="preserve">
-    <value>مواقيت الصلاة</value>
-  </data>
   <data name="MenuAlerts" xml:space="preserve">
     <value>تنبيهات الصلاة</value>
+  </data>
+  <data name="MenuShortcuts" xml:space="preserve">
+    <value>الاختصارات</value>
+  </data>
+  <data name="ShortcutsHint" xml:space="preserve">
+    <value>اضغط على اختصار ثم اضغط المفاتيح الجديدة التي تريدها. يُلغى بالضغط على Escape.</value>
+  </data>
+  <data name="ShortcutStopAdhan" xml:space="preserve">
+    <value>إيقاف الأذان</value>
+  </data>
+  <data name="ShortcutStopSound" xml:space="preserve">
+    <value>إيقاف الصوت</value>
+  </data>
+  <data name="ShortcutPress" xml:space="preserve">
+    <value>اضغط الاختصار…</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>أحد الاختصارات مستخدم في برنامج آخر — اختر مفاتيح أخرى</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>اللغة</value>
@@ -187,6 +202,35 @@
   <data name="LocationFailed" xml:space="preserve">
     <value>تعذّر تحديد موقعك. يرجى اختيار مدنك يدوياً.</value>
   </data>
+  <data name="GpsFixInfo" xml:space="preserve">
+    <value>دقة الموقع: ±{0} م</value>
+  </data>
+
+  <!-- التحديثات -->
+  <data name="UpdateAvailableTitle" xml:space="preserve">
+    <value>يتوفر إصدار جديد</value>
+  </data>
+  <data name="UpdateAvailableBody" xml:space="preserve">
+    <value>الإصدار {0} جاهز. هل تريد تنزيله وتثبيته الآن؟</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>تنزيل وتثبيت</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>لاحقاً</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>جارٍ تنزيل التحديث…</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>تعذّر تنزيل التحديث. تحقق من اتصالك بالإنترنت وحاول مجدداً.</value>
+  </data>
+  <data name="UpdateInstallFailed" xml:space="preserve">
+    <value>تم تنزيل التحديث لكن تعذّر تثبيته.</value>
+  </data>
+  <data name="UpdateOk" xml:space="preserve">
+    <value>حسناً</value>
+  </data>
 
   <!-- الإشعارات -->
   <data name="NotificationsPermissionNeeded" xml:space="preserve">
@@ -216,8 +260,26 @@
   <data name="AdhanSection" xml:space="preserve">
     <value>الأذان</value>
   </data>
+  <data name="AdhanTimesSection" xml:space="preserve">
+    <value>الأذان وأوقات الصلاة</value>
+  </data>
+  <data name="AdhanPerPrayerSection" xml:space="preserve">
+    <value>صوت كل صلاة</value>
+  </data>
+  <data name="AdhanPerPrayerHint" xml:space="preserve">
+    <value>اختَر صوتًا مختلفًا لكل صلاة؛ وما لم تختَره يبقى على الافتراضي.</value>
+  </data>
+  <data name="AdhanDefaultItem" xml:space="preserve">
+    <value>الافتراضي</value>
+  </data>
   <data name="AdhanChannelName" xml:space="preserve">
     <value>الأذان</value>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>الجمعة</value>
+  </data>
+  <data name="FridayPrayer" xml:space="preserve">
+    <value>صلاة الجمعة</value>
   </data>
   <data name="NotifyNow_Fajr" xml:space="preserve">
     <value>حان الآن وقت صلاة الفجر</value>
@@ -233,6 +295,9 @@
   </data>
   <data name="NotifyNow_Isha" xml:space="preserve">
     <value>حان الآن وقت صلاة العشاء</value>
+  </data>
+  <data name="NotifyNow_Friday" xml:space="preserve">
+    <value>حان الآن وقت صلاة الجمعة</value>
   </data>
 
   <!-- صيغ الجمع: {0} = العدد -->
@@ -348,6 +413,33 @@
   <data name="AdhanAnnounceFailed" xml:space="preserve">
     <value>فشل تنزيل {0}</value>
   </data>
+  <data name="AdhanAnnounceListen" xml:space="preserve">
+    <value>جارٍ تشغيل {0}</value>
+  </data>
+  <data name="AdhanAnnounceListenStart" xml:space="preserve">
+    <value>جارٍ تحضير {0} للاستماع</value>
+  </data>
+  <data name="AdhanListen" xml:space="preserve">
+    <value>استماع</value>
+  </data>
+  <data name="AdhanListening" xml:space="preserve">
+    <value>جارٍ التحضير…</value>
+  </data>
+  <data name="AdhanListeningPct" xml:space="preserve">
+    <value>جارٍ التحضير… {0}%</value>
+  </data>
+  <data name="AdhanStop" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="AdhanOnDevice" xml:space="preserve">
+    <value>على جهازك</value>
+  </data>
+  <data name="AdhanListenError" xml:space="preserve">
+    <value>تعذّر تشغيل هذا الأذان — حاول مجددًا</value>
+  </data>
+  <data name="AdhanListenSlow" xml:space="preserve">
+    <value>تعذّر التحضير — الاتصال بطيء. أعد المحاولة</value>
+  </data>
   <data name="AdhanUse" xml:space="preserve">
     <value>استخدام</value>
   </data>
@@ -362,12 +454,6 @@
   </data>
   <data name="AdhanFajrInUse" xml:space="preserve">
     <value>أذان فجر حالي</value>
-  </data>
-  <data name="AdhanFajrCurrent" xml:space="preserve">
-    <value>أذان الفجر: {0}</value>
-  </data>
-  <data name="AdhanFajrChannelName" xml:space="preserve">
-    <value>أذان الفجر</value>
   </data>
   <data name="AdhanDelete" xml:space="preserve">
     <value>حذف</value>
@@ -477,14 +563,107 @@
   <data name="Occasion_EidAdhaTitle" xml:space="preserve">
     <value>عيد الأضحى المبارك</value>
   </data>
-  <data name="Occasion_RamadanStarts" xml:space="preserve">
-    <value>سيبدأ شهر رمضان المبارك بتاريخ {0} ميلادي</value>
+  <data name="Occasion_Falls" xml:space="preserve">
+    <value>سيحل بتاريخ {0} ميلادي</value>
   </data>
-  <data name="Occasion_EidFitrFalls" xml:space="preserve">
-    <value>سيأتي عيد الفطر المبارك بتاريخ {0} ميلادي</value>
+  <data name="Occasion_NewYearTitle" xml:space="preserve">
+    <value>رأس السنة الهجرية</value>
   </data>
-  <data name="Occasion_EidAdhaFalls" xml:space="preserve">
-    <value>سيأتي عيد الأضحى المبارك بتاريخ {0} ميلادي</value>
+  <data name="Occasion_AshuraTitle" xml:space="preserve">
+    <value>يوم عاشوراء</value>
+  </data>
+  <data name="Occasion_MawlidTitle" xml:space="preserve">
+    <value>المولد النبوي الشريف</value>
+  </data>
+  <data name="Occasion_IsraTitle" xml:space="preserve">
+    <value>الإسراء والمعراج</value>
+  </data>
+  <data name="Occasion_ShabanTitle" xml:space="preserve">
+    <value>النصف من شعبان</value>
+  </data>
+  <data name="Occasion_ArafahTitle" xml:space="preserve">
+    <value>يوم عرفة</value>
+  </data>
+  <data name="Ramadan_DayLine" xml:space="preserve">
+    <value>اليوم {0} من رمضان</value>
+  </data>
+  <data name="Occasion_Greeting_NewYear" xml:space="preserve">
+    <value>كل عام وأنت بخير — سنة هجرية جديدة، تقبّل الله منّا ومنكم صالح الأعمال</value>
+  </data>
+  <data name="Occasion_Greeting_NewYear_F" xml:space="preserve">
+    <value>كل عام وأنتِ بخير — سنة هجرية جديدة، تقبّل الله منّا ومنكم صالح الأعمال</value>
+  </data>
+  <data name="Occasion_Greeting_Ashura" xml:space="preserve">
+    <value>يوم عاشوراء مبارك — صيامه يكفر الذنوب، بارك الله فيك</value>
+  </data>
+  <data name="Occasion_Greeting_Ashura_F" xml:space="preserve">
+    <value>يوم عاشوراء مبارك — صيامه يكفر الذنوب، بارك الله فيكِ</value>
+  </data>
+  <data name="Occasion_Greeting_Mawlid" xml:space="preserve">
+    <value>المولد النبوي مبارك — أكثر من الصلاة والسلام على النبي اليوم، بارك الله فيك</value>
+  </data>
+  <data name="Occasion_Greeting_Mawlid_F" xml:space="preserve">
+    <value>المولد النبوي مبارك — أكثر من الصلاة والسلام على النبي اليوم، بارك الله فيكِ</value>
+  </data>
+  <data name="Occasion_Greeting_Isra" xml:space="preserve">
+    <value>ليلة الإسراء والمعراج مباركة — أكثر من ذكر الله فيها، بارك الله فيك</value>
+  </data>
+  <data name="Occasion_Greeting_Isra_F" xml:space="preserve">
+    <value>ليلة الإسراء والمعراج مباركة — أكثر من ذكر الله فيها، بارك الله فيكِ</value>
+  </data>
+  <data name="Occasion_Greeting_Shaban" xml:space="preserve">
+    <value>شعبان مبارك — استعد لرمضان بالصيام والذكر، بارك الله فيك</value>
+  </data>
+  <data name="Occasion_Greeting_Shaban_F" xml:space="preserve">
+    <value>شعبان مبارك — استعد لرمضان بالصيام والذكر، بارك الله فيكِ</value>
+  </data>
+  <data name="Occasion_Greeting_Ramadan" xml:space="preserve">
+    <value>أهلًا بك في رمضان كريم — شهر الصيام والقرآن</value>
+  </data>
+  <data name="Occasion_Greeting_Ramadan_F" xml:space="preserve">
+    <value>أهلًا بكِ في رمضان كريم — شهر الصيام والقرآن</value>
+  </data>
+  <data name="Occasion_Greeting_EidFitr" xml:space="preserve">
+    <value>عيد فطر مبارك — أعاده الله عليك بالخير واليُمن</value>
+  </data>
+  <data name="Occasion_Greeting_EidFitr_F" xml:space="preserve">
+    <value>عيد فطر مبارك — أعاده الله عليكِ بالخير واليُمن</value>
+  </data>
+  <data name="Occasion_Greeting_Arafah" xml:space="preserve">
+    <value>يوم عرفة مبارك — دعاؤه مستجاب، ادعُ الله بخير</value>
+  </data>
+  <data name="Occasion_Greeting_Arafah_F" xml:space="preserve">
+    <value>يوم عرفة مبارك — دعاؤه مستجاب، ادعُي الله بخير</value>
+  </data>
+  <data name="Occasion_Greeting_EidAdha" xml:space="preserve">
+    <value>عيد أضحى مبارك — أعاده الله عليك بالخير واليُمن</value>
+  </data>
+  <data name="Occasion_Greeting_EidAdha_F" xml:space="preserve">
+    <value>عيد أضحى مبارك — أعاده الله عليكِ بالخير واليُمن</value>
+  </data>
+  <data name="Content_Friday" xml:space="preserve">
+    <value>من وعظ يوم الجمعة</value>
+  </data>
+  <data name="Content_Fasting" xml:space="preserve">
+    <value>من وعظ صيام الاثنين والخميس</value>
+  </data>
+  <data name="Content_RamadanDay" xml:space="preserve">
+    <value>من وعظ الصيام</value>
+  </data>
+  <data name="Content_RamadanNight" xml:space="preserve">
+    <value>من وعظ ليالي رمضان</value>
+  </data>
+  <data name="Content_Occasion" xml:space="preserve">
+    <value>بمناسبة اليوم</value>
+  </data>
+  <data name="ContentType_Tip" xml:space="preserve">
+    <value>نصيحة</value>
+  </data>
+  <data name="ContentType_Hadith" xml:space="preserve">
+    <value>حديث</value>
+  </data>
+  <data name="ContentType_Verse" xml:space="preserve">
+    <value>آية</value>
   </data>
   <data name="Occasion_Remaining" xml:space="preserve">
     <value>المتبقي: {0}</value>
@@ -503,36 +682,6 @@
   </data>
   <data name="HijriYearEnds" xml:space="preserve">
     <value>تنتهي في {0} هـ</value>
-  </data>
-  <data name="FastingTitle" xml:space="preserve">
-    <value>السنن والصيام</value>
-  </data>
-  <data name="FastingToday" xml:space="preserve">
-    <value>اليوم {0}</value>
-  </data>
-  <data name="FastingTomorrow" xml:space="preserve">
-    <value>غدًا {0}</value>
-  </data>
-  <data name="FastingNext" xml:space="preserve">
-    <value>{1}: {0}</value>
-  </data>
-  <data name="AfterDays" xml:space="preserve">
-    <value>بعد {0}</value>
-  </data>
-  <data name="FastingMonThu" xml:space="preserve">
-    <value>صيام الاثنين والخميس</value>
-  </data>
-  <data name="FastingBidh" xml:space="preserve">
-    <value>صيام أيام البيض 13-15 من الشهر</value>
-  </data>
-  <data name="FastingAshura" xml:space="preserve">
-    <value>صيام عاشوراء 10 محرم</value>
-  </data>
-  <data name="FastingArafah" xml:space="preserve">
-    <value>صيام عرفة 9 ذو الحجة</value>
-  </data>
-  <data name="FastingRamadan" xml:space="preserve">
-    <value>صيام رمضان المبارك</value>
   </data>
   <data name="DhikrMorning" xml:space="preserve">
     <value>ذكر الصباح</value>
@@ -609,6 +758,12 @@
   <data name="AdhanDownloadError_F" xml:space="preserve">
     <value>فشل التنزيل — حاولي مجددًا</value>
   </data>
+  <data name="AdhanListenError_F" xml:space="preserve">
+    <value>تعذّر تشغيل هذا الأذان — حاولي مجددًا</value>
+  </data>
+  <data name="AdhanListenSlow_F" xml:space="preserve">
+    <value>تعذّر التحضير — الاتصال بطيء. أعيدي المحاولة</value>
+  </data>
   <data name="SetupIntro_F" xml:space="preserve">
     <value>امنحي هذه الأذونات مرة واحدة ليُؤذن التطبيق حتى وهو مغلق.</value>
   </data>
@@ -635,5 +790,17 @@
   </data>
   <data name="SetupAutostartGeneric_F" xml:space="preserve">
     <value>افتحي إعدادات التطبيق في النظام واسمحي بكل ما يحمل اسم «التشغيل التلقائي» أو «نشاط الخلفية» أو «موفّر البطارية».</value>
+  </data>
+  <data name="AdhanPerPrayerHint_F" xml:space="preserve">
+    <value>اختاري صوتًا مختلفًا لكل صلاة؛ وما لم تختريه يبقى على الافتراضي.</value>
+  </data>
+  <data name="ShortcutsHint_F" xml:space="preserve">
+    <value>اضغطي على اختصار ثم اضغطي المفاتيح الجديدة التي تريدها. يُلغى بالضغط على Escape.</value>
+  </data>
+  <data name="ShortcutPress_F" xml:space="preserve">
+    <value>اضغطي الاختصار…</value>
+  </data>
+  <data name="ShortcutTaken_F" xml:space="preserve">
+    <value>أحد الاختصارات مستخدم في برنامج آخر — اختاري مفاتيح أخرى</value>
   </data>
 </root>

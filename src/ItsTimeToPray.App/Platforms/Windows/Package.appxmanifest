@@ -41,6 +41,8 @@
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
+    <!-- Windows location API: GPS where present, Wi-Fi positioning otherwise. -->
+    <DeviceCapability Name="location" />
   </Capabilities>
 
 </Package>

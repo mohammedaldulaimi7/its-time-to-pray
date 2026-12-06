@@ -5,22 +5,34 @@ using Xunit;
 namespace ItsTimeToPray.Core.Tests;
 
 /// <summary>
-/// The occasion chain (Ramadan → Eid al-Fitr → Eid al-Adha → next
-/// Ramadan), the countdown unit split and the sunnah-fast finder. All
-/// expected dates come from the Umm al-Qura table — the calendar
-/// Al-awail shows (ISLAMIC_UMALQURA).
+/// The occasion chain (New Year → Ashura → Mawlid → Isra → mid-Sha'ban →
+/// Ramadan → Eid al-Fitr → Arafah → Eid al-Adha), its phases (countdown,
+/// greeting, Ramadan's daily track), the countdown unit split and the
+/// sunnah-fast finder. All expected dates come from the Umm al-Qura table
+/// — the calendar Al-awail shows (ISLAMIC_UMALQURA).
 /// </summary>
 public class OccasionTests
 {
-    // --- OccasionCalculator ------------------------------------------------
+    // --- OccasionCalculator.Next -------------------------------------------
 
     [Fact]
-    public void Next_BeforeRamadan_PointsAtRamadanStart()
+    public void Next_MidYear_PointsAtIsra()
     {
+        // 2026-11-30 falls in Jumada II 1448: the next stop of the chain
+        // is 27 Rajab (Isra and Mi'raj), well before Ramadan.
         var occasion = OccasionCalculator.Next(new DateTime(2026, 11, 30));
 
-        Assert.Equal(OccasionKind.Ramadan, occasion.Kind);
-        Assert.Equal(new DateOnly(2027, 2, 8), occasion.Date); // Monday
+        Assert.Equal(OccasionKind.Isra, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 1, 5), occasion.Date);
+    }
+
+    [Fact]
+    public void Next_AfterIsra_PointsAtMidShaaban()
+    {
+        var occasion = OccasionCalculator.Next(new DateTime(2027, 1, 10));
+
+        Assert.Equal(OccasionKind.Shaban, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 1, 23), occasion.Date);
     }
 
     [Fact]
@@ -35,7 +47,6 @@ public class OccasionTests
     [Fact]
     public void Next_OnRamadanStartDay_PointsAtEidFitr()
     {
-        // On 1 Ramadan itself the countdown has moved on to Eid al-Fitr.
         var occasion = OccasionCalculator.Next(new DateTime(2027, 2, 8));
 
         Assert.Equal(OccasionKind.EidAlFitr, occasion.Kind);
@@ -43,42 +54,161 @@ public class OccasionTests
     }
 
     [Fact]
-    public void Next_AfterEidFitr_PointsAtEidAdha()
+    public void Next_AfterEidFitr_PointsAtArafah()
     {
         var occasion = OccasionCalculator.Next(new DateTime(2027, 3, 15));
 
-        Assert.Equal(OccasionKind.EidAlAdha, occasion.Kind);
-        Assert.Equal(new DateOnly(2027, 5, 16), occasion.Date);
+        Assert.Equal(OccasionKind.Arafah, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 5, 15), occasion.Date);
     }
 
     [Fact]
-    public void Next_OnEidFitrDay_PointsAtEidAdha()
+    public void Next_OnEidFitrDay_PointsAtArafah()
     {
         var occasion = OccasionCalculator.Next(new DateTime(2027, 3, 9));
 
-        Assert.Equal(OccasionKind.EidAlAdha, occasion.Kind);
-        Assert.Equal(new DateOnly(2027, 5, 16), occasion.Date);
+        Assert.Equal(OccasionKind.Arafah, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 5, 15), occasion.Date);
     }
 
     [Fact]
-    public void Next_AfterEidAdha_PointsAtNextRamadan()
+    public void Next_AfterEidAdha_PointsAtNextNewYear()
     {
         var occasion = OccasionCalculator.Next(new DateTime(2027, 5, 20));
 
-        Assert.Equal(OccasionKind.Ramadan, occasion.Kind);
-        Assert.Equal(new DateOnly(2028, 1, 28), occasion.Date);
+        Assert.Equal(OccasionKind.NewYear, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 6, 6), occasion.Date);
+    }
+
+    [Fact]
+    public void Next_OnNewYearDay_PointsAtAshura()
+    {
+        var occasion = OccasionCalculator.Next(new DateTime(2027, 6, 6));
+
+        Assert.Equal(OccasionKind.Ashura, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 6, 15), occasion.Date);
+    }
+
+    [Fact]
+    public void Next_OnAshuraDay_PointsAtMawlid()
+    {
+        var occasion = OccasionCalculator.Next(new DateTime(2027, 6, 15));
+
+        Assert.Equal(OccasionKind.Mawlid, occasion.Kind);
+        Assert.Equal(new DateOnly(2027, 8, 14), occasion.Date);
     }
 
     [Theory]
-    [InlineData(1, 2027, 2, 7)]   // adjustment +1 → one day earlier
-    [InlineData(-1, 2027, 2, 9)]  // adjustment −1 → one day later
-    [InlineData(0, 2027, 2, 8)]
+    [InlineData(1, 2027, 1, 4)]   // adjustment +1 → one day earlier
+    [InlineData(-1, 2027, 1, 6)]  // adjustment −1 → one day later
+    [InlineData(0, 2027, 1, 5)]
     public void Next_HonoursHijriAdjustment(int adjustment, int y, int m, int d)
     {
         var occasion = OccasionCalculator.Next(new DateTime(2026, 11, 30), adjustment);
 
-        Assert.Equal(OccasionKind.Ramadan, occasion.Kind);
+        Assert.Equal(OccasionKind.Isra, occasion.Kind);
         Assert.Equal(new DateOnly(y, m, d), occasion.Date);
+    }
+
+    // --- OccasionCalculator.StateFor ---------------------------------------
+
+    [Fact]
+    public void StateFor_RamadanDayOne_GreetsAndCountsToFitr()
+    {
+        var state = OccasionCalculator.StateFor(new DateTime(2027, 2, 8));
+
+        Assert.Equal(OccasionKind.Ramadan, state.Kind);
+        Assert.Equal(OccasionPhase.Ramadan, state.Phase);
+        Assert.Equal(1, state.RamadanDay);
+        Assert.Equal(OccasionKind.EidAlFitr, state.Next.Kind);
+        Assert.Equal(new DateOnly(2027, 3, 9), state.Next.Date);
+    }
+
+    [Fact]
+    public void StateFor_DuringRamadan_TracksTheDay()
+    {
+        var state = OccasionCalculator.StateFor(new DateTime(2027, 2, 20));
+
+        Assert.Equal(OccasionKind.Ramadan, state.Kind);
+        Assert.Equal(OccasionPhase.Ramadan, state.Phase);
+        Assert.Equal(13, state.RamadanDay);
+        Assert.Equal(OccasionKind.EidAlFitr, state.Next.Kind);
+    }
+
+    [Theory]
+    [InlineData(2027, 3, 9)]  // 1 Shawwal
+    [InlineData(2027, 3, 10)] // 2 Shawwal
+    [InlineData(2027, 3, 11)] // 3 Shawwal
+    public void StateFor_EidFitrWindow_GreetsForThreeDays(int y, int m, int d)
+    {
+        var state = OccasionCalculator.StateFor(new DateTime(y, m, d));
+
+        Assert.Equal(OccasionKind.EidAlFitr, state.Kind);
+        Assert.Equal(OccasionPhase.Greeting, state.Phase);
+        Assert.Equal(0, state.RamadanDay);
+        Assert.Equal(OccasionKind.Arafah, state.Next.Kind);
+    }
+
+    [Fact]
+    public void StateFor_AfterEidFitrWindow_CountsDownToArafah()
+    {
+        var state = OccasionCalculator.StateFor(new DateTime(2027, 3, 12));
+
+        Assert.Equal(OccasionKind.Arafah, state.Kind);
+        Assert.Equal(OccasionPhase.Countdown, state.Phase);
+        Assert.Equal(new DateOnly(2027, 5, 15), state.Next.Date);
+    }
+
+    [Theory]
+    [InlineData(2027, 5, 16)] // 10 Dhul-Hijjah
+    [InlineData(2027, 5, 17)] // 11
+    [InlineData(2027, 5, 18)] // 12
+    [InlineData(2027, 5, 19)] // 13
+    public void StateFor_EidAdhaWindow_GreetsForFourDays(int y, int m, int d)
+    {
+        var state = OccasionCalculator.StateFor(new DateTime(y, m, d));
+
+        Assert.Equal(OccasionKind.EidAlAdha, state.Kind);
+        Assert.Equal(OccasionPhase.Greeting, state.Phase);
+        Assert.Equal(OccasionKind.NewYear, state.Next.Kind);
+    }
+
+    [Fact]
+    public void StateFor_AfterEidAdhaWindow_CountsDownToNewYear()
+    {
+        var state = OccasionCalculator.StateFor(new DateTime(2027, 5, 20));
+
+        Assert.Equal(OccasionKind.NewYear, state.Kind);
+        Assert.Equal(OccasionPhase.Countdown, state.Phase);
+        Assert.Equal(new DateOnly(2027, 6, 6), state.Next.Date);
+    }
+
+    [Fact]
+    public void StateFor_SingleDayOccasion_GreetsOnlyThatDay()
+    {
+        var before = OccasionCalculator.StateFor(new DateTime(2027, 1, 4));
+        var during = OccasionCalculator.StateFor(new DateTime(2027, 1, 5));
+        var after = OccasionCalculator.StateFor(new DateTime(2027, 1, 6));
+
+        Assert.Equal(OccasionPhase.Countdown, before.Phase);
+        Assert.Equal(OccasionKind.Isra, before.Next.Kind);
+
+        Assert.Equal(OccasionPhase.Greeting, during.Phase);
+        Assert.Equal(OccasionKind.Isra, during.Kind);
+
+        Assert.Equal(OccasionPhase.Countdown, after.Phase);
+        Assert.Equal(OccasionKind.Shaban, after.Kind);
+    }
+
+    [Fact]
+    public void StateFor_HonoursHijriAdjustment()
+    {
+        // With +1 the displayed Hijri date runs a day ahead, so the evening
+        // before is already 1 Ramadan.
+        var state = OccasionCalculator.StateFor(new DateTime(2027, 2, 7), hijriAdjustment: 1);
+
+        Assert.Equal(OccasionPhase.Ramadan, state.Phase);
+        Assert.Equal(1, state.RamadanDay);
     }
 
     // --- CountdownBreakdown ------------------------------------------------
@@ -158,8 +288,7 @@ public class OccasionTests
     [Fact]
     public void Fasting_TodayMonday_ReturnsMondayThursday()
     {
-        // 2026-11-30 is a Monday (20 Safar 1448 — neither a white day
-        // nor a special date).
+        // 2026-11-30 is a Monday (neither a white day nor a special date).
         var next = SunnahFasting.FindNext(new DateOnly(2026, 11, 30));
 
         Assert.NotNull(next);

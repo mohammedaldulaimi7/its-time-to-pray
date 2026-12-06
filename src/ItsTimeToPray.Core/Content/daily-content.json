@@ -1,0 +1,240 @@
+{
+  "friday": {
+    "tips": [
+      { "id": "fri-t1", "ar": "اغتسل يوم الجمعة وتطيّب ولبس أحسن ثيابك", "en": "Bathe on Friday, use fragrance and wear your best clothes" },
+      { "id": "fri-t2", "ar": "أكثر من الصلاة على النبي ﷺ يوم الجمعة", "en": "Send abundant blessings upon the Prophet ﷺ on Friday" },
+      { "id": "fri-t3", "ar": "اقرأ سورة الكهف يوم الجمعة", "en": "Read Surat al-Kahf on Friday" },
+      { "id": "fri-t4", "ar": "بكِّر إلى صلاة الجمعة ليصيبك دعاؤها", "en": "Come early to Friday prayer so its supplication reaches you" },
+      { "id": "fri-t5", "ar": "أكثر من الاستغفار يوم الجمعة وأدرك ساعة الإجابة", "en": "Seek forgiveness abundantly on Friday and catch the hour of answer" },
+      { "id": "fri-t6", "ar": "لا تُشغِل نفسك بالأمور الدنيا في يوم الجمعة", "en": "Do not fill Friday with worldly matters" },
+      { "id": "fri-t7", "ar": "اجعل لك نصيبًا من الصلاة على النبي ﷺ في كل ساعة من يوم الجمعة", "en": "Make blessings upon the Prophet ﷺ part of every hour of Friday" },
+      { "id": "fri-t8", "ar": "اختم يوم الجمعة بالاستغفار والصلاة على النبي ﷺ", "en": "End Friday with forgiveness and blessings upon the Prophet ﷺ" }
+    ],
+    "hadiths": [
+      { "id": "fri-h1", "ar": "أفضلُ يومٍ طلعت عليه الشمسُ يومُ الجمعة، فيه خُلِق آدم، وفيه أُهبط، وفيه بُعث، وفيه تُوفِّي", "srcAr": "رواه مسلم", "en": "The best day on which the sun rises is Friday. On it Adam was created, on it he was sent down, on it he was sent as a prophet and on it he died", "srcEn": "Sahih Muslim" },
+      { "id": "fri-h2", "ar": "إنَّ في يومِ الجمعةِ ساعةً لا يُوافقها عبدٌ مسلمٌ وهو قائمٌ يصلي يسأل اللهَ شيئًا إلا أعطاهُ إياه", "srcAr": "متفق عليه", "en": "There is an hour on Friday that no Muslim finds while standing in prayer, asking Allah for something, but He will give it to him", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "fri-h3", "ar": "عليكم بكثرةِ الصلاةِ عليَّ يومَ الجمعة، فمن صلَّى عليَّ صلاةً واحدةً صلَّى اللهُ عليه بها عشرًا", "srcAr": "رواه أبو داود", "en": "Send abundant blessings upon me on Friday; whoever blesses me once, Allah blesses him ten times", "srcEn": "Sunan Abi Dawud" },
+      { "id": "fri-h4", "ar": "مَن قرأ سورةَ الكهفِ يومَ الجمعةِ أضاءَ له من النورِ ما بينَ الجمعتين", "srcAr": "رواه الحاكم", "en": "Whoever reads Surat al-Kahf on Friday, light shines for him from one Friday to the next", "srcEn": "Al-Hakim's Mustadrak" },
+      { "id": "fri-h5", "ar": "إنَّ من أحظى الناسِ بي يومَ الجمعةِ أكثرُهم عليَّ صلاةً", "srcAr": "رواه النسائي", "en": "The people most favoured with me on Friday are those who send the most blessings upon me", "srcEn": "Sunan an-Nasa'i" }
+    ],
+    "verses": [
+      { "id": "fri-v1", "ar": "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِي لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ فَاسْعَوْا إِلَى ذِكْرِ اللَّهِ وَذَرُوا الْبَيْعَ", "srcAr": "سورة الجمعة: 9", "en": "O you who believe! When the call to prayer is made on Friday, hasten to the remembrance of Allah and leave off trade", "srcEn": "Al-Jumu'ah: 9" },
+      { "id": "fri-v2", "ar": "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", "srcAr": "سورة البقرة: 152", "en": "Remember Me; I will remember you. Be thankful to Me and do not be ungrateful", "srcEn": "Al-Baqarah: 152" },
+      { "id": "fri-v3", "ar": "إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا", "srcAr": "سورة الأحزاب: 56", "en": "Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace", "srcEn": "Al-Ahzab: 56" },
+      { "id": "fri-v4", "ar": "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", "srcAr": "سورة الرعد: 28", "en": "Verily, in the remembrance of Allah do hearts find rest", "srcEn": "Ar-Ra'd: 28" },
+      { "id": "fri-v5", "ar": "وَقُل رَّبِّ زِدْنِي عِلْمًا", "srcAr": "سورة طه: 114", "en": "And say: My Lord, increase me in knowledge", "srcEn": "Ta-Ha: 114" },
+      { "id": "fri-v6", "ar": "وَإِذَا رَأَوْا تِجَارَةً أَوْ لَهْوَاً انفَضُّوا إِلَيْهَا وَتَرَكُوكَ قَائِماً ۚ قُلْ مَا عِندَ اللَّهِ خَيْرٌ مِّنَ اللَّهْوِ وَمِنَ التِّجَارَةِ", "srcAr": "سورة الجمعة: 11", "en": "When they see trade or entertainment they flock to it and leave you standing. Say: What is with Allah is better than entertainment and trade", "srcEn": "Al-Jumu'ah: 11" }
+    ]
+  },
+  "fasting": {
+    "tips": [
+      { "id": "fast-t1", "ar": "صم يومَ الاثنين والخميس؛ فإنهما يُعرضُ فيهما الأعمال", "en": "Fast on Monday and Thursday, for deeds are presented on them" },
+      { "id": "fast-t2", "ar": "اجعل نيةَ الصيامِ خالصةً للهِ وحدَه", "en": "Make your intention to fast sincere to Allah alone" },
+      { "id": "fast-t3", "ar": "لا تدع السحورَ؛ فإنه بركةٌ ولا تترَكْه", "en": "Do not skip suhoor, for it is a blessing — keep it up" },
+      { "id": "fast-t4", "ar": "أكثرْ من الاستغفارِ في يومي الصيام", "en": "Seek forgiveness abundantly on the two fasting days" },
+      { "id": "fast-t5", "ar": "أكثرْ من الصلاةِ على النبيِّ ﷺ", "en": "Send abundant blessings upon the Prophet ﷺ" },
+      { "id": "fast-t6", "ar": "أقلِّلْ من الكلامِ في أيامِ صيامِك", "en": "Speak less on your days of fasting" },
+      { "id": "fast-t7", "ar": "اجعلْ لك نصيبًا من قراءةِ القرآنِ في يومك", "en": "Take your share of reading the Qur'an in your day" },
+      { "id": "fast-t8", "ar": "أخفِ صيامَك ولا تُباهِ به", "en": "Keep your fast hidden and do not show it off" }
+    ],
+    "hadiths": [
+      { "id": "fast-h1", "ar": "تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأحبُّ أن يُعرَضَ عملي وأنا صائم", "srcAr": "رواه مسلم", "en": "Deeds are presented on Monday and Thursday, and I love that my deed be presented while I am fasting", "srcEn": "Sahih Muslim" },
+      { "id": "fast-h2", "ar": "الصيامُ والقرآنُ يشفعانِ للعبدِ يومَ القيامة؛ يقولُ الصيامُ: ربِّ، منعتُه الطعامَ والشهواتِ من أجلي، فشفعني فيه", "srcAr": "رواه أحمد والنسائي", "en": "The fast and the Qur'an will intercede for the servant on the Day of Resurrection; the fast will say: My Lord, I kept him from food and desires because of me, so let me intercede for him", "srcEn": "Musnad Ahmad & Sunan an-Nasa'i" },
+      { "id": "fast-h3", "ar": "مَن صامَ يومًا في سبيلِ اللهِ، بعَّدَ اللهُ وجهَه عنِ النارِ سبعينَ سنة", "srcAr": "رواه مسلم وأبو داود", "en": "Whoever fasts a day for the sake of Allah, Allah will keep his face away from the Fire for seventy years", "srcEn": "Sahih Muslim & Sunan Abi Dawud" },
+      { "id": "fast-h4", "ar": "مَن لم يدعِ قولَ الزورِ والعملَ به، فليس للهِ حاجةٌ في أن يُدعي طعامَه وشرابَه", "srcAr": "رواه البخاري", "en": "Whoever does not leave false speech and acting upon it, Allah has no need that he leave his food and his drink", "srcEn": "Sahih al-Bukhari" },
+      { "id": "fast-h5", "ar": "اصمُنْ للهِ وأفطِرْ للهِ، وصِلْ برحمِكَ وأقطِعْها، وأقلِّلِ الكلامَ للنّاسِ، وأكثرْ من سجودِك", "srcAr": "رواه النسائي والترمذي", "en": "Fast for Allah and break your fast for Allah; keep in touch with your kin and do not cut them off; speak less to people and prostrate more", "srcEn": "Sunan an-Nasa'i & Sunan al-Tirmidhi" }
+    ],
+    "verses": [
+      { "id": "fast-v1", "ar": "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ", "srcAr": "سورة البقرة: 183", "en": "O you who believe, fasting is decreed for you as it was decreed for those before you, so that you may attain piety", "srcEn": "Al-Baqarah: 183" },
+      { "id": "fast-v2", "ar": "فَمَن كَانَ مِنكُم مَّرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ", "srcAr": "سورة البقرة: 184", "en": "Whoever among you is ill or on a journey, then a number of other days", "srcEn": "Al-Baqarah: 184" },
+      { "id": "fast-v3", "ar": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ", "srcAr": "سورة البقرة: 186", "en": "And when My servants ask you about Me — indeed I am near. I respond to the call of the caller when he calls upon Me", "srcEn": "Al-Baqarah: 186" }
+    ]
+  },
+  "ramadanDay": {
+    "tips": [
+      { "id": "rd-t1", "ar": "حدّد نيتك للصيام قبل الفجر واجعله لله وحده", "en": "Intend the fast before Fajr and make it for Allah alone" },
+      { "id": "rd-t2", "ar": "أكثر من قراءة القرآن في نهار رمضان", "en": "Read more of the Qur'an during the day of Ramadan" },
+      { "id": "rd-t3", "ar": "أكثر من الدعاء في السحر فكذلك يُدعى لك", "en": "Increase your supplication in the last third of the night, for then you are answered" },
+      { "id": "rd-t4", "ar": "أكثر من الصدقة ولو بالقليل", "en": "Give more charity, even if little" },
+      { "id": "rd-t5", "ar": "احفظ لسانك عن الغيبة والبهتان فالصيام جنّة", "en": "Guard your tongue from backbiting and slander — the fast is a shield" },
+      { "id": "rd-t6", "ar": "أجّل الفطور قليلًا ليدعو المحتاجون معك", "en": "Delay your breaking of the fast a little so the needy may join your supplication" },
+      { "id": "rd-t7", "ar": "أكثر من صلاة النافلة في نهار رمضان", "en": "Increase voluntary prayer during the day of Ramadan" },
+      { "id": "rd-t8", "ar": "لا تدع ذكر الله في نهارك ولو بكلمات قليلة", "en": "Do not let the day pass without remembrance of Allah, even a few words" }
+    ],
+    "hadiths": [
+      { "id": "rd-h1", "ar": "مَن صامَ رمضانَ إيمانًا واحتسابًا غُفر له ما تقدَّم من ذنبه", "srcAr": "متفق عليه", "en": "Whoever fasts Ramadan out of faith and in hope of reward, his past sins are forgiven", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "rd-h2", "ar": "إذا جاءَ رمضانُ فُتحت أبوابُ الجنةِ وغلقت أبوابُ النارِ وسلِّطت الشياطين", "srcAr": "متفق عليه", "en": "When Ramadan comes, the gates of Paradise are opened, the gates of Hell are closed and the devils are chained", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "rd-h3", "ar": "مَن قامَ رمضانَ إيمانًا واحتسابًا غُفر له ما تقدَّم من ذنبه", "srcAr": "متفق عليه", "en": "Whoever stands in prayer during Ramadan out of faith and in hope of reward, his past sins are forgiven", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "rd-h4", "ar": "كلُّ حسنةٍ بعشرِ أمثالِها إلى سبعمائةِ ضعفًا", "srcAr": "متفق عليه", "en": "Every good deed is rewarded from tenfold to seven hundredfold", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "rd-h5", "ar": "مَن فطَّر صائمًا كان له مثلُ أجرِه غيرَ أنَّه لا ينقص من أجرِ الصائمِ شيئًا", "srcAr": "رواه أحمد والترمذي", "en": "Whoever gives a fasting person something to break his fast has a reward like his, without the fasting person's reward being diminished", "srcEn": "Musnad Ahmad & Jami' at-Tirmidhi" }
+    ],
+    "verses": [
+      { "id": "rd-v1", "ar": "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ", "srcAr": "سورة البقرة: 183", "en": "O you who believe! Fasting is prescribed for you as it was prescribed for those before you, so that you may become righteous", "srcEn": "Al-Baqarah: 183" },
+      { "id": "rd-v2", "ar": "شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ", "srcAr": "سورة البقرة: 185", "en": "The month of Ramadan in which the Qur'an was revealed as guidance for mankind and clear proofs of guidance and the criterion", "srcEn": "Al-Baqarah: 185" },
+      { "id": "rd-v3", "ar": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ", "srcAr": "سورة البقرة: 186", "en": "When My servants ask you about Me — indeed I am near. I respond to the call of the caller when he calls upon Me", "srcEn": "Al-Baqarah: 186" },
+      { "id": "rd-v4", "ar": "وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ فَسَبِّحْ بِحَمْدِهِ", "srcAr": "سورة الفرقان: 58", "en": "And rely upon the Ever-Living who does not die, and glorify Him with His praise", "srcEn": "Al-Furqan: 58" },
+      { "id": "rd-v5", "ar": "إِنَّ مَعَ الْعُسْرِ يُسْرًا", "srcAr": "سورة الشرح: 6", "en": "Indeed, with hardship comes ease", "srcEn": "Ash-Sharh: 6" },
+      { "id": "rd-v6", "ar": "وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", "srcAr": "سورة هود: 115", "en": "And be patient; indeed, Allah does not allow the reward of the righteous to be lost", "srcEn": "Hud: 115" }
+    ]
+  },
+  "ramadanNight": {
+    "tips": [
+      { "id": "rn-t1", "ar": "صلِّ قيام الليل في رمضان ولو بركعتين", "en": "Pray the night vigil in Ramadan, even if only two rak'ahs" },
+      { "id": "rn-t2", "ar": "اجعل لك وِترًا في كل ليلة من رمضان", "en": "Keep a witr prayer every night of Ramadan" },
+      { "id": "rn-t3", "ar": "اقرأ من القرآن بتدبر ولو صفحة", "en": "Read the Qur'an with reflection, even a page" },
+      { "id": "rn-t4", "ar": "أكثر من الاستغفار والدعاء في السحر", "en": "Increase seeking forgiveness and supplication in the last third of the night" },
+      { "id": "rn-t5", "ar": "خصص جزءًا من ليلك للدعاء في حاجتك وحاجة والديك", "en": "Set aside part of the night to ask Allah for your needs and your parents'" },
+      { "id": "rn-t6", "ar": "اجعل لك مراجعة لما قرأت من القرآن في ليلة من ليالي رمضان", "en": "Review what you have read of the Qur'an on a Ramadan night" }
+    ],
+    "hadiths": [
+      { "id": "rn-h1", "ar": "مَن قامَ ليلةَ القدرِ إيمانًا واحتسابًا غُفر له ما تقدَّم من ذنبه", "srcAr": "متفق عليه", "en": "Whoever stands in prayer on the Night of Decree out of faith and in hope of reward, his past sins are forgiven", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "rn-h2", "ar": "اقرؤوا القرآن فإنه يأتي يومَ القيامةِ شفيعًا لأصحابه", "srcAr": "رواه ابن ماجه", "en": "Recite the Qur'an, for it will come on the Day of Resurrection as an intercessor for its companions", "srcEn": "Sunan Ibn Majah" },
+      { "id": "rn-h3", "ar": "اللهم إني أسألك العافيةَ في الدنيا والآخرة", "srcAr": "رواه ابن ماجه", "en": "O Allah, I ask You for well-being in this world and the next", "srcEn": "Sunan Ibn Majah" },
+      { "id": "rn-h4", "ar": "كانَ جبريلُ يُدارِسُه القرآنَ كلَّ ليلةٍ من رمضان", "srcAr": "متفق عليه", "en": "Gabriel used to revise the Qur'an with him every night of Ramadan", "srcEn": "Sahih al-Bukhari & Muslim" }
+    ],
+    "verses": [
+      { "id": "rn-v1", "ar": "إِنَّا أَنزَلْنَاهُ فِي لَيْلَةٍ مُّبَارَكَةٍ ۖ إِنَّا كُنَّا مُنذِرِينَ", "srcAr": "سورة الدخان: 3", "en": "We sent it down on a blessed night; indeed, we have always been warners", "srcEn": "Ad-Dukhan: 3" },
+      { "id": "rn-v2", "ar": "تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ", "srcAr": "سورة القدر: 4", "en": "The angels and the Spirit descend in it by their Lord's permission with every decree", "srcEn": "Al-Qadr: 4" },
+      { "id": "rn-v3", "ar": "سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ", "srcAr": "سورة القدر: 5", "en": "Peace it is, until the break of dawn", "srcEn": "Al-Qadr: 5" },
+      { "id": "rn-v4", "ar": "إِنَّ رَبَّكَ يَعْلَمُ أَنَّكَ تَقُومُ أَدْنَىٰ مِن ثُلُثَيِ اللَّيْلِ وَنِصْفَهُ وَثُلُثَهُ وَطَائِفَةٌ مِّنَ الَّذِينَ مَعَكَ", "srcAr": "سورة المزمل: 20", "en": "Your Lord knows that you rise nearly two thirds of the night, half of it, a third of it, and a group of those with you", "srcEn": "Al-Muzzammil: 20" },
+      { "id": "rn-v5", "ar": "كَانُوا قَلِيلًا مِّنَ اللَّيْلِ يَهْجَعُونَ وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ", "srcAr": "سورة الذاريات: 17-18", "en": "They slept but little of the night, and at dawn they would ask forgiveness", "srcEn": "Adh-Dhariyat: 17-18" }
+    ]
+  },
+  "newYear": {
+    "tips": [
+      { "id": "ny-t1", "ar": "اجعل بداية السنة الهجرية استغفارًا وطاعة", "en": "Start the Hijri year with repentance and obedience" },
+      { "id": "ny-t2", "ar": "راجع نفسك في أعمالك الماضية وحدّد نيتك للعام القادم", "en": "Review your past deeds and set your intention for the year ahead" },
+      { "id": "ny-t3", "ar": "ابدأ العام بالصدقة ولو بالقليل", "en": "Begin the year with charity, even if little" },
+      { "id": "ny-t4", "ar": "اجعل نيتك في كل عمل تؤديه خالصة لله وحده", "en": "Make your intention in every deed sincere for Allah alone" }
+    ],
+    "hadiths": [
+      { "id": "ny-h1", "ar": "مَن تَرَكَ شيئًا للهِ عزَّ وجلَّ عوَّضه اللهُ خيرًا منه", "srcAr": "رواه أحمد", "en": "Whoever gives something up for Allah, Allah compensates him with something better", "srcEn": "Musnad Ahmad" },
+      { "id": "ny-h2", "ar": "كلُّ ابنِ آدمَ خطّاء، وخيرُ الخطّائينَ التوّابون", "srcAr": "رواه الترمذي", "en": "Every son of Adam sins, and the best of sinners are those who repent", "srcEn": "Jami' at-Tirmidhi" },
+      { "id": "ny-h3", "ar": "كن في الدنيا كأنك غريب أو عابر سبيل", "srcAr": "رواه البخاري", "en": "Be in this world as though you were a stranger or a passer-by", "srcEn": "Sahih al-Bukhari" }
+    ],
+    "verses": [
+      { "id": "ny-v1", "ar": "لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّهُ لَا يَقْنَطُ مِن رَّحْمَةِ اللَّهِ إِلَّا الْقَوْمُ الْكَافِرُونَ", "srcAr": "سورة يوسف: 87", "en": "Do not despair of the mercy of Allah. Indeed, none despairs of Allah's mercy except the disbelieving people", "srcEn": "Yusuf: 87" },
+      { "id": "ny-v2", "ar": "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "srcAr": "سورة الطلاق: 3", "en": "And whoever relies upon Allah — He is sufficient for him", "srcEn": "At-Talaq: 3" },
+      { "id": "ny-v3", "ar": "وَاللَّهُ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", "srcAr": "سورة هود: 115", "en": "And Allah does not allow the reward of the righteous to be lost", "srcEn": "Hud: 115" }
+    ]
+  },
+  "ashura": {
+    "tips": [
+      { "id": "ash-t1", "ar": "صُمْ يوم عاشوراء وصُمْ التاسع قبله إن أمكن", "en": "Fast the tenth of Muharram, and the ninth with it if you can" },
+      { "id": "ash-t2", "ar": "أكثر من الصيام والصدقة في يوم عاشوراء", "en": "Increase fasting and charity on the day of Ashura" },
+      { "id": "ash-t3", "ar": "اجعل يوم عاشوراء يوم توبة وذكر لله", "en": "Make Ashura a day of repentance and remembrance of Allah" },
+      { "id": "ash-t4", "ar": "اجعل صيامك مقبولاً بنية الإخلاص وتقوى الله", "en": "Make your fast accepted by intending sincerity and fearing Allah" }
+    ],
+    "hadiths": [
+      { "id": "ash-h1", "ar": "صيامُ يومِ عاشوراءَ أحتسبُ على اللهِ أن يُكفِّرَ السنةَ التي قبلَه", "srcAr": "رواه مسلم", "en": "Fasting the day of Ashura — I hope from Allah that it expiates the year before it", "srcEn": "Sahih Muslim" },
+      { "id": "ash-h2", "ar": "أفضلُ الصيامِ بعدِ صيامِ رمضانِ شهرُ اللهِ مُحرَّمٌ", "srcAr": "رواه أحمد", "en": "The best fast after the fast of Ramadan is the fast of the month of Allah, al-Muharram", "srcEn": "Musnad Ahmad" },
+      { "id": "ash-h3", "ar": "التائبُ من الذنبِ كمَن لا ذنبَ له", "srcAr": "رواه الترمذي", "en": "He who repents of a sin is like one who has no sin", "srcEn": "Jami' at-Tirmidhi" }
+    ],
+    "verses": [
+      { "id": "ash-v1", "ar": "يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ ۚ وَاتَّقُوا اللَّهَ ۚ إِنَّ اللَّهَ خَبِيرٌ بِمَا تَعْمَلُونَ", "srcAr": "سورة الحشر: 18", "en": "O you who believe! Fear Allah and let every soul look at what it has sent forward for tomorrow; and fear Allah — indeed, Allah is well acquainted with what you do", "srcEn": "Al-Hashr: 18" },
+      { "id": "ash-v2", "ar": "وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ ۚ وَعَسَىٰ أَن تُحِبُّوا شَيْئًا وَهُوَ شَرٌّ لَّكُمْ ۚ وَاللَّهُ يَعْلَمُ وَأَنتُمْ لَا تَعْلَمُونَ", "srcAr": "سورة البقرة: 216", "en": "Perhaps you hate something and it is good for you, and perhaps you love something and it is bad for you — and Allah knows while you do not know", "srcEn": "Al-Baqarah: 216" }
+    ]
+  },
+  "mawlid": {
+    "tips": [
+      { "id": "maw-t1", "ar": "أكثر من الصلاة والسلام على النبي ﷺ يوم المولد", "en": "Increase blessings upon the Prophet ﷺ on the day of Mawlid" },
+      { "id": "maw-t2", "ar": "اقرأ سيرة النبي ﷺ وتأمل في أخلاقه العظيمة", "en": "Read the Prophet's biography and reflect on his noble character" },
+      { "id": "maw-t3", "ar": "اتبع سنّة النبي ﷺ في حياتك اليومية", "en": "Follow the Sunnah of the Prophet ﷺ in your daily life" },
+      { "id": "maw-t4", "ar": "اجعل يوم المولد فرصةً لصلة الرحمة بينك وبين من حولك", "en": "Make the Mawlid a day of keeping the ties of mercy with those around you" }
+    ],
+    "hadiths": [
+      { "id": "maw-h1", "ar": "إذا صلَّيتمُ عليَّ صلَّى اللهُ عليكُم", "srcAr": "رواه الترمذي", "en": "When you send blessings upon me, Allah sends blessings upon you", "srcEn": "Jami' at-Tirmidhi" },
+      { "id": "maw-h2", "ar": "مَن صلَّى عليَّ صلاةً واحدةً صلَّى اللهُ عليه بها عشرًا", "srcAr": "رواه مسلم", "en": "Whoever blesses me once, Allah blesses him ten times", "srcEn": "Sahih Muslim" },
+      { "id": "maw-h3", "ar": "لَن يدخلَ الجنةَ قاطعُ رَحم", "srcAr": "رواه البخاري", "en": "The one who severs the ties of kinship shall not enter Paradise", "srcEn": "Sahih al-Bukhari" }
+    ],
+    "verses": [
+      { "id": "maw-v1", "ar": "قُلْ إِن كُنتُمْ تُحِبُّونَ اللَّهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللَّهُ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ", "srcAr": "سورة آل عمران: 31", "en": "Say: If you love Allah, then follow me; Allah will love you and forgive you your sins", "srcEn": "Ali 'Imran: 31" },
+      { "id": "maw-v2", "ar": "لَقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ لِّمَن كَانَ يَرْجُو اللَّهَ وَالْيَوْمَ الْآخِرَ وَذَكَرَ اللَّهَ كَثِيرًا", "srcAr": "سورة الأحزاب: 21", "en": "There has certainly been for you a good example in the Messenger of Allah — for whoever hopes in Allah and the Last Day and remembers Allah often", "srcEn": "Al-Ahzab: 21" },
+      { "id": "maw-v3", "ar": "وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ", "srcAr": "سورة الأنبياء: 107", "en": "We have not sent you except as a mercy to the worlds", "srcEn": "Al-Anbiya: 107" }
+    ]
+  },
+  "isra": {
+    "tips": [
+      { "id": "isr-t1", "ar": "أكثر من ذكر الله والدعاء في ليلة الإسراء والمعراج", "en": "Increase remembrance and supplication on the night of Isra and Mi'raj" },
+      { "id": "isr-t2", "ar": "تأمل في معنى الإسراء والمعراج وعظمة قدرة الله", "en": "Reflect on the meaning of Isra and Mi'raj and Allah's greatness" },
+      { "id": "isr-t3", "ar": "خصّص يومك بالذكر والدعاء والصلاة", "en": "Devote the day to remembrance, supplication and prayer" },
+      { "id": "isr-t4", "ar": "اقرأ في قصة الإسراء والمعراج وتدبّر الحكمة منه", "en": "Read about the story of Isra and Mi'raj and reflect on its wisdom" }
+    ],
+    "hadiths": [
+      { "id": "isr-h1", "ar": "مَن صلَّى عليَّ حين يُصبحُ وحين يُمسي أدركته شفاعةُ يومَ القيامة", "srcAr": "رواه أحمد", "en": "Whoever sends blessings upon me in the morning and in the evening shall receive my intercession on the Day of Resurrection", "srcEn": "Musnad Ahmad" },
+      { "id": "isr-h2", "ar": "أفضلُ الدعاءِ الحمدُ لله", "srcAr": "رواه الترمذي", "en": "The best supplication is praise of Allah", "srcEn": "Jami' at-Tirmidhi" },
+      { "id": "isr-h3", "ar": "إذا سألتم اللهَ فاسألوه الفردوسَ", "srcAr": "رواه الترمذي", "en": "When you ask Allah, ask Him for al-Firdaws (the highest Paradise)", "srcEn": "Jami' at-Tirmidhi" }
+    ],
+    "verses": [
+      { "id": "isr-v1", "ar": "سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ لَيْلًا مِّنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى", "srcAr": "سورة الإسراء: 1", "en": "Glory be to the One who took His servant by night from the Sacred Mosque to the Farthest Mosque", "srcEn": "Al-Isra: 1" },
+      { "id": "isr-v2", "ar": "وَلَقَدْ رَأَىٰهُ بِأُفُقٍ مُّبِينٍ", "srcAr": "سورة النجم: 15", "en": "And he certainly saw him at a clear horizon", "srcEn": "An-Najm: 15" }
+    ]
+  },
+  "shaban": {
+    "tips": [
+      { "id": "sha-t1", "ar": "أكثر من الصيام في شعبان كما فعل النبي ﷺ", "en": "Increase fasting in Sha'ban as the Prophet ﷺ did" },
+      { "id": "sha-t2", "ar": "أكثر من الذكر والدعاء في ليلة النصف من شعبان", "en": "Increase remembrance and supplication on the night of mid-Sha'ban" },
+      { "id": "sha-t3", "ar": "استعد لرمضان بإصلاح ما تستطيع من عبادتك", "en": "Prepare for Ramadan by putting your worship in order" },
+      { "id": "sha-t4", "ar": "أكثر من الاستغفار في هذا الشهر استعدادًا لرمضان", "en": "Seek forgiveness often this month, preparing for Ramadan" }
+    ],
+    "hadiths": [
+      { "id": "sha-h1", "ar": "كانَ رسولُ اللهِ ﷺ يصومُ شعبانَ إلا قليلًا", "srcAr": "رواه البخاري", "en": "The Messenger of Allah ﷺ used to fast most of Sha'ban, except a little", "srcEn": "Sahih al-Bukhari" },
+      { "id": "sha-h2", "ar": "مَن كانَ يؤمنُ باللهِ واليومِ الآخرِ فليقلْ خيرًا أو ليصمتْ", "srcAr": "متفق عليه", "en": "Whoever believes in Allah and the Last Day, let him speak good or remain silent", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "sha-h3", "ar": "الصدقةُ تُطفئُ الخطيئةَ كما يُطفئُ الماءُ النارَ", "srcAr": "رواه الترمذي", "en": "Charity extinguishes sin as water extinguishes fire", "srcEn": "Jami' at-Tirmidhi" }
+    ],
+    "verses": [
+      { "id": "sha-v1", "ar": "يَوْمَ تَجِدُ كُلُّ نَفْسٍ مَّا عَمِلَتْ مُحْضَرًا", "srcAr": "سورة آل عمران: 30", "en": "On the Day when every soul finds brought before it what it has done", "srcEn": "Ali 'Imran: 30" },
+      { "id": "sha-v2", "ar": "وَتُوبُوا إِلَى اللَّهِ جَمِيعًا أَيُّهَ الْمُؤْمِنُونَ لَعَلَّكُمْ تُفْلِحُونَ", "srcAr": "سورة النور: 31", "en": "Turn to Allah together in repentance, O believers, so that you may be successful", "srcEn": "An-Nur: 31" }
+    ]
+  },
+  "arafah": {
+    "tips": [
+      { "id": "ara-t1", "ar": "صُمْ يوم عرفة إن لم تحجّ", "en": "Fast the day of Arafah if you are not performing Hajj" },
+      { "id": "ara-t2", "ar": "أكثر من الدعاء يوم عرفة فهو يوم الإجابة", "en": "Increase supplication on Arafah — it is a day of answer" },
+      { "id": "ara-t3", "ar": "خصص يومك للذكر والدعاء وادعُ بخير", "en": "Devote the day to remembrance and ask Allah for good" },
+      { "id": "ara-t4", "ar": "أكثر من الاستغفار والتوبة في يوم عرفة", "en": "Seek forgiveness and repentance abundantly on Arafah" }
+    ],
+    "hadiths": [
+      { "id": "ara-h1", "ar": "إنَّ اللهَ حَيٌّ كريمٌ يستحيي من عبده إذا رفع يديه إليه أن يردهما صفرًا", "srcAr": "رواه الترمذي", "en": "Allah is noble and shy — when His servant raises his hands to Him, He is shy to return them empty", "srcEn": "Jami' at-Tirmidhi" },
+      { "id": "ara-h2", "ar": "أنا عندَ ظنِّ عبدي بي، وأنا معه إذا ذكَرني", "srcAr": "رواه مسلم", "en": "I am as My servant thinks of Me, and I am with him when he remembers Me", "srcEn": "Sahih Muslim" }
+    ],
+    "verses": [
+      { "id": "ara-v1", "ar": "وَأَذِّن فِي النَّاسِ بِالْحَجِّ يَأْتُوكَ رِجَالًا وَعَلَىٰ كُلِّ ضَامِرٍ يَأْتِينَ مِن كُلِّ فَجٍّ عَمِيقٍ", "srcAr": "سورة الحج: 27", "en": "Proclaim the Hajj to the people — they will come to you on foot and on every lean camel, coming from every distant pass", "srcEn": "Al-Hajj: 27" },
+      { "id": "ara-v2", "ar": "وَاذْكُرُوا اللَّهَ فِي أَيَّامٍ مَّعْدُودَاتٍ ۚ فَمَن تَعَجَّلَ فِي يَوْمَيْنِ فَلَا إِثْمَ عَلَيْهِ وَمَن تَأَخَّرَ فَلَا إِثْمَ عَلَيْهِ لِمَنِ اتَّقَىٰ", "srcAr": "سورة الحج: 28", "en": "Remember Allah during the known days. Whoever hastens on in two days, there is no blame on him; and whoever delays, there is no blame on him for those who are righteous", "srcEn": "Al-Hajj: 28" }
+    ]
+  },
+  "eidFitr": {
+    "tips": [
+      { "id": "fit-t1", "ar": "صُلِّ ركعتي العيد كما علمك النبي ﷺ", "en": "Pray the two Eid rak'ahs as the Prophet ﷺ taught" },
+      { "id": "fit-t2", "ar": "أكثر من الذكر والتكبير في أيام العيد", "en": "Increase remembrance and takbir during the days of Eid" },
+      { "id": "fit-t3", "ar": "زر أهلًا وأقاربًا وصلِّ رحمًا في أيام العيد", "en": "Visit family and relatives during the days of Eid" },
+      { "id": "fit-t4", "ar": "اشكر الله على ما أعطاك من قبول الصيام", "en": "Thank Allah for accepting your fast" }
+    ],
+    "hadiths": [
+      { "id": "fit-h1", "ar": "مَن صامَ رمضانَ إيمانًا واحتسابًا غُفر له ما تقدَّم من ذنبه", "srcAr": "متفق عليه", "en": "Whoever fasts Ramadan out of faith and in hope of reward, his past sins are forgiven", "srcEn": "Sahih al-Bukhari & Muslim" },
+      { "id": "fit-h2", "ar": "مَن تَرَكَ شيئًا للهِ عزَّ وجلَّ عوَّضه اللهُ خيرًا منه", "srcAr": "رواه أحمد", "en": "Whoever gives something up for Allah, Allah compensates him with something better", "srcEn": "Musnad Ahmad" }
+    ],
+    "verses": [
+      { "id": "fit-v1", "ar": "فَلْيَكْمُلُوا الطَّهَارَةَ وَلْيُتِمُّوا نُسُكَهُمْ وَلْيَذْكُرُوا اسْمَ اللَّهِ فِي أَيَّامٍ مَّعْلُومَاتٍ", "srcAr": "سورة الحج: 28", "en": "Let them complete their prescribed duties and fulfill their vows, and remember the name of Allah on the appointed days", "srcEn": "Al-Hajj: 28" },
+      { "id": "fit-v2", "ar": "وَلِتُكْمِلُوا الْعِدَّةَ وَلِتُكَبِّرُوا اللَّهَ عَلَىٰ مَا هَدَاكُمْ وَلَعَلَّكُمْ تَشْكُرُونَ", "srcAr": "سورة البقرة: 185", "en": "And that you should complete the count of the fast and magnify Allah for guiding you, so that you may be grateful", "srcEn": "Al-Baqarah: 185" },
+      { "id": "fit-v3", "ar": "وَمَن يَشْكُرْ فَإِنَّمَا يَشْكُرُ لِنَفْسِهِ", "srcAr": "سورة لقمان: 12", "en": "Whoever is grateful is only grateful for the benefit of his own soul", "srcEn": "Luqman: 12" }
+    ]
+  },
+  "eidAdha": {
+    "tips": [
+      { "id": "ada-t1", "ar": "أكثر من التكبير في أيام التشريق", "en": "Increase the takbir during the days of Tashreeq" },
+      { "id": "ada-t2", "ar": "صُلِّ ركعتي العيد كما علمك النبي ﷺ", "en": "Pray the two Eid rak'ahs as the Prophet ﷺ taught" },
+      { "id": "ada-t3", "ar": "قسّم أضاحيك بين الأهل والجيران والفقراء", "en": "Share your sacrifice among family, neighbours and the poor" },
+      { "id": "ada-t4", "ar": "أكثر من الصلاة على النبي ﷺ في أيام العيد", "en": "Increase blessings upon the Prophet ﷺ during the days of Eid" }
+    ],
+    "hadiths": [
+      { "id": "ada-h1", "ar": "أيَّامُ التشريقِ أيامُ أكلٍ وشربٍ وذكرٍ للهِ عزَّ وجل", "srcAr": "رواه ابن ماجه", "en": "The days of Tashreeq are days of eating, drinking and remembrance of Allah", "srcEn": "Sunan Ibn Majah" },
+      { "id": "ada-h2", "ar": "ما نقصت صدقةٌ من مال", "srcAr": "رواه مسلم", "en": "Charity does not decrease wealth", "srcEn": "Sahih Muslim" }
+    ],
+    "verses": [
+      { "id": "ada-v1", "ar": "فَصَلُّوا لِرَبِّكُمْ وَانْحَرُوا", "srcAr": "سورة الكوثر: 2", "en": "So pray to your Lord and sacrifice", "srcEn": "Al-Kawthar: 2" },
+      { "id": "ada-v2", "ar": "لِكُلِّ أُمَّةٍ جَعَلْنَا مَنسَكًا لِّيَذْكُرُوا اسْمَ اللَّهِ عَلَىٰ مَا رَزَقَهُم مِّن بَهِيمَةِ الْأَنْعَامِ", "srcAr": "سورة الحج: 34", "en": "For every community We have appointed rites so that they may remember the name of Allah over the livestock He has provided for them", "srcEn": "Al-Hajj: 34" },
+      { "id": "ada-v3", "ar": "وَالْبُدْنَ جَعَلْنَهَا لَكُم مِّن شَعَائِرِ اللَّهِ لَكُمْ فِيهَا خَيْرٌ ۖ فَاذْكُرُوا اسْمَ اللَّهِ عَلَيْهَا صَوَافَّ", "srcAr": "سورة الحج: 36", "en": "And the sacrificial camels — We have made them for you among the rites of Allah; in them is good for you. So mention the name of Allah over them as they line up for sacrifice", "srcEn": "Al-Hajj: 36" }
+    ]
+  }
+}

@@ -30,7 +30,8 @@ public sealed record ScheduledNotification(
     bool Sound,
     bool Vibrate,
     bool IsPrayerMoment,    // true at prayer time, false for lead-time reminders
-    Prayer Prayer);         // which prayer — Fajr alone can pick its own adhan
+    Prayer Prayer,          // which prayer — Fajr alone can pick its own adhan
+    bool Friday = false);   // true = Dhuhr on a Friday: its own name and sound slot
 
 /// <summary>
 /// Turns the saved settings (manual city or GPS) into concrete prayer times
@@ -147,6 +148,10 @@ public sealed class PrayerScheduleService
                 var atLocation = day.Date.ToDateTime(TimeOnly.FromTimeSpan(time.Value));
                 var atDevice = TimeZoneInfo.ConvertTime(atLocation, snapshot.TimeZone, TimeZoneInfo.Local);
 
+                // Dhuhr on a Friday is the Friday prayer: it announces
+                // itself by that name and rings the Friday sound slot.
+                var friday = prayer == Prayer.Dhuhr && day.Date.DayOfWeek == DayOfWeek.Friday;
+
                 // Keep prayer moments of the last two hours for the catch-up
                 // path (Android posts them on the next app open when they were
                 // never claimed); everything older is gone for good.
@@ -158,10 +163,11 @@ public sealed class PrayerScheduleService
                 // user hears the prayer time spoken, and any early/late firing
                 // is obvious.
                 var timeText = atLocation.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+                var nowKey = friday ? "NotifyNow_Friday" : $"NotifyNow_{prayer}";
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 0), atDevice, title,
-                    $"{Localizer.Get($"NotifyNow_{prayer}")} — {timeText}", sound, vibrate,
-                    IsPrayerMoment: true, Prayer: prayer));
+                    $"{Localizer.Get(nowKey)} — {timeText}", sound, vibrate,
+                    IsPrayerMoment: true, Prayer: prayer, Friday: friday));
 
                 if (lead <= 0)
                     continue;
@@ -170,11 +176,13 @@ public sealed class PrayerScheduleService
                 if (remindAt <= now)
                     continue;
 
-                var prayerName = Localizer.Get(prayer.ToString());
+                // "صلاة {0} بعد {1}": on a Friday the name is the bare
+                // "الجمعة"/"Friday" so the line never repeats itself.
+                var prayerName = Localizer.Get(prayer.ReminderNameKey(day.Date));
                 var body = Localizer.Format("ReminderLead", prayerName, Localizer.MinutesPhrase(lead));
                 result.Add(new ScheduledNotification(
                     MakeId(day.Date, prayer, 1), remindAt, title, body, sound, vibrate,
-                    IsPrayerMoment: false, Prayer: prayer));
+                    IsPrayerMoment: false, Prayer: prayer, Friday: friday));
             }
         }
 

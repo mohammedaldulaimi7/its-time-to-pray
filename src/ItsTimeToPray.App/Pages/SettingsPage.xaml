@@ -7,8 +7,13 @@
              BackgroundColor="{StaticResource PageBackground}">
 
     <!--
-        Settings menu: five categories, each opening its own page
+        Settings menu: four categories, each opening its own page
         (SettingsSectionPage) that shows only that category's options.
+        "Adhan and prayer times" is one section, not two — the sound and
+        the times it calls to belong on the same screen.
+        A fifth entry, the keyboard shortcuts, is shown on Windows only:
+        a global hotkey is something a desktop keyboard can hold and an
+        Android app has no way to register for itself.
         Every entry is a real focusable button, so the structure is
         perceivable by Tab / TalkBack swipe / NVDA object navigation.
     -->
@@ -17,18 +22,19 @@
             <Button Text="{lang:Translate MenuGeneral}"
                     Clicked="OnGeneralClicked"
                     SemanticProperties.Description="{lang:Translate MenuGeneral}" />
-            <Button Text="{lang:Translate MenuTimes}"
+            <Button Text="{lang:Translate AdhanTimesSection}"
                     Clicked="OnTimesClicked"
-                    SemanticProperties.Description="{lang:Translate MenuTimes}" />
+                    SemanticProperties.Description="{lang:Translate AdhanTimesSection}" />
             <Button Text="{lang:Translate City}"
                     Clicked="OnCityClicked"
                     SemanticProperties.Description="{lang:Translate City}" />
             <Button Text="{lang:Translate MenuAlerts}"
                     Clicked="OnAlertsClicked"
                     SemanticProperties.Description="{lang:Translate MenuAlerts}" />
-            <Button Text="{lang:Translate AdhanSection}"
-                    Clicked="OnAdhanClicked"
-                    SemanticProperties.Description="{lang:Translate AdhanSection}" />
+            <Button Text="{lang:Translate MenuShortcuts}"
+                    Clicked="OnShortcutsClicked"
+                    IsVisible="{OnPlatform WinUI=True, Android=False}"
+                    SemanticProperties.Description="{lang:Translate MenuShortcuts}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

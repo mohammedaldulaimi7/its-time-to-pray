@@ -23,9 +23,20 @@ public class PrayerAlarmReceiver : BroadcastReceiver
     public const string ExtraAdhan = "adhan";
 
     /// <summary>
-    /// True when this alert is the Fajr moment with its own adhan chosen —
-    /// the dawn call is the only one saying "الصلاة خير من النوم", so it
-    /// needs its own channel and must not leak into the other prayers.
+    /// Which prayer this alert belongs to, as its enum name ("Fajr",
+    /// "Dhuhr" …) — empty when the alert sounds no adhan. Every prayer may
+    /// carry a recording of its own now, so the player resolves the sound
+    /// from this instead of guessing: the dawn call says "الصلاة خير من
+    /// النوم" and must not leak into the other prayers, and a recording
+    /// chosen for one prayer must not ring another.
+    /// </summary>
+    public const string ExtraAdhanPrayer = "adhanPrayer";
+
+    /// <summary>
+    /// Legacy spelling of <see cref="ExtraAdhanPrayer"/>: the Fajr flag alone,
+    /// written by builds before every prayer had a slot of its own. Still
+    /// read in <c>PostFromIntent</c> so an alarm armed before an update keeps
+    /// its dawn adhan until the next schedule rewrites it.
     /// </summary>
     public const string ExtraAdhanFajr = "adhanFajr";
 

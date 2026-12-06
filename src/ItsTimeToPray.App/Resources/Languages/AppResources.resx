@@ -68,11 +68,26 @@
   <data name="MenuGeneral" xml:space="preserve">
     <value>General</value>
   </data>
-  <data name="MenuTimes" xml:space="preserve">
-    <value>Prayer times</value>
-  </data>
   <data name="MenuAlerts" xml:space="preserve">
     <value>Prayer alerts</value>
+  </data>
+  <data name="MenuShortcuts" xml:space="preserve">
+    <value>Shortcuts</value>
+  </data>
+  <data name="ShortcutsHint" xml:space="preserve">
+    <value>Tap a shortcut, then press the keys you want it to become. Escape cancels.</value>
+  </data>
+  <data name="ShortcutStopAdhan" xml:space="preserve">
+    <value>Stop the adhan</value>
+  </data>
+  <data name="ShortcutStopSound" xml:space="preserve">
+    <value>Stop the sound</value>
+  </data>
+  <data name="ShortcutPress" xml:space="preserve">
+    <value>Press the shortcut…</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>Another program already uses one of these — pick different keys</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Language</value>
@@ -187,6 +202,35 @@
   <data name="LocationFailed" xml:space="preserve">
     <value>Could not determine your location. Please choose your city manually.</value>
   </data>
+  <data name="GpsFixInfo" xml:space="preserve">
+    <value>Location accuracy: ±{0} m</value>
+  </data>
+
+  <!-- Updates -->
+  <data name="UpdateAvailableTitle" xml:space="preserve">
+    <value>A new version is available</value>
+  </data>
+  <data name="UpdateAvailableBody" xml:space="preserve">
+    <value>Version {0} is ready. Download and install it now?</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Download and install</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading the update…</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>The update could not be downloaded. Check your connection and try again.</value>
+  </data>
+  <data name="UpdateInstallFailed" xml:space="preserve">
+    <value>The update was downloaded but could not be installed.</value>
+  </data>
+  <data name="UpdateOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
 
   <!-- Notifications -->
   <data name="NotificationsPermissionNeeded" xml:space="preserve">
@@ -216,8 +260,26 @@
   <data name="AdhanSection" xml:space="preserve">
     <value>Adhan</value>
   </data>
+  <data name="AdhanTimesSection" xml:space="preserve">
+    <value>Adhan and prayer times</value>
+  </data>
+  <data name="AdhanPerPrayerSection" xml:space="preserve">
+    <value>Sound for each prayer</value>
+  </data>
+  <data name="AdhanPerPrayerHint" xml:space="preserve">
+    <value>Pick a different sound for each prayer — anything you leave unset keeps the default.</value>
+  </data>
+  <data name="AdhanDefaultItem" xml:space="preserve">
+    <value>Default</value>
+  </data>
   <data name="AdhanChannelName" xml:space="preserve">
     <value>Adhan</value>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>Friday</value>
+  </data>
+  <data name="FridayPrayer" xml:space="preserve">
+    <value>Friday prayer</value>
   </data>
   <data name="NotifyNow_Fajr" xml:space="preserve">
     <value>It's time for Fajr prayer</value>
@@ -233,6 +295,9 @@
   </data>
   <data name="NotifyNow_Isha" xml:space="preserve">
     <value>It's time for Isha prayer</value>
+  </data>
+  <data name="NotifyNow_Friday" xml:space="preserve">
+    <value>It's time for Friday prayer</value>
   </data>
 
   <!-- Minute plurals: {0} = number -->
@@ -342,6 +407,33 @@
   <data name="AdhanAnnounceFailed" xml:space="preserve">
     <value>Failed to download {0}</value>
   </data>
+  <data name="AdhanAnnounceListen" xml:space="preserve">
+    <value>Playing {0}</value>
+  </data>
+  <data name="AdhanAnnounceListenStart" xml:space="preserve">
+    <value>Preparing {0} to play</value>
+  </data>
+  <data name="AdhanListen" xml:space="preserve">
+    <value>Listen</value>
+  </data>
+  <data name="AdhanListening" xml:space="preserve">
+    <value>Preparing…</value>
+  </data>
+  <data name="AdhanListeningPct" xml:space="preserve">
+    <value>Preparing… {0}%</value>
+  </data>
+  <data name="AdhanStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="AdhanOnDevice" xml:space="preserve">
+    <value>on your device</value>
+  </data>
+  <data name="AdhanListenError" xml:space="preserve">
+    <value>Could not play this adhan — try again</value>
+  </data>
+  <data name="AdhanListenSlow" xml:space="preserve">
+    <value>Could not prepare it — the connection is too slow. Try again</value>
+  </data>
   <data name="AdhanUse" xml:space="preserve">
     <value>Use</value>
   </data>
@@ -356,12 +448,6 @@
   </data>
   <data name="AdhanFajrInUse" xml:space="preserve">
     <value>Fajr adhan in use</value>
-  </data>
-  <data name="AdhanFajrCurrent" xml:space="preserve">
-    <value>Fajr adhan: {0}</value>
-  </data>
-  <data name="AdhanFajrChannelName" xml:space="preserve">
-    <value>Fajr adhan</value>
   </data>
   <data name="AdhanDelete" xml:space="preserve">
     <value>Delete</value>
@@ -471,14 +557,80 @@
   <data name="Occasion_EidAdhaTitle" xml:space="preserve">
     <value>Eid al-Adha</value>
   </data>
-  <data name="Occasion_RamadanStarts" xml:space="preserve">
-    <value>Ramadan starts on {0}</value>
+  <data name="Occasion_Falls" xml:space="preserve">
+    <value>falls on {0}</value>
   </data>
-  <data name="Occasion_EidFitrFalls" xml:space="preserve">
-    <value>Eid al-Fitr falls on {0}</value>
+  <data name="Occasion_NewYearTitle" xml:space="preserve">
+    <value>Hijri new year</value>
   </data>
-  <data name="Occasion_EidAdhaFalls" xml:space="preserve">
-    <value>Eid al-Adha falls on {0}</value>
+  <data name="Occasion_AshuraTitle" xml:space="preserve">
+    <value>Day of Ashura</value>
+  </data>
+  <data name="Occasion_MawlidTitle" xml:space="preserve">
+    <value>Mawlid an-Nabi</value>
+  </data>
+  <data name="Occasion_IsraTitle" xml:space="preserve">
+    <value>Isra and Mi'raj</value>
+  </data>
+  <data name="Occasion_ShabanTitle" xml:space="preserve">
+    <value>Mid-Sha'ban</value>
+  </data>
+  <data name="Occasion_ArafahTitle" xml:space="preserve">
+    <value>Day of Arafah</value>
+  </data>
+  <data name="Ramadan_DayLine" xml:space="preserve">
+    <value>Day {0} of Ramadan</value>
+  </data>
+  <data name="Occasion_Greeting_NewYear" xml:space="preserve">
+    <value>A happy Hijri new year — may Allah accept from us and from you</value>
+  </data>
+  <data name="Occasion_Greeting_Ashura" xml:space="preserve">
+    <value>Blessed day of Ashura — fasting it expiates sins, may Allah bless you</value>
+  </data>
+  <data name="Occasion_Greeting_Mawlid" xml:space="preserve">
+    <value>Blessed Mawlid — send abundant blessings upon the Prophet today, may Allah bless you</value>
+  </data>
+  <data name="Occasion_Greeting_Isra" xml:space="preserve">
+    <value>Blessed night of Isra and Mi'raj — remember Allah abundantly, may Allah bless you</value>
+  </data>
+  <data name="Occasion_Greeting_Shaban" xml:space="preserve">
+    <value>Blessed Sha'ban — prepare for Ramadan with fasting and remembrance, may Allah bless you</value>
+  </data>
+  <data name="Occasion_Greeting_Ramadan" xml:space="preserve">
+    <value>Welcome to blessed Ramadan — the month of fasting and the Qur'an</value>
+  </data>
+  <data name="Occasion_Greeting_EidFitr" xml:space="preserve">
+    <value>Blessed Eid al-Fitr — may Allah bring it back upon you with goodness</value>
+  </data>
+  <data name="Occasion_Greeting_Arafah" xml:space="preserve">
+    <value>Blessed day of Arafah — its supplication is answered, ask Allah for good</value>
+  </data>
+  <data name="Occasion_Greeting_EidAdha" xml:space="preserve">
+    <value>Blessed Eid al-Adha — may Allah bring it back upon you with goodness</value>
+  </data>
+  <data name="Content_Friday" xml:space="preserve">
+    <value>Friday's reminder</value>
+  </data>
+  <data name="Content_Fasting" xml:space="preserve">
+    <value>Monday and Thursday fasting</value>
+  </data>
+  <data name="Content_RamadanDay" xml:space="preserve">
+    <value>About fasting</value>
+  </data>
+  <data name="Content_RamadanNight" xml:space="preserve">
+    <value>Ramadan nights</value>
+  </data>
+  <data name="Content_Occasion" xml:space="preserve">
+    <value>For today's occasion</value>
+  </data>
+  <data name="ContentType_Tip" xml:space="preserve">
+    <value>Advice</value>
+  </data>
+  <data name="ContentType_Hadith" xml:space="preserve">
+    <value>Hadith</value>
+  </data>
+  <data name="ContentType_Verse" xml:space="preserve">
+    <value>Verse</value>
   </data>
   <data name="Occasion_Remaining" xml:space="preserve">
     <value>Remaining: {0}</value>
@@ -497,36 +649,6 @@
   </data>
   <data name="HijriYearEnds" xml:space="preserve">
     <value>Ends on {0}</value>
-  </data>
-  <data name="FastingTitle" xml:space="preserve">
-    <value>Sunnah fasting</value>
-  </data>
-  <data name="FastingToday" xml:space="preserve">
-    <value>Today's fast: {0}</value>
-  </data>
-  <data name="FastingTomorrow" xml:space="preserve">
-    <value>Tomorrow: {0}</value>
-  </data>
-  <data name="FastingNext" xml:space="preserve">
-    <value>{1}: {0}</value>
-  </data>
-  <data name="AfterDays" xml:space="preserve">
-    <value>in {0}</value>
-  </data>
-  <data name="FastingMonThu" xml:space="preserve">
-    <value>Monday and Thursday</value>
-  </data>
-  <data name="FastingBidh" xml:space="preserve">
-    <value>the white days, 13-15 of the month</value>
-  </data>
-  <data name="FastingAshura" xml:space="preserve">
-    <value>Ashura, 10 Muharram</value>
-  </data>
-  <data name="FastingArafah" xml:space="preserve">
-    <value>Arafah, 9 Dhul-Hijjah</value>
-  </data>
-  <data name="FastingRamadan" xml:space="preserve">
-    <value>all of Ramadan</value>
   </data>
   <data name="DhikrMorning" xml:space="preserve">
     <value>Morning dhikr</value>

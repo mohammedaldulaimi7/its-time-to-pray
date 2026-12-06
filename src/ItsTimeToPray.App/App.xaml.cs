@@ -13,6 +13,13 @@ public partial class App : Application
 
         // Apply the saved language preference before anything is rendered.
         Localizer.ApplyLanguage(Settings.Language);
+
+#if WINDOWS
+        // The hotkeys run on their own thread and window; arming them as the
+        // app comes up is what lets "stop the adhan" reach a toast that is
+        // ringing while this window sits behind everything else.
+        WindowsHotKeys.Start();
+#endif
     }
 
     protected override Window CreateWindow(IActivationState? activationState) =>
