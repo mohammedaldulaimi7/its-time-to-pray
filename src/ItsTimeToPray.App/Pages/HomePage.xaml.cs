@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Maui.Accessibility;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Storage;
 using ItsTimeToPray.App.Resources.Languages;
@@ -66,6 +67,12 @@ public partial class HomePage : ContentPage
     private bool _athkarIsMorning;
     private bool _greetingMorning;
 
+    /// <summary>The three tabs the header row switches between.</summary>
+    private enum HomeTab { Home, Tasbih, Qibla }
+
+    /// <summary>Which of the three is on screen; the app always opens on Home.</summary>
+    private HomeTab _tab = HomeTab.Home;
+
     public HomePage(INotificationService notifications)
     {
         InitializeComponent();
@@ -105,6 +112,10 @@ public partial class HomePage : ContentPage
 
         ApplyStaticTexts();
         ApplyRowColors();
+
+        // Describes the open tab as "(current tab)" for screen readers —
+        // the XAML text alone cannot say which one is active.
+        UpdateTabButtons();
     }
 
     protected override async void OnAppearing()
@@ -133,6 +144,11 @@ public partial class HomePage : ContentPage
         Refresh();
         StartTimer();
 
+        // Returning to this page must not leave a paused dial: if the user
+        // had the Qibla tab open when they left, it comes back live.
+        if (_tab == HomeTab.Qibla)
+            QiblaPanel.Resume();
+
         // A stale GPS fix (or one taken by an older version of the app) is
         // re-acquired in the background; Refresh() re-runs on the UI thread
         // with the new coordinates so display and notifications both move.
@@ -155,6 +171,10 @@ public partial class HomePage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+
+        // An off-screen page should not keep the magnetometer running.
+        QiblaPanel.Pause();
+
         if (_timer is not null)
         {
             _timer.Tick -= OnTick;
@@ -202,6 +222,72 @@ public partial class HomePage : ContentPage
             row.TimeAttributes = muted ? FontAttributes.None : FontAttributes.Bold;
         }
     }
+
+    // --- Tabs ----------------------------------------------------------------
+
+    private void OnTabHomeClicked(object? sender, EventArgs e) => SwitchTab(HomeTab.Home);
+
+    private void OnTabTasbihClicked(object? sender, EventArgs e) => SwitchTab(HomeTab.Tasbih);
+
+    private void OnTabQiblaClicked(object? sender, EventArgs e) => SwitchTab(HomeTab.Qibla);
+
+    /// <summary>
+    /// Put one tab on screen and take the other two off it. The hidden
+    /// views leave the accessibility tree, so a screen reader walks a
+    /// single list instead of three stacked ones, and the compass is
+    /// stopped the moment its tab is left — an idle sensor should never
+    /// drain the battery.
+    /// </summary>
+    private void SwitchTab(HomeTab tab)
+    {
+        _tab = tab;
+
+        HomeList.IsVisible = tab == HomeTab.Home;
+        TasbihPanel.IsVisible = tab == HomeTab.Tasbih;
+        QiblaPanel.IsVisible = tab == HomeTab.Qibla;
+
+        if (tab == HomeTab.Qibla)
+            QiblaPanel.Resume();
+        else
+            QiblaPanel.Pause();
+
+        UpdateTabButtons();
+
+        // Say which tab opened. Focus stays on the button that was
+        // pressed, so without this the switch would be silent until the
+        // user happened to read the button again.
+        SemanticScreenReader.Announce(TabName(tab));
+    }
+
+    /// <summary>Re-mark the open tab on each button's spoken description.</summary>
+    private void UpdateTabButtons()
+    {
+        SetTabState(TabHomeButton, _tab == HomeTab.Home, "TabHome");
+        SetTabState(TabTasbihButton, _tab == HomeTab.Tasbih, "TabTasbih");
+        SetTabState(TabQiblaButton, _tab == HomeTab.Qibla, "TabQibla");
+    }
+
+    /// <summary>
+    /// A screen reader reads SemanticProperties.Description instead of the
+    /// button text, so the open tab announces "… (current tab)" and the
+    /// others stay plain. Formatted here rather than in XAML: the resource
+    /// still holds the literal "{0}", which a reader would announce out
+    /// loud as a placeholder.
+    /// </summary>
+    private static void SetTabState(Button button, bool current, string key)
+    {
+        var name = Localizer.Get(key);
+        SemanticProperties.SetDescription(
+            button,
+            current ? Localizer.Format("TabCurrent", name) : name);
+    }
+
+    private static string TabName(HomeTab tab) => tab switch
+    {
+        HomeTab.Tasbih => Localizer.Get("TabTasbih"),
+        HomeTab.Qibla => Localizer.Get("TabQibla"),
+        _ => Localizer.Get("TabHome"),
+    };
 
     private void Render()
     {

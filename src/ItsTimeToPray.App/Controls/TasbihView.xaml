@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
+             x:Class="ItsTimeToPray.App.Controls.TasbihView">
+
+    <!--
+        Electronic tasbih. The count is one large label so a screen reader
+        lands on it as a single object, and the counting button is the
+        biggest control on the screen: it is the only thing the user came
+        here to press, and TalkBack/NVDA must reach it without hunting.
+
+        Count and rounds are written to Settings on every tap, so leaving
+        the tab, the page, or the whole app never loses beads already made.
+        Reaching the target closes the round on its own and says so — no
+        second tap is needed to keep going.
+    -->
+    <ScrollView>
+        <VerticalStackLayout Padding="4,0,4,16" Spacing="14">
+
+            <Label Text="{lang:Translate TasbihTitle}"
+                   Style="{StaticResource SectionTitle}"
+                   SemanticProperties.HeadingLevel="Level1" />
+
+            <!-- Current count + the goal it is working toward -->
+            <Border BackgroundColor="{StaticResource CardBackground}"
+                    Stroke="{StaticResource Divider}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16,22">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="CountLabel"
+                           FontSize="58"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource PrayerGreen}" />
+                    <Label x:Name="TargetLabel"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- The single action that matters -->
+            <Button x:Name="IncrementButton"
+                    Text="{lang:Translate TasbihIncrement}"
+                    FontSize="26"
+                    HeightRequest="92"
+                    BackgroundColor="{StaticResource PrayerGreen}"
+                    TextColor="White"
+                    Clicked="OnIncrementClicked"
+                    SemanticProperties.Description="{lang:Translate TasbihIncrement}" />
+
+            <Label x:Name="RoundsLabel"
+                   FontSize="15"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource TextPrimary}" />
+
+            <!-- Goal: 0 = keep counting with no target. -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Label Grid.Column="0"
+                       Text="{lang:Translate TasbihTarget}"
+                       FontSize="16"
+                       TextColor="{StaticResource TextPrimary}"
+                       VerticalOptions="Center" />
+                <Picker x:Name="TargetPicker"
+                        Grid.Column="1"
+                        Title="{lang:Translate TasbihTarget}"
+                        HorizontalOptions="Fill"
+                        SelectedIndexChanged="OnTargetChanged" />
+            </Grid>
+
+            <Button x:Name="ResetButton"
+                    Text="{lang:Translate TasbihReset}"
+                    Clicked="OnResetClicked"
+                    SemanticProperties.Description="{lang:Translate TasbihReset}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

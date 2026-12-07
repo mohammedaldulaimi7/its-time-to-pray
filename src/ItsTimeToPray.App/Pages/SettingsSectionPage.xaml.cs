@@ -1,3 +1,4 @@
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Storage;
 using ItsTimeToPray.App.Resources.Languages;
@@ -96,6 +97,7 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         CityCard.IsVisible = key is "" or "city";
         NotifCard.IsVisible = key is "" or "alerts";
         AdhanCard.IsVisible = key is "" or "times";
+        AboutCard.IsVisible = key is "" or "about";
 
         // A global hotkey is a desktop affordance — an Android app cannot
         // register one — so the card is withheld there even on the fallback
@@ -120,6 +122,7 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             "times" => Localizer.Get("AdhanTimesSection"),
             "city" => Localizer.Get("City"),
             "alerts" => Localizer.Get("MenuAlerts"),
+            "about" => Localizer.Get("MenuAbout"),
             _ => Localizer.Get("Settings")
         };
     }
@@ -140,6 +143,9 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         SemanticProperties.SetDescription(
             AdhanOpenButton, Localizer.GetGendered("AdhanCatalogOpen", gender));
         AdhanPerPrayerHintLabel.Text = Localizer.GetGendered("AdhanPerPrayerHint", gender);
+
+        // The About blurb is the other gendered string on this page.
+        AboutDescriptionLabel.Text = Localizer.GetGendered("AboutDescription", gender);
     }
     // --- Fill the controls from the saved settings --------------------------
 
@@ -225,8 +231,91 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         // Windows keyboard shortcuts — read back from Settings and re-armed
         RefreshShortcuts();
 
+        // About: the version line and the privacy policy paragraphs.
+        var version = Localizer.Format(
+            "CurrentVersion", UpdateService.CurrentVersionLabel());
+        AboutVersionLabel.Text = version;
+        SemanticProperties.SetDescription(AboutVersionLabel, version);
+
+        BuildPrivacyPolicy();
+
         _loading = false;
     }
+
+    /// <summary>
+    /// Renders the privacy policy one Label per paragraph.
+    ///
+    /// A single 56-paragraph block would read as one enormous object: a
+    /// screen reader could not walk it line by line, and there would be no
+    /// way to jump from "أولاً" to "ثالثاً". Splitting on newlines gives
+    /// one navigable object per paragraph, and the "#" the resources mark
+    /// section headings with is stripped here and turned into bold text at
+    /// a higher heading level — the marker never reaches the screen.
+    ///
+    /// The wording follows the profile's gender: the Arabic resources
+    /// carry a masculine and a feminine text, and English always gets the
+    /// neutral one.
+    /// </summary>
+    private void BuildPrivacyPolicy()
+    {
+        PrivacyLayout.Children.Clear();
+
+        var policy = Localizer.GetGendered("PrivacyPolicy", Settings.Gender);
+
+        foreach (var raw in policy.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0)
+                continue;
+
+            var isHeading = line[0] == '#';
+            if (isHeading)
+                line = line[1..];
+
+            var label = new Label
+            {
+                Text = line,
+                FontSize = isHeading ? 16 : 14,
+                FontAttributes = isHeading ? FontAttributes.Bold : FontAttributes.None,
+                TextColor = isHeading
+                    ? (Color)Application.Current!.Resources["PrayerGreen"]
+                    : (Color)Application.Current!.Resources["TextPrimary"],
+            };
+
+            if (isHeading)
+                SemanticProperties.SetHeadingLevel(label, SemanticHeadingLevel.Level2);
+
+            PrivacyLayout.Children.Add(label);
+        }
+    }
+
+    // --- About links ---------------------------------------------------------
+
+    /// <summary>
+    /// Opens one of the three addresses in the device browser. Failures are
+    /// swallowed: a phone with no browser, or no network, must not throw a
+    /// dialog the user cannot act on.
+    /// </summary>
+    private static async void OpenInBrowser(string url)
+    {
+        try
+        {
+            await Launcher.OpenAsync(url);
+        }
+        catch
+        {
+            // Nothing useful to say — the link simply stays unopened.
+        }
+    }
+
+    private void OnAboutWebsiteClicked(object? sender, EventArgs e) =>
+        OpenInBrowser("https://mohammedaldulaimi7.github.io/");
+
+    private void OnAboutSourceClicked(object? sender, EventArgs e) =>
+        OpenInBrowser("https://github.com/mohammedaldulaimi7/its-time-to-pray");
+
+    private void OnAboutReleasesClicked(object? sender, EventArgs e) =>
+        OpenInBrowser("https://github.com/mohammedaldulaimi7/mohammedaldulaimi7.github.io/releases");
 
     /// <summary>
     /// Fills the six sound pickers (the five prayers + Friday): index 0 is

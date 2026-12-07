@@ -14,6 +14,9 @@
         A fifth entry, the keyboard shortcuts, is shown on Windows only:
         a global hotkey is something a desktop keyboard can hold and an
         Android app has no way to register for itself.
+        A sixth entry, "About", carries the version, the links and the
+        privacy policy — it is the one place a user can check what the
+        app actually does with their data.
         Every entry is a real focusable button, so the structure is
         perceivable by Tab / TalkBack swipe / NVDA object navigation.
     -->
@@ -35,6 +38,9 @@
                     Clicked="OnShortcutsClicked"
                     IsVisible="{OnPlatform WinUI=True, Android=False}"
                     SemanticProperties.Description="{lang:Translate MenuShortcuts}" />
+            <Button Text="{lang:Translate MenuAbout}"
+                    Clicked="OnAboutClicked"
+                    SemanticProperties.Description="{lang:Translate MenuAbout}" />
 
             <!--
                 Updates. The version label carries the number the build really

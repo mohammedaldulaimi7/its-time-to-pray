@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
              xmlns:pages="clr-namespace:ItsTimeToPray.App.Pages"
+             xmlns:controls="clr-namespace:ItsTimeToPray.App.Controls"
              x:Class="ItsTimeToPray.App.Pages.HomePage"
              Title="{lang:Translate AppTitle}"
              BackgroundColor="{StaticResource PageBackground}">
@@ -115,7 +116,13 @@
         </DataTemplate>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,*"
+    <!--
+        Rows: header · permission hint · the three tabs · the content of
+        whichever tab is open. Only one of the three content views is ever
+        visible, so the hidden ones drop out of the accessibility tree and
+        a screen reader walks a single list rather than three.
+    -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
           Padding="16,12"
           RowSpacing="0">
 
@@ -155,12 +162,39 @@
                IsVisible="False" />
 
         <!--
-            The page content lives in one list so screen readers can walk
-            it with the down/up arrows (NVDA reads each row, TalkBack
-            swipes through them) — the same proven pattern as the city
-            list. SelectionMode=None: arrows move focus, not selection.
+            The three tabs sit above the content as plain buttons, so NVDA
+            reaches them with Tab and TalkBack swipes through them. Each
+            carries a spoken description of "… (current tab)" when it is
+            the open one — a screen reader reads the description in place
+            of the text, which is how a blind user knows where they are.
+            The state is applied in code, after the text, because a
+            resource still holds the literal "{0}".
         -->
-        <CollectionView Grid.Row="2"
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="8"
+              Margin="0,0,0,10">
+            <Button Grid.Column="0"
+                    x:Name="TabHomeButton"
+                    Text="{lang:Translate TabHome}"
+                    Clicked="OnTabHomeClicked" />
+            <Button Grid.Column="1"
+                    x:Name="TabTasbihButton"
+                    Text="{lang:Translate TabTasbih}"
+                    Clicked="OnTabTasbihClicked" />
+            <Button Grid.Column="2"
+                    x:Name="TabQiblaButton"
+                    Text="{lang:Translate TabQibla}"
+                    Clicked="OnTabQiblaClicked" />
+        </Grid>
+
+        <!--
+            The home tab lives in one list so screen readers can walk it
+            with the down/up arrows (NVDA reads each row, TalkBack swipes
+            through them) — the same proven pattern as the city list.
+            SelectionMode=None: arrows move focus, not selection.
+        -->
+        <CollectionView Grid.Row="3"
                         x:Name="HomeList"
                         SelectionMode="None">
             <CollectionView.ItemTemplate>
@@ -171,6 +205,14 @@
                                                 TimeRowTemplate="{StaticResource TimeRowTemplate}" />
             </CollectionView.ItemTemplate>
         </CollectionView>
+
+        <!-- The other two tabs: same cell as the list, only one visible. -->
+        <controls:TasbihView Grid.Row="3"
+                             x:Name="TasbihPanel"
+                             IsVisible="False" />
+        <controls:QiblaView Grid.Row="3"
+                            x:Name="QiblaPanel"
+                            IsVisible="False" />
 
     </Grid>
 </ContentPage>

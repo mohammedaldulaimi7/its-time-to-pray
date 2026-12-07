@@ -32,8 +32,13 @@
 		<ApplicationId>com.itstimetopray.app</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>48</ApplicationVersion>
+		<!-- Display version is the one the user reads (Android versionName,
+		     the two leading parts of the Windows package version). The integer
+		     below is versionCode and must only ever grow — Android refuses an
+		     update whose versionCode is not higher than the installed one, so
+		     a "2.0" release still carries 49 and not 2. -->
+		<ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
+		<ApplicationVersion>49</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>MSIX</WindowsPackageType>

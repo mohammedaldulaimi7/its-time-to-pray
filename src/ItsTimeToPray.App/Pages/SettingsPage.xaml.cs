@@ -28,6 +28,9 @@ public partial class SettingsPage : ContentPage
     private async void OnShortcutsClicked(object? sender, EventArgs e) =>
         await OpenSection("shortcuts");
 
+    private async void OnAboutClicked(object? sender, EventArgs e) =>
+        await OpenSection("about");
+
     protected override void OnAppearing()
     {
         base.OnAppearing();

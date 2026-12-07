@@ -428,4 +428,33 @@ public static class Settings
         get => Preferences.Default.Get("last_update_check_ticks", 0L);
         set => Preferences.Default.Set("last_update_check_ticks", value);
     }
+
+    // --- Tasbih (electronic prayer beads) -----------------------------------
+
+    /// <summary>
+    /// Beads counted in the current round. Stored so closing the app or
+    /// restarting the phone never loses a count the user already made.
+    /// </summary>
+    public static int TasbihCount
+    {
+        get => Preferences.Default.Get("tasbih_count", 0);
+        set => Preferences.Default.Set("tasbih_count", value);
+    }
+
+    /// <summary>
+    /// Beads that finish one round (33, 99, 100, 1000 …). Zero means no
+    /// target: the counter simply keeps counting up.
+    /// </summary>
+    public static int TasbihTarget
+    {
+        get => Preferences.Default.Get("tasbih_target", 33);
+        set => Preferences.Default.Set("tasbih_target", value);
+    }
+
+    /// <summary>Rounds completed since the last reset.</summary>
+    public static int TasbihRounds
+    {
+        get => Preferences.Default.Get("tasbih_rounds", 0);
+        set => Preferences.Default.Set("tasbih_rounds", value);
+    }
 }

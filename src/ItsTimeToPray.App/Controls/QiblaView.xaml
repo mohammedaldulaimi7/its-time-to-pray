@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lang="clr-namespace:ItsTimeToPray.App.Resources.Languages"
+             x:Class="ItsTimeToPray.App.Controls.QiblaView">
+
+    <!--
+        Qibla direction.
+
+        Two things are shown and both matter. The degree reading and the
+        distance are pure geometry from the user's coordinates, so they are
+        always right and always visible — a screen-reader user gets the
+        answer from them alone. The dial is a bonus: it turns with the
+        device when this device has a compass (Android), and sits still
+        facing north when it has not (Windows), so the same markup serves
+        both platforms without a fake needle.
+
+        The spoken line under the dial is the real feature for a blind
+        user: it says whether they are already facing the Qibla or which
+        way to turn, and it only speaks again when the instruction changes.
+    -->
+    <ScrollView>
+        <VerticalStackLayout Padding="4,0,4,16" Spacing="12">
+
+            <Label Text="{lang:Translate QiblaTitle}"
+                   Style="{StaticResource SectionTitle}"
+                   SemanticProperties.HeadingLevel="Level1" />
+
+            <Label x:Name="PlaceLabel"
+                   FontSize="15"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource TextSecondary}" />
+
+            <!-- Dial: a circle, small enough that the degree reading below
+                 it is on screen without scrolling. Purely visual — both
+                 labels are kept out of the accessibility tree, because a
+                 screen reader would otherwise speak "north" and "▲" over
+                 the spoken instruction that follows. -->
+            <Border BackgroundColor="{StaticResource CardBackground}"
+                    Stroke="{StaticResource Divider}"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 90"
+                    HeightRequest="180"
+                    WidthRequest="180"
+                    HorizontalOptions="Center">
+                <Grid x:Name="RoseGrid">
+                    <!-- Rotates with the device so "شمال" always sits where
+                         north actually is relative to the screen. -->
+                    <Label x:Name="NorthLabel"
+                           Text="{lang:Translate QiblaNorth}"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Start"
+                           Margin="0,5,0,0"
+                           AutomationProperties.IsInAccessibleTree="False" />
+                    <!-- Centred so its own Rotation turns it about the dial
+                         centre: total angle = bearing − heading. -->
+                    <Label x:Name="ArrowLabel"
+                           Text="▲"
+                           FontSize="46"
+                           TextColor="{StaticResource PrayerGreen}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           AutomationProperties.IsInAccessibleTree="False" />
+                </Grid>
+            </Border>
+
+            <Label x:Name="DegreesLabel"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource PrayerGreen}" />
+
+            <Label x:Name="DistanceLabel"
+                   FontSize="15"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource TextPrimary}" />
+
+            <Label x:Name="StatusLabel"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource Gold}" />
+
+            <Label x:Name="HintLabel"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource TextSecondary}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

@@ -445,6 +445,63 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!--
+                About: what the app is, what it does, where to find it, and
+                the privacy policy in full. The policy is deliberately not
+                one giant block of text — the code behind splits it into one
+                Label per paragraph so a screen reader can walk it with the
+                arrow keys, and marks the section headings so NVDA and
+                TalkBack can jump between them with their heading shortcuts.
+            -->
+            <Border x:Name="AboutCard" Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{lang:Translate MenuAbout}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+
+                    <!-- The version label carries no Description of its own:
+                         code points it at the formatted sentence, because the
+                         resource still holds the literal "{0}". -->
+                    <Label x:Name="AboutVersionLabel"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
+
+                    <!-- Gendered (Arabic): filled from RefreshGenderedTexts(). -->
+                    <Label x:Name="AboutDescriptionLabel"
+                           FontSize="15" />
+
+                    <Label Text="{lang:Translate AboutDeveloper}"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" />
+
+                    <Label Text="{lang:Translate AboutFeatures}"
+                           FontSize="15" />
+
+                    <!-- Real buttons, not bare links: a screen reader reaches
+                         them by Tab and a tap opens the browser. The URLs
+                         live in code, so a change of hosting never touches
+                         this layout. -->
+                    <Button Text="{lang:Translate AboutWebsite}"
+                            Clicked="OnAboutWebsiteClicked"
+                            SemanticProperties.Description="{lang:Translate AboutWebsite}" />
+                    <Button Text="{lang:Translate AboutSource}"
+                            Clicked="OnAboutSourceClicked"
+                            SemanticProperties.Description="{lang:Translate AboutSource}" />
+                    <Button Text="{lang:Translate AboutReleases}"
+                            Clicked="OnAboutReleasesClicked"
+                            SemanticProperties.Description="{lang:Translate AboutReleases}" />
+
+                    <Label Text="{lang:Translate PrivacyPolicyTitle}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,10,4,4"
+                           SemanticProperties.HeadingLevel="Level2" />
+
+                    <!-- Filled by BuildPrivacyPolicy(): one Label per paragraph. -->
+                    <VerticalStackLayout x:Name="PrivacyLayout" Spacing="8" />
+                </VerticalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

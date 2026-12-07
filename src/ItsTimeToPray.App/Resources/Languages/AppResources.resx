@@ -710,4 +710,167 @@
   <data name="Greeting_Evening" xml:space="preserve">
     <value>Good evening, {0}</value>
   </data>
+
+  <data name="TabHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="TabTasbih" xml:space="preserve">
+    <value>Tasbih</value>
+  </data>
+  <data name="TabQibla" xml:space="preserve">
+    <value>Qibla</value>
+  </data>
+  <data name="TabCurrent" xml:space="preserve">
+    <value>{0} (current tab)</value>
+  </data>
+  <data name="TasbihTitle" xml:space="preserve">
+    <value>Tasbih counter</value>
+  </data>
+  <data name="TasbihIncrement" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="TasbihReset" xml:space="preserve">
+    <value>Reset counter</value>
+  </data>
+  <data name="TasbihTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="TasbihNoTarget" xml:space="preserve">
+    <value>No target</value>
+  </data>
+  <data name="TasbihRounds" xml:space="preserve">
+    <value>Completed rounds: {0}</value>
+  </data>
+  <data name="TasbihTargetLine" xml:space="preserve">
+    <value>Target: {0}</value>
+  </data>
+  <data name="TasbihTargetReached" xml:space="preserve">
+    <value>Target of {0} reached. A new round has started.</value>
+  </data>
+  <data name="TasbihConfirmReset" xml:space="preserve">
+    <value>Reset the counter?</value>
+  </data>
+  <data name="TasbihYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="TasbihNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="QiblaTitle" xml:space="preserve">
+    <value>Qibla direction</value>
+  </data>
+  <data name="QiblaDegrees" xml:space="preserve">
+    <value>{0}° from north</value>
+  </data>
+  <data name="QiblaDistance" xml:space="preserve">
+    <value>Distance to the Holy Kaaba: {0} km</value>
+  </data>
+  <data name="QiblaNorth" xml:space="preserve">
+    <value>North</value>
+  </data>
+  <data name="QiblaFrom" xml:space="preserve">
+    <value>Qibla direction from {0}</value>
+  </data>
+  <data name="QiblaCompassHint" xml:space="preserve">
+    <value>Turn your device slowly until the arrow stands upright — you are then facing the Qibla.</value>
+  </data>
+  <data name="QiblaCompassOff" xml:space="preserve">
+    <value>This device has no compass, so the direction is shown relative to north.</value>
+  </data>
+  <data name="QiblaFacing" xml:space="preserve">
+    <value>You are now facing the Qibla.</value>
+  </data>
+  <data name="QiblaTurnRight" xml:space="preserve">
+    <value>Turn {0}° to your right.</value>
+  </data>
+  <data name="QiblaTurnLeft" xml:space="preserve">
+    <value>Turn {0}° to your left.</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>An Islamic app that calculates prayer times for your city and reminds you with the call to prayer and alerts — it works fully offline and needs no account.</value>
+  </data>
+  <data name="AboutFeatures" xml:space="preserve">
+    <value>• Prayer times using the calculation method adopted in your country
+• Call to prayer and alerts, even in silent mode
+• Electronic tasbih with round counting
+• Qibla direction from your location to the Holy Kaaba
+• Hijri calendar and Islamic occasions
+• Selected remembrances and supplications</value>
+  </data>
+  <data name="AboutDeveloper" xml:space="preserve">
+    <value>Developer: Mohammed Aldulaimi</value>
+  </data>
+  <data name="AboutWebsite" xml:space="preserve">
+    <value>Official website</value>
+  </data>
+  <data name="AboutSource" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+  <data name="AboutReleases" xml:space="preserve">
+    <value>Releases</value>
+  </data>
+  <data name="PrivacyPolicyTitle" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>In the name of God, the Most Gracious, the Most Merciful. Blessings and peace be upon the Messenger of God, his family, and all his companions.
+Praise be to God, who commanded us to keep trusts and forbade us from spying and prying into other people's affairs, and who made the trust one of the greatest virtues a Muslim can uphold.
+God the Almighty says:
+"Indeed, God commands you to render trusts to their owners." [Quran 4:58]
+And He says:
+"And do not spy." [Quran 49:12]
+And the Messenger of God (peace and blessings be upon him) said:
+"Whoever cheats us is not one of us." Reported by Muslim.
+A trust is not limited to money and rights alone; it also includes respecting other people's privacy, protecting their information, and not looking into what we have no right to look at.
+Guided by these principles, in developing the "It's Time to Pray" app I am careful to respect the user's privacy, to explain what information the app needs and why it is used, and to avoid asking for anything it does not need.
+For that reason I would like to set out this privacy policy and how the app handles data, so that every user knows what the app does — and what it does not do.
+#First: Does the app collect its users' data?
+In short: the app works with some information the user provides or allows access to, but that information is processed locally on their device and is not sent to external servers or shared with any other party.
+The app does not require a personal account, does not ask for a sign-in, and contains no advertising or tracking tools for its users.
+Its core functions are also designed to work without an internet connection.
+#Second: Personal information the app uses
+The app uses some information to improve the experience and to tailor how it addresses the user, as follows:
+#1. Gender (male or female):
+The app asks for the user's gender so that it can address them in Arabic using the appropriate form — masculine or feminine.
+In English the app does not need this information, because the wording used is neutral and does not distinguish between masculine and feminine.
+This information is used only to tailor how the app addresses the user inside the app, and is not used for any other purpose.
+#2. Name:
+The app allows the user to enter a name so that it can address them by name while they use it.
+Here we confirm that entering a name is entirely optional and never required.
+On Android, the name field appears with a note that the user may type a name, or leave the field empty if they prefer.
+On Windows, the app may use the computer (PC) name as the default name for addressing.
+Even so, the user can at any time open Settings and change or permanently delete the name, so the app runs without addressing them by any name.
+The name may be entered in Arabic or English, as the user prefers.
+#Third: Location and calculating the prayer times
+The app needs to know the user's location so it can determine which region they are in and calculate the prayer times that apply there.
+The location permission is used for this purpose only — that is, to obtain the coordinates needed to calculate prayer times for the user's position.
+Using this permission does not mean tracking the user's movements or monitoring the places they visit.
+Location information is also stored locally on the device and is not sent to external servers.
+#Fourth: Notifications and alerts
+The app uses notification permissions so it can remind the user of prayer times and of the alerts they have scheduled.
+These functions include:
+Sending notifications when each prayer time begins.
+Reminding the user of upcoming prayer times.
+Scheduling the alerts tied to the prayers.
+Running those alerts according to the settings the user chooses.
+These permissions are used to carry out the app's functions; they are not used to collect personal information or to send advertising or marketing notifications.
+#Fifth: Is the user's information sent to the internet?
+No. The information listed above — including the name, gender, location and alert settings — is processed locally on the user's device and is not sent to external servers or shared with any other party.
+The app does not need a permanent internet connection to perform its core functions.
+#Sixth: Why does the app need the internet sometimes?
+Although the app is designed to work without an internet connection, it may need to reach the network when you want to download a new update. App updates are distributed through GitHub, so an internet connection is required only to reach and download updates.
+This does not mean the app sends the user's personal information to GitHub; downloading updates is separate from the user's local data.
+#Seventh: Respecting your privacy is our duty
+I believe Islamic apps should serve Muslims and make their worship easier, not intrude on anyone's privacy or collect information nobody needs.
+For that reason I am careful that the permissions and information the app uses are tied to clear, specific functions, and that the user's information stays on their device and is not shared with outside parties.
+#In closing:
+Your trust is a duty, your privacy is a right, and as the app's developer it is my responsibility to explain how it works, what information it needs, and which permissions it uses.
+May God bless this work, keep it sincerely for His noble sake, benefit the Muslims through it, and guide us all to what He loves and is pleased with.
+Official app website:
+https://mohammedaldulaimi7.github.io/
+Blessings and peace be upon our Prophet Muhammad, his family, and all his companions.</value>
+  </data>
 </root>
