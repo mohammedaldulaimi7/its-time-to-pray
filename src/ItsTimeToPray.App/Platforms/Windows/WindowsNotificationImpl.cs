@@ -105,9 +105,26 @@ internal static class WindowsNotificationImpl
     public static void CancelAll()
     {
         var notifier = ToastNotificationManager.CreateToastNotifier();
+        var now = DateTimeOffset.Now;
 
         foreach (var scheduled in notifier.GetScheduledToastNotifications())
+        {
+            // HomePage re-schedules on the exact second a prayer arrives, and
+            // this loop is the "cancel everything" half of that: removing a
+            // toast whose delivery time is now (or was seconds ago) races the
+            // platform's own delivery, and on a lost race the adhan is
+            // cancelled instead of rung — silent prayers with no log line to
+            // explain them. Such a toast is left in the queue for the
+            // platform to finish showing; anything older than the grace
+            // window is stale (the device was off at the time) and goes, and
+            // future toasts are removed here only to be re-added by Schedule.
+            var justDue = scheduled.DeliveryTime <= now &&
+                          scheduled.DeliveryTime >= now - TimeSpan.FromSeconds(15);
+            if (justDue)
+                continue;
+
             notifier.RemoveFromSchedule(scheduled);
+        }
     }
 
     /// <summary>

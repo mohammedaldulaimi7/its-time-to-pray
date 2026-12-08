@@ -78,6 +78,18 @@ public partial class HomePage : ContentPage
         InitializeComponent();
         _notifications = notifications;
 
+        // The Qibla tab ships on Android only. It exists to turn a compass
+        // needle, which a desktop has none of, and its page is plain text
+        // that NVDA on Windows walks straight past — a tab that opens to
+        // silence is worse than no tab at all. Windows therefore gets two
+        // tabs and the grid gives the third column back, so the pair stays
+        // evenly spread instead of leaving a hole where the third was.
+        if (OperatingSystem.IsWindows())
+        {
+            TabQiblaButton.IsVisible = false;
+            TabBarGrid.ColumnDefinitions.RemoveAt(2);
+        }
+
         _timeRows = new()
         {
             [Prayer.Fajr] = new(HomeRowKind.Time, Prayer.Fajr),

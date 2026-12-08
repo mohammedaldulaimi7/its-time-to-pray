@@ -97,7 +97,15 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         CityCard.IsVisible = key is "" or "city";
         NotifCard.IsVisible = key is "" or "alerts";
         AdhanCard.IsVisible = key is "" or "times";
+
+        // About is a menu whose three entries each own a page. The entries
+        // themselves are deliberately NOT part of the "show everything"
+        // fallback: a screen reader must meet the menu first and open one
+        // page at a time, never the menu and all three pages stacked.
         AboutCard.IsVisible = key is "" or "about";
+        AboutOverviewCard.IsVisible = key is "about-overview";
+        AboutPrivacyCard.IsVisible = key is "about-privacy";
+        AboutLinksCard.IsVisible = key is "about-links";
 
         // A global hotkey is a desktop affordance — an Android app cannot
         // register one — so the card is withheld there even on the fallback
@@ -123,9 +131,30 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             "city" => Localizer.Get("City"),
             "alerts" => Localizer.Get("MenuAlerts"),
             "about" => Localizer.Get("MenuAbout"),
+            "about-overview" => Localizer.Get("AboutOverview"),
+            "about-privacy" => Localizer.Get("PrivacyPolicyTitle"),
+            "about-links" => Localizer.Get("AboutLinks"),
             _ => Localizer.Get("Settings")
         };
     }
+
+    /// <summary>
+    /// Push another copy of this page for one of the About entries. Each
+    /// entry gets its own page rather than swapped content: a screen
+    /// reader walks a page from its top, and 56 policy paragraphs only
+    /// read in full when they start there.
+    /// </summary>
+    private static Task OpenSection(string key) =>
+        Shell.Current.GoToAsync($"settingssection?s={key}");
+
+    private async void OnAboutOverviewClicked(object? sender, EventArgs e) =>
+        await OpenSection("about-overview");
+
+    private async void OnAboutPrivacyClicked(object? sender, EventArgs e) =>
+        await OpenSection("about-privacy");
+
+    private async void OnAboutLinksClicked(object? sender, EventArgs e) =>
+        await OpenSection("about-links");
 
     /// <summary>
     /// Re-resolves every label on this page that has a feminine Arabic
@@ -146,6 +175,10 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
 
         // The About blurb is the other gendered string on this page.
         AboutDescriptionLabel.Text = Localizer.GetGendered("AboutDescription", gender);
+
+        // The Windows rows carry the same blurb, so a gender change has to
+        // rebuild them too — this is the only place the wording moves.
+        BuildAboutOverview();
     }
     // --- Fill the controls from the saved settings --------------------------
 
@@ -238,12 +271,13 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
         SemanticProperties.SetDescription(AboutVersionLabel, version);
 
         BuildPrivacyPolicy();
+        BuildAboutOverview();
 
         _loading = false;
     }
 
     /// <summary>
-    /// Renders the privacy policy one Label per paragraph.
+    /// Renders the privacy policy one entry per paragraph.
     ///
     /// A single 56-paragraph block would read as one enormous object: a
     /// screen reader could not walk it line by line, and there would be no
@@ -252,15 +286,24 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
     /// section headings with is stripped here and turned into bold text at
     /// a higher heading level — the marker never reaches the screen.
     ///
+    /// Android keeps those objects as plain Labels: TalkBack reads a label
+    /// as soon as it is reached. Windows cannot do that — NVDA walks only
+    /// what it can focus, and a label parked inside a scrolling pane is
+    /// skipped without a word — so the very same paragraphs are handed to
+    /// the page as list rows there, the shape the home page already proved
+    /// readable. One rendering or the other, never both at once.
+    ///
     /// The wording follows the profile's gender: the Arabic resources
     /// carry a masculine and a feminine text, and English always gets the
     /// neutral one.
     /// </summary>
     private void BuildPrivacyPolicy()
     {
-        PrivacyLayout.Children.Clear();
-
         var policy = Localizer.GetGendered("PrivacyPolicy", Settings.Gender);
+        var primary = (Color)Application.Current!.Resources["TextPrimary"];
+        var green = (Color)Application.Current!.Resources["PrayerGreen"];
+
+        var lines = new List<PolicyLine>();
 
         foreach (var raw in policy.Split('\n'))
         {
@@ -272,21 +315,95 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
             if (isHeading)
                 line = line[1..];
 
+            lines.Add(new PolicyLine(
+                line,
+                isHeading ? 16 : 14,
+                isHeading ? FontAttributes.Bold : FontAttributes.None,
+                isHeading ? green : primary,
+                isHeading ? SemanticHeadingLevel.Level2 : SemanticHeadingLevel.None));
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            PrivacyLayout.IsVisible = false;
+            PrivacyList.IsVisible = true;
+            PrivacyList.ItemsSource = lines;
+            return;
+        }
+
+        PrivacyList.ItemsSource = null;
+        PrivacyList.IsVisible = false;
+        PrivacyLayout.IsVisible = true;
+        PrivacyLayout.Children.Clear();
+
+        foreach (var line in lines)
+        {
             var label = new Label
             {
-                Text = line,
-                FontSize = isHeading ? 16 : 14,
-                FontAttributes = isHeading ? FontAttributes.Bold : FontAttributes.None,
-                TextColor = isHeading
-                    ? (Color)Application.Current!.Resources["PrayerGreen"]
-                    : (Color)Application.Current!.Resources["TextPrimary"],
+                Text = line.Text,
+                FontSize = line.Size,
+                FontAttributes = line.Weight,
+                TextColor = line.Color,
             };
 
-            if (isHeading)
-                SemanticProperties.SetHeadingLevel(label, SemanticHeadingLevel.Level2);
+            if (line.Heading != SemanticHeadingLevel.None)
+                SemanticProperties.SetHeadingLevel(label, line.Heading);
 
             PrivacyLayout.Children.Add(label);
         }
+    }
+
+    /// <summary>
+    /// One policy line as the Windows list needs it: the text, the look it
+    /// carries as a label, and the heading level a screen reader jumps by.
+    /// </summary>
+    private sealed record PolicyLine(
+        string Text,
+        double Size,
+        FontAttributes Weight,
+        Color Color,
+        SemanticHeadingLevel Heading);
+
+    /// <summary>
+    /// Renders the overview one line per row on Windows — the privacy
+    /// policy's proven shape: NVDA walks only what it can focus, so the six
+    /// static labels Android reads with TalkBack would be skipped there
+    /// without a word (the "لمحة" report: the button announces itself and
+    /// the page behind it says nothing). Every value is taken from the same
+    /// resources the labels bind to, so the two renderings cannot drift, and
+    /// a rebuild is cheap enough to run on each navigation and on each
+    /// gender change.
+    /// </summary>
+    private void BuildAboutOverview()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            AboutOverviewList.ItemsSource = null;
+            AboutOverviewList.IsVisible = false;
+            AboutOverviewLabels.IsVisible = true;
+            return;
+        }
+
+        var primary = (Color)Application.Current!.Resources["TextPrimary"];
+        var secondary = (Color)Application.Current!.Resources["TextSecondary"];
+
+        AboutOverviewLabels.IsVisible = false;
+        AboutOverviewList.IsVisible = true;
+        AboutOverviewList.ItemsSource = new List<PolicyLine>
+        {
+            new(Localizer.Format("CurrentVersion", UpdateService.CurrentVersionLabel()),
+                14, FontAttributes.None, secondary, SemanticHeadingLevel.None),
+            new(Localizer.GetGendered("AboutDescription", Settings.Gender),
+                15, FontAttributes.None, primary, SemanticHeadingLevel.None),
+            new(Localizer.Get("AboutDeveloper"),
+                14, FontAttributes.None, secondary, SemanticHeadingLevel.None),
+            new(Localizer.Get("AboutFeatures"),
+                15, FontAttributes.None, primary, SemanticHeadingLevel.None),
+            new(Localizer.Get("AboutCopyright"),
+                14, FontAttributes.Bold, secondary, SemanticHeadingLevel.None),
+            new(Localizer.Get("AboutModifiedBy"),
+                14, FontAttributes.None, secondary, SemanticHeadingLevel.None),
+        };
     }
 
     // --- About links ---------------------------------------------------------
@@ -316,6 +433,13 @@ public partial class SettingsSectionPage : ContentPage, IQueryAttributable
 
     private void OnAboutReleasesClicked(object? sender, EventArgs e) =>
         OpenInBrowser("https://github.com/mohammedaldulaimi7/mohammedaldulaimi7.github.io/releases");
+
+    /// <summary>
+    /// The policy page on the website — the same text, for anyone who would
+    /// rather read it in the browser. The paragraphs stay in the app too.
+    /// </summary>
+    private void OnAboutPrivacySiteClicked(object? sender, EventArgs e) =>
+        OpenInBrowser("https://mohammedaldulaimi7.github.io/privacy.html");
 
     /// <summary>
     /// Fills the six sound pickers (the five prayers + Friday): index 0 is

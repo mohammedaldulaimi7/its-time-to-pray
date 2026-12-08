@@ -38,7 +38,7 @@
 		     update whose versionCode is not higher than the installed one, so
 		     a "2.0" release still carries 49 and not 2. -->
 		<ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
-		<ApplicationVersion>49</ApplicationVersion>
+		<ApplicationVersion>50</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>MSIX</WindowsPackageType>

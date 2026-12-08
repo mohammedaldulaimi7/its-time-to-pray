@@ -789,6 +789,18 @@
   <data name="MenuAbout" xml:space="preserve">
     <value>About</value>
   </data>
+  <data name="AboutOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="AboutLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="AboutCopyright" xml:space="preserve">
+    <value>© 2026 Mohammed Aldulaimi — All rights reserved.</value>
+  </data>
+  <data name="AboutModifiedBy" xml:space="preserve">
+    <value>Modified by Mohammed Aldulaimi.</value>
+  </data>
   <data name="AboutDescription" xml:space="preserve">
     <value>An Islamic app that calculates prayer times for your city and reminds you with the call to prayer and alerts — it works fully offline and needs no account.</value>
   </data>
@@ -814,6 +826,9 @@
   </data>
   <data name="PrivacyPolicyTitle" xml:space="preserve">
     <value>Privacy Policy</value>
+  </data>
+  <data name="AboutPrivacyOpenSite" xml:space="preserve">
+    <value>Read it on the website</value>
   </data>
   <data name="PrivacyPolicy" xml:space="preserve">
     <value>In the name of God, the Most Gracious, the Most Merciful. Blessings and peace be upon the Messenger of God, his family, and all his companions.

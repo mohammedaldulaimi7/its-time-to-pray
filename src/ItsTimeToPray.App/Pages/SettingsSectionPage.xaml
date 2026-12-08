@@ -446,42 +446,156 @@
             </Border>
 
             <!--
-                About: what the app is, what it does, where to find it, and
-                the privacy policy in full. The policy is deliberately not
-                one giant block of text — the code behind splits it into one
-                Label per paragraph so a screen reader can walk it with the
-                arrow keys, and marks the section headings so NVDA and
-                TalkBack can jump between them with their heading shortcuts.
+                About is a menu, not a wall of text — the same shape as the
+                settings menu above, and for the same reason: a screen
+                reader can only walk what fits on the screen, and a policy
+                of 56 paragraphs parked below the fold was simply never
+                reached. Each entry pushes its own page, so every page
+                starts at the top and is read in full.
             -->
             <Border x:Name="AboutCard" Style="{StaticResource SectionCard}">
-                <VerticalStackLayout Spacing="10">
+                <VerticalStackLayout Spacing="8">
                     <Label Text="{lang:Translate MenuAbout}"
                            Style="{StaticResource SectionTitle}"
                            Margin="4,2,4,4"
                            SemanticProperties.HeadingLevel="Level1" />
 
-                    <!-- The version label carries no Description of its own:
-                         code points it at the formatted sentence, because the
-                         resource still holds the literal "{0}". -->
-                    <Label x:Name="AboutVersionLabel"
-                           FontSize="14"
-                           TextColor="{StaticResource TextSecondary}" />
+                    <Button Text="{lang:Translate AboutOverview}"
+                            Clicked="OnAboutOverviewClicked"
+                            SemanticProperties.Description="{lang:Translate AboutOverview}" />
+                    <Button Text="{lang:Translate PrivacyPolicyTitle}"
+                            Clicked="OnAboutPrivacyClicked"
+                            SemanticProperties.Description="{lang:Translate PrivacyPolicyTitle}" />
+                    <Button Text="{lang:Translate AboutLinks}"
+                            Clicked="OnAboutLinksClicked"
+                            SemanticProperties.Description="{lang:Translate AboutLinks}" />
+                </VerticalStackLayout>
+            </Border>
 
-                    <!-- Gendered (Arabic): filled from RefreshGenderedTexts(). -->
-                    <Label x:Name="AboutDescriptionLabel"
-                           FontSize="15" />
+            <!-- Overview: what the app is, who made it, what it does, and
+                 who holds the rights to it. Exactly the privacy policy's
+                 split: Android reads the labels below as they are, Windows
+                 gets the same six lines as focusable list rows, because NVDA
+                 walks only what it can focus and would slide past every one
+                 of these labels without a word. -->
+            <Border x:Name="AboutOverviewCard" Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{lang:Translate AboutOverview}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
 
-                    <Label Text="{lang:Translate AboutDeveloper}"
-                           FontSize="14"
-                           TextColor="{StaticResource TextSecondary}" />
+                    <VerticalStackLayout x:Name="AboutOverviewLabels" Spacing="10">
+                        <!-- The version label carries no Description of its own:
+                             code points it at the formatted sentence, because the
+                             resource still holds the literal "{0}". -->
+                        <Label x:Name="AboutVersionLabel"
+                               FontSize="14"
+                               TextColor="{StaticResource TextSecondary}" />
 
-                    <Label Text="{lang:Translate AboutFeatures}"
-                           FontSize="15" />
+                        <!-- Gendered (Arabic): filled from RefreshGenderedTexts(). -->
+                        <Label x:Name="AboutDescriptionLabel"
+                               FontSize="15" />
 
-                    <!-- Real buttons, not bare links: a screen reader reaches
-                         them by Tab and a tap opens the browser. The URLs
-                         live in code, so a change of hosting never touches
-                         this layout. -->
+                        <Label Text="{lang:Translate AboutDeveloper}"
+                               FontSize="14"
+                               TextColor="{StaticResource TextSecondary}" />
+
+                        <Label Text="{lang:Translate AboutFeatures}"
+                               FontSize="15" />
+
+                        <!-- Rights first, then who changed it — both read as
+                             their own line so a screen reader speaks them
+                             separately rather than as one run-on sentence. -->
+                        <Label Text="{lang:Translate AboutCopyright}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{lang:Translate AboutModifiedBy}"
+                               FontSize="14"
+                               TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+
+                    <!-- Windows-only rows; BuildAboutOverview() fills one or
+                         the other, never both at once. -->
+                    <CollectionView x:Name="AboutOverviewList"
+                                    SelectionMode="None"
+                                    IsVisible="False">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Label Text="{Binding Text}"
+                                       FontSize="{Binding Size}"
+                                       FontAttributes="{Binding Weight}"
+                                       TextColor="{Binding Color}"
+                                       SemanticProperties.HeadingLevel="{Binding Heading}"
+                                       SemanticProperties.Description="{OnPlatform WinUI={Binding Text}}"
+                                       Margin="0,0,0,8" />
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Privacy policy on its own page: one Label per paragraph,
+                 headings marked so NVDA and TalkBack can jump between them
+                 with their heading shortcuts. -->
+            <Border x:Name="AboutPrivacyCard" Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{lang:Translate PrivacyPolicyTitle}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+
+                    <!-- The same text on the website — reached in one tap for
+                         anyone who would rather read it in the browser.
+                         Sits above the paragraphs so a screen reader hears
+                         the option before walking the long list. -->
+                    <Button Text="{lang:Translate AboutPrivacyOpenSite}"
+                            Clicked="OnAboutPrivacySiteClicked"
+                            SemanticProperties.Description="{lang:Translate AboutPrivacyOpenSite}" />
+
+                    <!-- Filled by BuildPrivacyPolicy(): one Label per paragraph.
+                         TalkBack reads those as they are, so Android keeps them. -->
+                    <VerticalStackLayout x:Name="PrivacyLayout" Spacing="8" />
+
+                    <!-- Windows is given the same paragraphs as list rows instead.
+                         NVDA walks the rows it can focus — the proven shape of the
+                         home page — but slides straight past static labels parked
+                         in a scrolling pane, which is why the policy used to be
+                         silent there. Exactly one of the two is visible. -->
+                    <CollectionView x:Name="PrivacyList"
+                                    SelectionMode="None"
+                                    IsVisible="False">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Description is what gives the row its name
+                                     on Windows: without it the row announces
+                                     its binding type instead of the paragraph,
+                                     exactly as the home rows solved it. -->
+                                <Label Text="{Binding Text}"
+                                       FontSize="{Binding Size}"
+                                       FontAttributes="{Binding Weight}"
+                                       TextColor="{Binding Color}"
+                                       SemanticProperties.HeadingLevel="{Binding Heading}"
+                                       SemanticProperties.Description="{OnPlatform WinUI={Binding Text}}"
+                                       Margin="0,0,0,8" />
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- The three addresses. Real buttons, not bare links: a screen
+                 reader reaches them by Tab and a tap opens the browser.
+                 The URLs live in code, so a change of hosting never touches
+                 this layout. -->
+            <Border x:Name="AboutLinksCard" Style="{StaticResource SectionCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{lang:Translate AboutLinks}"
+                           Style="{StaticResource SectionTitle}"
+                           Margin="4,2,4,4"
+                           SemanticProperties.HeadingLevel="Level1" />
+
                     <Button Text="{lang:Translate AboutWebsite}"
                             Clicked="OnAboutWebsiteClicked"
                             SemanticProperties.Description="{lang:Translate AboutWebsite}" />
@@ -491,14 +605,6 @@
                     <Button Text="{lang:Translate AboutReleases}"
                             Clicked="OnAboutReleasesClicked"
                             SemanticProperties.Description="{lang:Translate AboutReleases}" />
-
-                    <Label Text="{lang:Translate PrivacyPolicyTitle}"
-                           Style="{StaticResource SectionTitle}"
-                           Margin="4,10,4,4"
-                           SemanticProperties.HeadingLevel="Level2" />
-
-                    <!-- Filled by BuildPrivacyPolicy(): one Label per paragraph. -->
-                    <VerticalStackLayout x:Name="PrivacyLayout" Spacing="8" />
                 </VerticalStackLayout>
             </Border>
 

@@ -1031,6 +1031,18 @@ https://mohammedaldulaimi7.github.io/
   <data name="MenuAbout" xml:space="preserve">
     <value>حول التطبيق</value>
   </data>
+  <data name="AboutOverview" xml:space="preserve">
+    <value>لمحة</value>
+  </data>
+  <data name="AboutLinks" xml:space="preserve">
+    <value>الروابط</value>
+  </data>
+  <data name="AboutCopyright" xml:space="preserve">
+    <value>© 2026 محمد الدليمي — جميع الحقوق محفوظة</value>
+  </data>
+  <data name="AboutModifiedBy" xml:space="preserve">
+    <value>تم التعديل بواسطة محمد الدليمي</value>
+  </data>
   <data name="AboutDescription" xml:space="preserve">
     <value>تطبيق إسلامي يحسب مواقيت الصلاة لمدينتك ويذكّرك بها عبر الأذان والتنبيهات، ويعمل بالكامل دون اتصال بالإنترنت ودون حساب.</value>
   </data>
@@ -1059,5 +1071,8 @@ https://mohammedaldulaimi7.github.io/
   </data>
   <data name="PrivacyPolicyTitle" xml:space="preserve">
     <value>سياسة الخصوصية</value>
+  </data>
+  <data name="AboutPrivacyOpenSite" xml:space="preserve">
+    <value>اقرأها على الموقع</value>
   </data>
 </root>

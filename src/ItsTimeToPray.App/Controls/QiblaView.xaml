@@ -31,9 +31,41 @@
                    HorizontalTextAlignment="Center"
                    TextColor="{StaticResource TextSecondary}" />
 
-            <!-- Dial: a circle, small enough that the degree reading below
-                 it is on screen without scrolling. Purely visual — both
-                 labels are kept out of the accessibility tree, because a
+            <!--
+                The answer comes first and the dial comes last, on purpose.
+                A screen reader only ever reaches what is actually on the
+                screen, and the degree, the distance and the instruction
+                are the whole point of this tab — parked below a 180px
+                dial they sat off the bottom edge and NVDA never spoke
+                them at all. The dial is decoration: it is hidden from
+                the accessibility tree, so moving it down costs nobody
+                anything a reader would have heard.
+            -->
+            <Label x:Name="DegreesLabel"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource PrayerGreen}" />
+
+            <Label x:Name="DistanceLabel"
+                   FontSize="15"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource TextPrimary}" />
+
+            <Label x:Name="StatusLabel"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource Gold}" />
+
+            <Label x:Name="HintLabel"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource TextSecondary}" />
+
+            <!-- Dial: a circle that turns with the device when there is a
+                 compass and sits north-up when there is not. Purely visual —
+                 both labels are kept out of the accessibility tree, because a
                  screen reader would otherwise speak "north" and "▲" over
                  the spoken instruction that follows. -->
             <Border BackgroundColor="{StaticResource CardBackground}"
@@ -66,28 +98,6 @@
                            AutomationProperties.IsInAccessibleTree="False" />
                 </Grid>
             </Border>
-
-            <Label x:Name="DegreesLabel"
-                   FontSize="30"
-                   FontAttributes="Bold"
-                   HorizontalTextAlignment="Center"
-                   TextColor="{StaticResource PrayerGreen}" />
-
-            <Label x:Name="DistanceLabel"
-                   FontSize="15"
-                   HorizontalTextAlignment="Center"
-                   TextColor="{StaticResource TextPrimary}" />
-
-            <Label x:Name="StatusLabel"
-                   FontSize="18"
-                   FontAttributes="Bold"
-                   HorizontalTextAlignment="Center"
-                   TextColor="{StaticResource Gold}" />
-
-            <Label x:Name="HintLabel"
-                   FontSize="14"
-                   HorizontalTextAlignment="Center"
-                   TextColor="{StaticResource TextSecondary}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentView>
