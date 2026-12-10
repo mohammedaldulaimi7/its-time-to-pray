@@ -506,7 +506,8 @@ public partial class HomePage : ContentPage
     /// <summary>
     /// The content card: an advice suited to the day plus a hadith (or a
     /// verse) from the same section — Friday's, a Ramadan day's or
-    /// night's, or an occasion's. Only shown on days that have such a
+    /// night's, an occasion's, or a sacred month's own advice file shown
+    /// on every day of that month. Only shown on days that have such a
     /// section; a fresh pick on each page opening, new day or new
     /// section, never repeating the section's last four items.
     /// </summary>
@@ -547,7 +548,8 @@ public partial class HomePage : ContentPage
     /// Which content section fits the moment, by the display priority:
     /// Ramadan first (its guidance belongs to the day between Fajr and
     /// Maghrib, its night's own after Maghrib), then an occasion's
-    /// greeting day, then Friday — and nothing on ordinary days.
+    /// greeting day, then a sacred month's own advice for every day of
+    /// that month, then Friday — and nothing on ordinary days.
     /// </summary>
     private string? ContentSectionFor(OccasionState state, DateTime now)
     {
@@ -561,6 +563,20 @@ public partial class HomePage : ContentPage
 
         if (state.Phase == OccasionPhase.Greeting)
             return OccasionSectionId(state.Kind);
+
+        // A sacred month carries its advice file all month long — Muharram,
+        // Rajab, Dhul-Qi'dah and Dhul-Hijjah are the four sacred months, and
+        // each opens its own section on every day of that month.
+        var monthSection = _hijri.Convert(now).Month switch
+        {
+            1 => "muharram",
+            7 => "rajab",
+            11 => "dhulQidah",
+            12 => "dhulHijjah",
+            _ => null,
+        };
+        if (monthSection is not null)
+            return monthSection;
 
         // The weekly days that carry their own content, exactly as Friday
         // does: a section on those days alone, and nothing at all on any
@@ -627,6 +643,10 @@ public partial class HomePage : ContentPage
         "fasting" => "Content_Fasting",
         "ramadanDay" => "Content_RamadanDay",
         "ramadanNight" => "Content_RamadanNight",
+        "muharram" => "Content_Muharram",
+        "rajab" => "Content_Rajab",
+        "dhulQidah" => "Content_DhulQidah",
+        "dhulHijjah" => "Content_DhulHijjah",
         _ => "Content_Occasion",
     };
 

@@ -24,6 +24,12 @@ public sealed class NotificationService : INotificationService
         // see AndroidNotificationImpl.RescheduleAll.
         AndroidNotificationImpl.RescheduleAll(notifications);
 #elif WINDOWS
+        // The app rings the adhan itself (the toast platform will not open
+        // the recording on every machine), so the ringer is armed first: a
+        // failure in the toast plumbing below must not silence the call to
+        // prayer, and both take their list from this one call.
+        WindowsAdhanRinger.Arm(notifications);
+
         // Windows toasts have no per-toast claim: the old set is removed and
         // the new one added; a failure between the two is logged so it can
         // never be silent.
@@ -44,6 +50,7 @@ public sealed class NotificationService : INotificationService
 #if ANDROID
         AndroidNotificationImpl.CancelAll();
 #elif WINDOWS
+        WindowsAdhanRinger.Reset();
         WindowsNotificationImpl.CancelAll();
 #endif
     }

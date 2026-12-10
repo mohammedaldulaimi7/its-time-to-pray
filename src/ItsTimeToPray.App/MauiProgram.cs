@@ -7,6 +7,19 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+#if WINDOWS
+        // Before anything is built: a second copy would ring a second adhan at
+        // prayer time, so it hands the request to the running one and leaves.
+        // Fails open inside — an environment that refuses the mutex is not a
+        // second copy, and blocking the app from starting over it would be
+        // far worse than a possible duplicate.
+        if (!WindowsSingleInstance.TryBecomePrimary())
+        {
+            WindowsSingleInstance.SignalExisting();
+            Environment.Exit(0);
+        }
+#endif
+
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 

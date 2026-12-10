@@ -83,6 +83,18 @@
   <data name="ShortcutStopSound" xml:space="preserve">
     <value>إيقاف الصوت</value>
   </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>فتح التطبيق</value>
+  </data>
+  <data name="TrayClose" xml:space="preserve">
+    <value>إغلاق النافذة</value>
+  </data>
+  <data name="TrayStop" xml:space="preserve">
+    <value>إيقاف الأذان</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>خروج</value>
+  </data>
   <data name="ShortcutPress" xml:space="preserve">
     <value>اضغط الاختصار…</value>
   </data>
@@ -673,6 +685,18 @@
   </data>
   <data name="Content_Occasion" xml:space="preserve">
     <value>بمناسبة اليوم</value>
+  </data>
+  <data name="Content_Muharram" xml:space="preserve">
+    <value>نصائح شهر محرم</value>
+  </data>
+  <data name="Content_Rajab" xml:space="preserve">
+    <value>نصائح شهر رجب</value>
+  </data>
+  <data name="Content_DhulQidah" xml:space="preserve">
+    <value>نصائح شهر ذو القعدة</value>
+  </data>
+  <data name="Content_DhulHijjah" xml:space="preserve">
+    <value>نصائح شهر ذي الحجة</value>
   </data>
   <data name="ContentType_Tip" xml:space="preserve">
     <value>نصيحة</value>

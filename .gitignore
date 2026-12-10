@@ -34,6 +34,10 @@ packages/
 *.log
 *.tmp
 
+# Packaging scratch — MSIX staging area and the repack output
+artifacts/
+BundleArtifacts/
+
 # Setup build output (the deliverable goes to Downloads, not to git)
 dist/
 

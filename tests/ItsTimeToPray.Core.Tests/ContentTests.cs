@@ -4,11 +4,12 @@ using Xunit;
 namespace ItsTimeToPray.Core.Tests;
 
 /// <summary>
-/// The embedded content database (12 sections: Friday, Monday/Thursday
-/// fasting, a Ramadan day and night, and one section per occasion) and the
-/// picker's priority — advice, then hadith, then verse, then the advice
-/// alone — with the recent-items exclusion that keeps two opens from
-/// repeating.
+/// The embedded content database (16 sections: Friday, Monday/Thursday
+/// fasting, a Ramadan day and night, one section per occasion, and one
+/// section per sacred month — Muharram, Rajab, Dhul-Qi'dah and Dhul-Hijjah
+/// — read from the plain-text advice files) and the picker's priority —
+/// advice, then hadith, then verse, then the advice alone — with the
+/// recent-items exclusion that keeps two opens from repeating.
 /// </summary>
 public class ContentTests
 {
@@ -16,6 +17,7 @@ public class ContentTests
     [
         "friday", "fasting", "ramadanDay", "ramadanNight", "newYear", "ashura",
         "mawlid", "isra", "shaban", "arafah", "eidFitr", "eidAdha",
+        "muharram", "rajab", "dhulQidah", "dhulHijjah",
     ];
 
     // --- ContentCatalog ----------------------------------------------------
@@ -68,6 +70,31 @@ public class ContentTests
             Assert.False(string.IsNullOrWhiteSpace(item.Arabic), $"{item.Id} has no Arabic text");
             Assert.False(string.IsNullOrWhiteSpace(item.English), $"{item.Id} has no English text");
         }
+    }
+
+    // --- MonthTips (the plain-text advice files) --------------------------
+
+    [Fact]
+    public void MonthTips_EverySacredMonth_HoldsAdviceForTheWholeMonth()
+    {
+        foreach (var id in new[] { "muharram", "rajab", "dhulQidah", "dhulHijjah" })
+        {
+            var section = ContentCatalog.Section(id);
+
+            Assert.NotNull(section);
+            Assert.True(section!.Tips.Count >= 30,
+                $"section '{id}' holds only {section.Tips.Count} advices");
+        }
+    }
+
+    [Fact]
+    public void MonthTips_RamadanFile_JoinsBothTheDayAndTheNightSection()
+    {
+        var day = ContentCatalog.Section("ramadanDay")!;
+        var night = ContentCatalog.Section("ramadanNight")!;
+
+        Assert.Contains(day.Tips, tip => tip.Id.StartsWith("ramday-t"));
+        Assert.Contains(night.Tips, tip => tip.Id.StartsWith("ramnight-t"));
     }
 
     private static IEnumerable<ContentItem> SectionPool(string id)

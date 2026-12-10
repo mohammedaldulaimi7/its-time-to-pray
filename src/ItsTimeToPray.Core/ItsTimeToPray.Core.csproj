@@ -12,6 +12,12 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\cities.json" />
     <EmbeddedResource Include="Content\daily-content.json" />
+    <!-- One plain-text advice file per sacred month and for Ramadan. -->
+    <EmbeddedResource Include="Content\tips-muharram.txt" />
+    <EmbeddedResource Include="Content\tips-rajab.txt" />
+    <EmbeddedResource Include="Content\tips-dhul-qidah.txt" />
+    <EmbeddedResource Include="Content\tips-dhul-hijjah.txt" />
+    <EmbeddedResource Include="Content\tips-ramadan.txt" />
   </ItemGroup>
 
   <ItemGroup>

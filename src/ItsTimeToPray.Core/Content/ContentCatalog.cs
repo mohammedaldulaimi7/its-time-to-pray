@@ -48,9 +48,11 @@ public sealed class ContentSection
 
 /// <summary>
 /// The offline content database: one embedded JSON file
-/// (Content\daily-content.json) split by context and time of day, loaded
-/// once and served by section id ("friday", "ramadanDay", "ramadanNight",
-/// and one id per occasion such as "mawlid" or "eidFitr"). Loading is
+/// (Content\daily-content.json) split by context and time of day, plus one
+/// embedded plain-text advice file per sacred month (Content\tips-*.txt),
+/// loaded once and served by section id ("friday", "ramadanDay",
+/// "ramadanNight", "muharram", "rajab", "dhulQidah", "dhulHijjah", and one
+/// id per occasion such as "mawlid" or "eidFitr"). Loading is
 /// lazy and cached, so the first pick costs one resource read and every
 /// later pick is dictionary work only.
 /// </summary>
@@ -104,6 +106,24 @@ public static class ContentCatalog
             {
                 section.Id = id;
                 sections[id] = section;
+            }
+
+            // The month-long advice files: each sacred month becomes its own
+            // section for the whole of that month, and Ramadan's advices join
+            // its day and night sections — one fresh advice every time the
+            // app opens while the month lasts.
+            foreach (var (file, id) in MonthTips.SacredMonths)
+            {
+                var section = MonthTips.ReadSection(file, id);
+                if (!section.IsEmpty)
+                    sections[id] = section;
+            }
+
+            foreach (var id in new[] { "ramadanDay", "ramadanNight" })
+            {
+                if (sections.TryGetValue(id, out var ramadan))
+                    ramadan.Tips.AddRange(MonthTips.ReadTips(
+                        MonthTips.RamadanFile, id == "ramadanDay" ? "ramday" : "ramnight"));
             }
 
             _sections = sections;

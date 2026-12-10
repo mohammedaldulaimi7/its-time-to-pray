@@ -27,7 +27,7 @@ internal static class WindowsNotificationImpl
             // slot: the dawn one says "prayer is better than sleep" and must
             // not ring at noon, nor a weekday noon take Friday's sound.
             var scheduled = new ScheduledToastNotification(
-                BuildToast(n.Title, n.Body, n.Sound, adhan, n.Prayer, n.Friday), when);
+                BuildToast(n.Title, n.Body, n.Sound, adhan), when);
 
             if (adhan)
             {
@@ -100,6 +100,12 @@ internal static class WindowsNotificationImpl
         }
 
         ToastNotificationManager.CreateToastNotifier().Show(toast);
+
+        // The toast carries no audio of its own — the app rings the adhan —
+        // so the test has to ring it too, otherwise pressing the button would
+        // prove nothing about the path a real prayer takes.
+        if (adhan)
+            WindowsAdhanRinger.PlayNow();
     }
 
     public static void CancelAll()
@@ -136,6 +142,11 @@ internal static class WindowsNotificationImpl
     /// </summary>
     public static void StopAdhan()
     {
+        // The ringing comes from the app now, so silencing it is the first
+        // thing this must do — dismissing the toast alone would leave the
+        // recording playing with nothing on screen to say so.
+        WindowsAdhanRinger.Stop();
+
         try
         {
             var history = ToastNotificationManager.History;
@@ -157,37 +168,20 @@ internal static class WindowsNotificationImpl
     /// <summary>Group every adhan toast carries, so the stop shortcut can find them.</summary>
     private const string AdhanGroup = "adhan";
 
-    // Only an adhan needs the toast to outlive the platform's default seven
-    // seconds, so only it asks for the reminder scenario. A reminder is
-    // silently ignored unless the toast also carries a button whose
-    // activation type is "background" (documented on the toast element);
-    // without one the toast degrades to a seven-second display and takes the
-    // audio down with it — which is exactly what used to cut the call to
-    // prayer off after its opening takbeer. The button is therefore load
-    // bearing, not decoration: it is what lets the recording ring to the
-    // end, and pressing it is also the on-screen way to stop it.
-    //
-    // duration="long" is belt and braces: the reminder scenario already
-    // overrides display time, but should it ever be ignored again the toast
-    // would still outlive seven seconds rather than clip the first verse.
+    // The adhan is rung by the app itself (WindowsAdhanRinger): on a machine
+    // where the notification platform refuses to open the recording a toast
+    // points at, the toast's own <audio> never starts and the call to prayer
+    // goes out silent with nothing in the log to explain it. So this toast is
+    // a visual confirmation only, and it drops both of the things that existed
+    // purely to serve a toast's audio: the reminder scenario (which needs a
+    // background button to be honoured at all, and this app registers no
+    // background task — the button stopped nothing) and duration="long".
     private static XmlDocument BuildToast(
-        string title, string body, bool sound, bool adhan, Prayer? prayer = null, bool friday = false)
+        string title, string body, bool sound, bool adhan)
     {
-        var audio = adhan
-            ? $"""<audio src="{AdhanAudioSrc(prayer, friday)}" />"""
-            : $"""<audio silent="{(sound ? "false" : "true")}" />""";
-
-        var open = adhan
-            ? """<toast duration="long" scenario="reminder">"""
-            : "<toast>";
-
-        var actions = adhan
-            ? $"""
-              <actions>
-                <action content="{Escape(Localizer.Get("AdhanStop"))}" activationType="background" arguments="stopAdhan" />
-              </actions>
-              """
-            : string.Empty;
+        var audio = $"""<audio silent="{(sound && !adhan ? "false" : "true")}" />""";
+        const string actions = "";
+        const string open = "<toast>";
 
         var xml = $"""
             {open}
@@ -209,37 +203,6 @@ internal static class WindowsNotificationImpl
 
     private static string Escape(string text) =>
         text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
-
-    /// <summary>
-    /// Toast audio source for the adhan. The Windows notification platform
-    /// only loads package files (ms-appx) here: ms-appdata, file:/// and
-    /// absolute paths are rejected outright, so the toast stays silent —
-    /// verified 2026-11-20 by probing NTFS last-access times, where the
-    /// platform was seen never to open such a file, both for Show() and for
-    /// the scheduled (AddToSchedule) path that real prayers use.
-    ///
-    /// A selection is therefore toasted *from the package*: the Fajr adhans
-    /// and every catalog adhan ships as Platforms\Windows\adhans\&lt;id&gt;.mp3 and is addressed
-    /// as ms-appx:///adhans/&lt;id&gt;.mp3, so the adhan chosen in Settings is
-    /// what really sounds at prayer time. Anything the package does not carry
-    /// (a hand-placed file, the test tone, an adhan added to the catalog after
-    /// this build) falls back to the next step, and the settings page says so
-    /// under the current-adhan line rather than letting the choice look like
-    /// it took effect. The slot's own recording wins — Friday's Dhuhr among
-    /// them — then the general adhan's, then the bundled one.
-    /// </summary>
-    private static string AdhanAudioSrc(Prayer? prayer, bool friday)
-    {
-        var slot = prayer is { } p ? Settings.SlotFor(p, friday) : null;
-        var own = slot is { } s ? Settings.GetAdhanFile(s) : string.Empty;
-        if (PackagedAdhan(own) is { } ownName)
-            return "ms-appx:///adhans/" + ownName;
-
-        if (PackagedAdhan(Settings.CustomAdhanFile) is { } generalName)
-            return "ms-appx:///adhans/" + generalName;
-
-        return "ms-appx:///adhan.mp3";
-    }
 
     /// <summary>
     /// File name of the selected adhan when it ships inside the package

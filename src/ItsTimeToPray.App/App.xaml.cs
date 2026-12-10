@@ -19,11 +19,28 @@ public partial class App : Application
         // app comes up is what lets "stop the adhan" reach a toast that is
         // ringing while this window sits behind everything else.
         WindowsHotKeys.Start();
+
+        // A second launch (the shortcut pressed while the window is hidden
+        // in the tray) must not become a second copy ringing a second adhan:
+        // it asks this one to show itself and then leaves.
+        WindowsSingleInstance.ListenForShowRequests(WindowsTray.Show);
 #endif
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) =>
-        new(new AppShell()) { Title = Localizer.Get("AppTitle") };
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var window = new Window(new AppShell()) { Title = Localizer.Get("AppTitle") };
+
+#if WINDOWS
+        // Closing the window hides it instead of ending the process — the
+        // adhan is rung by this process, so an ordinary exit would be the
+        // difference between hearing the call to prayer and not hearing it.
+        window.Created += (_, _) => WindowsTray.Attach(window);
+        window.Destroying += (_, _) => WindowsTray.Detach();
+#endif
+
+        return window;
+    }
 
     private void OnCultureChanged(object? sender, EventArgs e)
     {
